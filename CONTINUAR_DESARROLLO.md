@@ -5,7 +5,7 @@
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
 > Actualizado: **28 de noviembre de 2026, Europe/Madrid**.
-> Las comprobaciones de despliegue y pruebas aquí indicadas corresponden al cierre del módulo de recuperación del cliente.
+> Las comprobaciones de despliegue y pruebas aquí indicadas corresponden al cierre de la corrección tipográfica #48.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última funcionalidad terminada | Recuperación asistida de contraseña del cliente |
-| Última rama funcional | `security/client-password-recovery` |
-| Último commit funcional publicado | `2271542da3d18cfe79459aa800cf9f183ad9a0f1` |
-| PR funcional | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46), abierto y apilado sobre #45 |
-| Build de Hostinger | `01a21f35-4b15-7103-bce7-a9f67fb086ee`, completado |
-| Archivo desplegado | `fotografia_20261127_password_recovery.zip` |
-| Última CI funcional | [46078925730](https://github.com/Jhoan266/Fotografia_Site/actions/runs/46078925730): verify, restore y app-smoke correctos |
-| Rama de este informe | `docs/continuity-handoff`, basada en la rama funcional anterior |
+| Última funcionalidad terminada | Tipografía y espaciado corregidos en web y paneles |
+| Última rama funcional | `fix/typography-readability` |
+| Último commit funcional publicado | `1ba008d` |
+| PR funcional | [#48](https://github.com/Jhoan266/Fotografia_Site/pull/48), apilado sobre #47 |
+| Build de Hostinger | `01a2236b-5dbc-72dd-9300-8fc69b289d77`, completado |
+| Archivo desplegado | `fotografia_20261128_typography.zip` |
+| Última CI funcional | [46175749407](https://github.com/Jhoan266/Fotografia_Site/actions/runs/46175749407): verify, restore y app-smoke correctos |
+| Rama de este informe | `fix/typography-readability`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
-| Trabajo funcional sin terminar | Ninguno dentro del módulo #46. El correo automático sigue pendiente. |
-| Tarea inmediatamente anterior al relevo | Informe creado, enlazado desde README y subido a GitHub en el PR #47. Solo documentación; no requiere desplegar la web. |
+| Trabajo funcional sin terminar | Ninguno dentro del módulo #48. El correo automático sigue pendiente. |
+| Tarea inmediatamente anterior al relevo | Corrección #48 publicada y verificada. Informe actualizado; el commit documental posterior no cambia el código publicado. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama de documentación contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama fix/typography-readability contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -142,6 +142,7 @@ Leer `AGENTS.md` y las guías locales de `node_modules/next/dist/docs/` antes de
 | `src/components/admin/`, `client/`, `auth/` | Interacción de los paneles y acceso |
 | `src/app/globals.css` | Estilos originales y utilidades compartidas |
 | `src/app/editorial-refresh.css` | Rediseño público y acceso |
+| `src/app/typography.css` | Inter para lectura, Lora para títulos; espaciado y tamaños adaptables, importado al final |
 | `src/app/photography-workspaces.css` | Identidad actual de paneles, editor y formularios de cuenta |
 | `src/lib/content.ts`, `messages/` | Contenido inicial y traducciones; los módulos publicados en DB pueden sobrescribir parte de él |
 | `prisma/schema.prisma`, `prisma/migrations/` | Modelo y migraciones aditivas |
@@ -172,7 +173,7 @@ Los módulos históricos de plataforma/seguridad se integraron mediante #33; #34
 | [#45](https://github.com/Jhoan266/Fotografia_Site/pull/45) | `security/client-password-onboarding` | Contraseña personal y revocación |
 | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46) | `security/client-password-recovery` | Recuperación asistida |
 
-La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–46 estaban abiertos al escribir este informe y el código funcional de #46 estaba desplegado por archivo.
+La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–48 siguen apilados; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #48 está desplegado por archivo.
 
 ## 7. Pruebas y evidencias existentes
 
@@ -280,29 +281,21 @@ Este archivo **no se actualiza solo**. Para que un relevo por falta de tokens se
 
 ~~~text
 FECHA: 28/11/2026 (Europe/Madrid)
-ÚLTIMA PETICIÓN: Crear un informe en GitHub para que otra IA pueda continuar
-cuando termine el contexto/tokens de la anterior. El usuario aclaró que NO
-quiere reglas para coordinar varias IA, sino memoria y punto de continuación.
-
-ÚLTIMO MÓDULO FUNCIONAL: #46 recuperación asistida del cliente, terminado,
-publicado y verificado. Rama security/client-password-recovery.
-COMMIT PUBLICADO: 2271542da3d18cfe79459aa800cf9f183ad9a0f1.
-HOSTINGER: build 01a21f35-4b15-7103-bce7-a9f67fb086ee, completed.
-CI FUNCIONAL: 46078925730, los tres trabajos correctos.
-
-TRABAJO DE ESTE RELEVO: docs/continuity-handoff contiene este informe y el
-acceso desde README. Consultar su PR y git log para el commit documental.
-La documentación no cambia la versión publicada de la aplicación.
-
-EN CURSO: no hay una funcionalidad a medio implementar dentro de #46.
-DOCUMENTACIÓN TERMINADA: informe subido a GitHub en el PR #47.
-PENDIENTE INMEDIATO: el siguiente módulo funcional aún no se ha iniciado.
-DESPUÉS: continuar los pendientes de cierre descritos en la sección 10,
-sin prometer correo automático antes de disponer de remitente/proveedor.
-
-PRUEBAS/DATOS: fixtures del último chequeo publicado eliminadas; no reutilizar
-códigos, cookies o contraseñas de prueba de chats. No se dejaron contenedores
-QA de contraseña ni del rediseño para seguir trabajando.
+ÚLTIMA PETICIÓN: Corregir letras estiradas y texto amontonado en web y paneles.
+ÚLTIMO MÓDULO: #48, fix/typography-readability, terminado y publicado.
+COMMIT FUNCIONAL PUBLICADO: 1ba008d.
+HOSTINGER: 01a2236b-5dbc-72dd-9300-8fc69b289d77, completed.
+CI: 46175749407; verify, restore y app-smoke correctos.
+CAMBIOS: Inter sustituye Outfit; Lora sustituye Instrument Serif. Se conservan
+los tokens antiguos para compatibilidad editorial. typography.css normaliza
+tracking, interlineado, tamaños y cabeceras adaptables sin cambiar funciones.
+VERIFICACIÓN: web, admin y cliente en escritorio y móvil con fixtures locales;
+sin desbordamiento horizontal. Producción confirma Inter/Lora y tracking normal.
+EN CURSO: ninguno. Próximos pendientes en sección 10.
+DOCUMENTACIÓN: este informe se actualiza sobre #48; el commit documental no
+requiere volver a desplegar. #48 se apila sobre #47, nunca partir de main antiguo.
+PRUEBAS/DATOS: QA aislada con cuentas ficticias; no reutilizar sus credenciales.
+Servidor y contenedor temporal de tipografía eliminados al cerrar la tarea.
 BLOQUEOS: ninguno para leer y desarrollar. Correo automático depende de datos
 y configuración reales. Copias/alertas de producción aún necesitan evidencia.
 PREFERENCIA DEL USUARIO: respuestas cortas, español sencillo y ahorro de tokens.
@@ -327,7 +320,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama docs/continuity-handoff y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama fix/typography-readability y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.
