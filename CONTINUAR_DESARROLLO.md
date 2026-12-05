@@ -4,8 +4,8 @@
 > Este informe transmite el trabajo realizado y el punto exacto donde se dejó.
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
-> Actualizado: **28 de noviembre de 2026, Europe/Madrid**.
-> Las comprobaciones de despliegue y pruebas aquí indicadas corresponden al cierre de la corrección tipográfica #48.
+> Actualizado: **5 de diciembre de 2026, Europe/Madrid**.
+> Rediseño #49 implementado y revisado localmente; publicación pendiente. Último despliegue verificado: #48 el 28/11/2026.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última funcionalidad terminada | Tipografía y espaciado corregidos en web y paneles |
-| Última rama funcional | `fix/typography-readability` |
+| Última implementación | Rediseño de paneles centrados en galerías (#49); pendiente de publicación |
+| Última rama funcional | `ui/gallery-workspaces`, commit funcional `99d258e` |
 | Último commit funcional publicado | `1ba008d` |
-| PR funcional | [#48](https://github.com/Jhoan266/Fotografia_Site/pull/48), apilado sobre #47 |
+| PR funcional | [#49](https://github.com/Jhoan266/Fotografia_Site/pull/49), apilado sobre #48 |
 | Build de Hostinger | `01a2236b-5dbc-72dd-9300-8fc69b289d77`, completado |
 | Archivo desplegado | `fotografia_20261128_typography.zip` |
 | Última CI funcional | [46175749407](https://github.com/Jhoan266/Fotografia_Site/actions/runs/46175749407): verify, restore y app-smoke correctos |
-| Rama de este informe | `fix/typography-readability`; informe original en #47 |
+| Rama de este informe | `ui/gallery-workspaces`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
-| Trabajo funcional sin terminar | Ninguno dentro del módulo #48. El correo automático sigue pendiente. |
-| Tarea inmediatamente anterior al relevo | Corrección #48 publicada y verificada. Informe actualizado; el commit documental posterior no cambia el código publicado. |
+| Trabajo pendiente del módulo | Publicar #49 en Hostinger tras recuperar el acceso; código terminado |
+| Tarea inmediatamente anterior al relevo | Revisión visual/funcional local de #49, PR y paquete ZIP preparados. No confundir implementación con despliegue. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama fix/typography-readability contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama ui/gallery-workspaces contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -142,6 +142,7 @@ Leer `AGENTS.md` y las guías locales de `node_modules/next/dist/docs/` antes de
 | `src/components/admin/`, `client/`, `auth/` | Interacción de los paneles y acceso |
 | `src/app/globals.css` | Estilos originales y utilidades compartidas |
 | `src/app/editorial-refresh.css` | Rediseño público y acceso |
+| `src/app/gallery-workspaces.css` | Diseño vigente de paneles #49, importado al final y limitado a gallery-workspace |
 | `src/app/typography.css` | Inter para lectura, Lora para títulos; espaciado y tamaños adaptables, importado al final |
 | `src/app/photography-workspaces.css` | Identidad actual de paneles, editor y formularios de cuenta |
 | `src/lib/content.ts`, `messages/` | Contenido inicial y traducciones; los módulos publicados en DB pueden sobrescribir parte de él |
@@ -173,7 +174,7 @@ Los módulos históricos de plataforma/seguridad se integraron mediante #33; #34
 | [#45](https://github.com/Jhoan266/Fotografia_Site/pull/45) | `security/client-password-onboarding` | Contraseña personal y revocación |
 | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46) | `security/client-password-recovery` | Recuperación asistida |
 
-La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–48 siguen apilados; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #48 está desplegado por archivo.
+La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–49 siguen apilados; #49 rediseña paneles sobre #48, pendiente de despliegue; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #48 está desplegado por archivo.
 
 ## 7. Pruebas y evidencias existentes
 
@@ -280,24 +281,30 @@ Este archivo **no se actualiza solo**. Para que un relevo por falta de tokens se
 ### Bloque de relevo actual
 
 ~~~text
-FECHA: 28/11/2026 (Europe/Madrid)
-ÚLTIMA PETICIÓN: Corregir letras estiradas y texto amontonado en web y paneles.
-ÚLTIMO MÓDULO: #48, fix/typography-readability, terminado y publicado.
-COMMIT FUNCIONAL PUBLICADO: 1ba008d.
-HOSTINGER: 01a2236b-5dbc-72dd-9300-8fc69b289d77, completed.
-CI: 46175749407; verify, restore y app-smoke correctos.
-CAMBIOS: Inter sustituye Outfit; Lora sustituye Instrument Serif. Se conservan
-los tokens antiguos para compatibilidad editorial. typography.css normaliza
-tracking, interlineado, tamaños y cabeceras adaptables sin cambiar funciones.
-VERIFICACIÓN: web, admin y cliente en escritorio y móvil con fixtures locales;
-sin desbordamiento horizontal. Producción confirma Inter/Lora y tracking normal.
-EN CURSO: ninguno. Próximos pendientes en sección 10.
-DOCUMENTACIÓN: este informe se actualiza sobre #48; el commit documental no
-requiere volver a desplegar. #48 se apila sobre #47, nunca partir de main antiguo.
-PRUEBAS/DATOS: QA aislada con cuentas ficticias; no reutilizar sus credenciales.
-Servidor y contenedor temporal de tipografía eliminados al cerrar la tarea.
-BLOQUEOS: ninguno para leer y desarrollar. Correo automático depende de datos
-y configuración reales. Copias/alertas de producción aún necesitan evidencia.
+FECHA: 05/12/2026 (Europe/Madrid)
+ÚLTIMA PETICIÓN: Paneles más cercanos a Pixieset; continuar hasta terminar.
+IMPLEMENTACIÓN: #49 ui/gallery-workspaces, commit funcional 99d258e.
+BASE: fix/typography-readability (#48), nunca partir de main antiguo.
+DISEÑO: barra lateral carbón, fondos gris claro, acento verde agua y tarjetas
+fotográficas. Inicio admin centrado en colecciones con búsqueda por título o
+cliente combinada con estado (solo las seis recientes; Ver todos sigue activo).
+Cliente con portada inmersiva, biblioteca de sesiones y guía. Se mantienen los
+controles privados y la marca de agua. CSS acotado a ambos paneles, ES/EN/FR.
+No se han cambiado permisos, esquema de datos ni el diseño de la web pública.
+VERIFICACIÓN: typecheck/lint/diff-check locales correctos. Admin y cliente en
+1280/390 px sin desbordamiento; búsqueda/filtros/estado vacío; sesiones/clientes/
+bóveda; ancla Mis sesiones desplaza y enfoca; abrir galería, visor, favoritas y
+selección confirmados con datos ficticios en base aislada.
+CI DE #49: 47451271233, consultar estado antes de desplegar.
+ÚLTIMA PUBLICACIÓN VERIFICADA: #48, commit 1ba008d, build de Hostinger
+01a2236b-5dbc-72dd-9300-8fc69b289d77 (28/11). #49 NO está publicado todavía.
+BLOQUEO DE PUBLICACIÓN: herramientas Hostinger ausentes en este chat aunque
+codex mcp get hostinger confirma configuración; hPanel redirige al login.
+Restablecer conexión o sesión de hPanel y publicar en el mismo sitio temporal,
+con build:hostinger, Node 22, next, npm, .next. Conservar todas las variables.
+PAQUETE: fotografia_20261205_gallery_workspaces.zip, raíz del workspace, sin
+.env*, node_modules ni .next. Verificar HEAD y contenido antes de usarlo.
+RELEVO: informe para continuar entre chats/IA; no coordinación de agentes.
 PREFERENCIA DEL USUARIO: respuestas cortas, español sencillo y ahorro de tokens.
 ~~~
 
@@ -320,7 +327,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama fix/typography-readability y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama ui/gallery-workspaces y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.
