@@ -21,6 +21,7 @@ export default async function ClientDashboardPage({
   if (user.role === "ADMIN") redirect(`/${locale}/admin`);
   const t = await getTranslations("client.portal");
   const w = await getTranslations("workspace");
+  const j = await getTranslations("journey");
   const [projects, journeys] = await Promise.all([getClientPortal(user.id), getClientJourneys(user.id)]);
   const featured = projects[0];
   const number = new Intl.NumberFormat(locale);
@@ -61,7 +62,7 @@ export default async function ClientDashboardPage({
       <section className="portal-overview" aria-label={t("overview")}>
         {(
           [
-            { icon: "projects", value: projects.length, label: t("sessions") },
+            { icon: "projects", value: projects.length, label: j("availableGalleries") },
             { icon: "camera", value: totals.photos, label: t("photos") },
             { icon: "heart", value: totals.favorites, label: t("favorites") },
             {
