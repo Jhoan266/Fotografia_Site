@@ -4,6 +4,7 @@ import "./globals.css";
 import "./editorial-refresh.css";
 import "./photography-workspaces.css";
 import "./typography.css";
+import "./gallery-workspaces.css";
 
 // Keep the existing CSS tokens so saved editorial preferences remain compatible.
 const bodyFont = Inter({

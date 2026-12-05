@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StudioIcon } from "@/components/admin/StudioIcon";
 import { RecentProjects } from "@/components/admin/RecentProjects";
-import { CollectionCover } from "@/components/ui/CollectionCover";
 import { requireRole } from "@/lib/session";
 import { getAdminDashboard } from "@/modules/dashboard/queries";
 export default async function AdminHomePage({ params }: {
@@ -16,22 +15,17 @@ export default async function AdminHomePage({ params }: {
     const user = await requireRole("ADMIN");
     if (!user)
         redirect('/' + locale + '/login');
-    const t = await getTranslations("admin"), a = await getTranslations("atelier");
+    const t = await getTranslations("admin"), a = await getTranslations("atelier"), w = await getTranslations("workspace");
     const data = await getAdminDashboard(), number = new Intl.NumberFormat(locale), base = '/' + locale + '/admin/projects';
-    const featured = data.recentProjects.find(p => p.photos.length) || data.recentProjects[0];
-    const preview = (project: typeof data.recentProjects[number] | undefined) => {
-        const photo = project?.coverPhoto?.trashedAt === null ? project.coverPhoto : project?.photos[0];
+    const preview = (project: typeof data.recentProjects[number]) => {
+        const photo = project.coverPhoto?.trashedAt === null ? project.coverPhoto : project.photos[0];
         return photo ? '/api/media/' + (photo.thumbKey || photo.storageKey) : null;
     };
     const stats = [{ label: t("studio.activeProjects"), value: data.drafts + data.delivered, href: base }, { label: t("clients"), value: data.clients, href: '/' + locale + '/admin/clients' }, { label: t("studio.deliveredGalleries"), value: data.delivered, href: base }, { label: t("photos"), value: data.photos, href: base }];
     return <div className="studio-dashboard atelier-dashboard">
-  <div className="studio-page-heading"><div><p className="studio-eyebrow">{a("studioLabel")}</p><h1>{t("studio.greeting", { name: user.name.split(' ')[0] })}<span>.</span></h1><p>{a("studioIntro")}</p></div>
+  <div className="studio-page-heading"><div><p className="studio-eyebrow">{a("studioLabel")}</p><h1>{w("adminTitle")}</h1><p>{w("adminIntro")}</p></div>
    <div className="studio-heading-actions"><Link className="studio-outline-button ds-focus" href={'/' + locale + '/admin/clients#new-client'}>{t("newClient")}</Link><Link className="studio-primary-button ds-focus" href={base + '/new'}><StudioIcon name="plus" width="17"/>{t("newProject")}</Link></div>
   </div>
-  <section className="atelier-feature" aria-label={a("spotlight")}>
-   <Link href={featured ? base + '/' + featured.id : base + '/new'} className="atelier-feature-photo ds-focus"><CollectionCover src={preview(featured)} title={featured?.title || a("firstStory")} priority/><span className="atelier-photo-caption"><span>{a("spotlight")}</span><strong>{featured?.title || a("firstStory")}</strong><span>{featured?.client.user.name || a("firstStoryBody")} <span aria-hidden="true">↗</span></span></span></Link>
-   <div className="atelier-feature-copy"><p className="studio-eyebrow">{a("creativeSpace")}</p><h2>{a("heroTitle")}</h2><p>{a("heroBody")}</p><Link href={base} className="atelier-text-link ds-focus">{a("exploreCollections")} <span aria-hidden="true">↗</span></Link><span className="atelier-signature">Vera Solís</span></div>
-  </section>
   <section className="studio-metrics" aria-label={t("studio.metrics")}>{stats.map(s => <Link href={s.href} key={s.label} className="studio-metric ds-focus"><strong>{number.format(s.value).padStart(2, '0')}</strong><span>{s.label}</span></Link>)}</section>
   <RecentProjects locale={locale} projects={data.recentProjects.map(p => ({ id: p.id, title: p.title, status: p.status, client: p.client.user.name, count: p._count.photos, date: p.sessionDate?.toISOString() ?? null, thumbnail: preview(p) }))}/>
   <div className="atelier-operations">
