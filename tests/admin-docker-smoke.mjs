@@ -178,7 +178,9 @@ async function login(email, totp) {
       assert(portal.html.includes('Journey client note &lt;script&gt;not executable&lt;/script&gt;'),'Published note renders as escaped text');
       assert(!portal.html.includes(`href="/${locale}/app/projects/${journeyProject.id}"`),'Draft journey has no gallery link');
     }
-    assert.equal((await page(`/es/app/projects/${journeyProject.id}`,client)).r.status,404,'Draft gallery stays inaccessible');
+    const draftGallery=await page(`/es/app/projects/${journeyProject.id}`,client);
+    assert.equal(draftGallery.r.status,307,'Draft gallery stays inaccessible');
+    assert.equal(draftGallery.r.headers.get('location'),'/es/app','Draft gallery redirects to the private portal without rendering photos');
     const outsider=await prisma.user.create({data:{email:`${tag}-journey-outsider@example.invalid`,name:'Journey outsider',passwordHash:await bcrypt.hash(password,12),role:'CLIENT'}});ids.push(outsider.id);
     const outsiderCookie=await login(outsider.email);
     assert(!(await page('/es/app',outsiderCookie)).html.includes('Journey client note'),'Another client cannot read the shared journey');
