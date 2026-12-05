@@ -19,3 +19,5 @@ El portal incluye una sección «Mi sesión» con etapas accesibles, indicacione
 `tests/session-journey.test.ts` cubre opt-in, límites, calendario, fases y separación de permisos. La CI incorpora estas pruebas y amplía `tests/admin-docker-smoke.mjs` con guardado real del Server Action, rechazo anónimo/CLIENT/origen ajeno, aislamiento entre clientes, escape de texto, protección de borradores, archivo, caducidad y retirada de publicación.
 
 No incluye reservas, mensajes automáticos, cuestionarios, notificaciones ni pagos. La fecha es manual y orientativa. El fotógrafo mantiene el contenido y la etapa previos a la entrega.
+
+Publicado el 05/12/2026 en Hostinger, build `01a243bb-a845-7037-b52b-6139e6117bf6`, commit funcional `3102d00`. CI `47458180086` correcta. Seis pruebas de reglas y 18 comprobaciones en Hostinger aprobadas; evidencia en `docs/verification/session-journey-2026-12-05.json`. Fixtures retiradas.

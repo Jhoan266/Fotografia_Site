@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05T01:09:02.826Z",
+  "site": "https://lightslategrey-caribou-607812.hostingersite.com",
+  "checks": [
+    "New journeys are private by default",
+    "Client login works after migration",
+    "Admin journey settings published",
+    "Client cannot publish a journey",
+    "Anonymous cannot publish a journey",
+    "Cross-origin update denied",
+    "Final stage cannot be forged",
+    "Invalid date rejected without partial save",
+    "Admin can share preparation without delivering photos",
+    "Owner sees escaped journey in es",
+    "Owner sees escaped journey in en",
+    "Owner sees escaped journey in fr",
+    "Another client cannot read the journey",
+    "Draft photo gallery remains closed",
+    "Expired journey hidden",
+    "Archived journey hidden",
+    "Real delivery and selection drive final stage",
+    "Photographer can withdraw the journey"
+  ],
+  "fixtureCleanup": true,
+  "scope": "Temporary clients and projects only; no photographs or storage objects created",
+  "build": "01a243bb-a845-7037-b52b-6139e6117bf6",
+  "functionalCommit": "3102d00",
+  "ciRun": "47458180086"
+}
