@@ -26,7 +26,7 @@ export default async function ClientLayout({
     await logoutAction(locale);
   }
   return (
-    <div className="portal-shell portal-dark studio-shell atelier-shell">
+    <div className="portal-shell portal-dark studio-shell atelier-shell gallery-workspace">
       <a href="#portal-content" className="portal-skip">
         {t("skip")}
       </a>

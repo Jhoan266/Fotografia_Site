@@ -22,7 +22,7 @@ export default async function AdminLayout({
   const a = await getTranslations("atelier");
   const security = await getTranslations("accountSecurity");
   return (
-    <div className="studio-shell atelier-shell">
+    <div className="studio-shell atelier-shell gallery-workspace">
       <a href="#studio-content" className="studio-skip">
         {t("studio.skip")}
       </a>

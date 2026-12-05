@@ -18,6 +18,7 @@ export default async function ClientDashboardPage({
   if (user.mustChangePassword) redirect(`/${locale}/account/password`);
   if (user.role === "ADMIN") redirect(`/${locale}/admin`);
   const t = await getTranslations("client.portal");
+  const w = await getTranslations("workspace");
   const projects = await getClientPortal(user.id);
   const featured = projects[0];
   const number = new Intl.NumberFormat(locale);
@@ -46,17 +47,12 @@ export default async function ClientDashboardPage({
         <div>
           <p className="portal-eyebrow">
             <span />
-            {t("yourCorner")}
+            {t("privateGallery")}
           </p>
           <h1>
-            {t("greeting", { name: user.name.split(" ")[0] })}
-            <span>.</span>
+            {w("clientTitle")}
           </h1>
-          <p>{t("intro")}</p>
-        </div>
-        <div className="portal-welcome-note">
-          <span className="portal-handwritten">{t("madeForYou")}</span>
-          <p>{t("welcomeNote")}</p>
+          <p>{w("clientIntro", { name: user.name.split(" ")[0] })}</p>
         </div>
       </div>
       <section className="portal-overview" aria-label={t("overview")}>
@@ -108,13 +104,6 @@ export default async function ClientDashboardPage({
             <span className="portal-image-topline">
               <span>{t("privateGallery")}</span>
               <Icon name="lock" width="14" />
-            </span>
-            <span className="portal-image-bottom">
-              <small>VERA SOLÍS · PHOTOGRAPHY</small>
-              <span>{t("momentsWorthKeeping")}</span>
-              <span className="portal-image-arrow">
-                <Icon name="arrow" />
-              </span>
             </span>
           </Link>
           <div className="portal-feature-details">

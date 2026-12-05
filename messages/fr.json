@@ -423,5 +423,15 @@
     "generating": "Génération…",
     "adminError": "Impossible de générer le code. Vérifiez à nouveau votre mot de passe ou patientez avant de réessayer.",
     "share": "Valable 15 minutes et une seule fois. Partagez ce code en privé avec cette adresse : {url}. L’ancien mot de passe et toutes les sessions seront invalidés lorsque le client l’utilisera."
+  },
+  "workspace": {
+    "adminTitle": "Galeries clients",
+    "adminIntro": "Votre travail, au même endroit. Créez vos collections et préparez la prochaine livraison.",
+    "clientTitle": "Vos photographies",
+    "clientIntro": "Bonjour, {name}. Un espace pour découvrir, choisir et retrouver vos souvenirs.",
+    "search": "Rechercher une séance ou un client",
+    "searchEmpty": "Aucune collection ne correspond à votre recherche.",
+    "clearSearch": "Effacer la recherche",
+    "collections": "Collections récentes"
   }
 }

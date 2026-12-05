@@ -423,5 +423,15 @@
     "generating": "Generating…",
     "adminError": "The code could not be generated. Verify your password again or wait before retrying.",
     "share": "Valid for 15 minutes and one use. Share this code privately with this address: {url}. The old password and all sessions will be invalidated when the client uses it."
+  },
+  "workspace": {
+    "adminTitle": "Client galleries",
+    "adminIntro": "Your work, all together. Create collections and prepare your next delivery.",
+    "clientTitle": "Your photographs",
+    "clientIntro": "Hello, {name}. A place to discover, choose and revisit your memories.",
+    "search": "Search sessions or clients",
+    "searchEmpty": "No collections match your search.",
+    "clearSearch": "Clear search",
+    "collections": "Recent collections"
   }
 }

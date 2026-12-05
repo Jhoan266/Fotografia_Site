@@ -22,9 +22,11 @@ export function RecentProjects({
   locale: string;
 }) {
   const t = useTranslations("admin");
+  const w = useTranslations("workspace");
+  const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const visible = projects.filter(
-    (p) => filter === "all" || p.status === filter,
+    (p) => (filter === "all" || p.status === filter) && `${p.title} ${p.client}`.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
   );
   const statusLabels = {
     DRAFT: t("draft"),
@@ -35,7 +37,7 @@ export function RecentProjects({
     <section id="studio-recent" className="studio-panel">
       <div className="studio-panel-heading">
         <div>
-          <h2>{t("recentProjects")}</h2>
+          <h2>{w("collections")}</h2>
           <p>{t("studio.recentDescription")}</p>
         </div>
         <Link
@@ -45,6 +47,7 @@ export function RecentProjects({
           {t("viewAll")} <StudioIcon name="arrow" width="16" />
         </Link>
       </div>
+      <div className="collection-tools">
       <div
         className="studio-filters"
         role="group"
@@ -71,6 +74,8 @@ export function RecentProjects({
             </span>
           </button>
         ))}
+      </div>
+      <label className="collection-search"><span aria-hidden="true">⌕</span><span className="sr-only">{w("search")}</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={w("search")} /></label>
       </div>
       <ul className="studio-project-list">
         {visible.map((project) => (
@@ -112,8 +117,9 @@ export function RecentProjects({
         <div className="studio-empty">
           <StudioIcon name="projects" width="28" height="28" />
           <p>
-            {projects.length ? t("studio.emptyFilter") : t("emptyProjects")}
+            {query.trim() ? w("searchEmpty") : projects.length ? t("studio.emptyFilter") : t("emptyProjects")}
           </p>
+          {query.trim() && <button type="button" className="studio-text-link ds-focus" onClick={() => setQuery("")}>{w("clearSearch")}</button>}
           <Link
             className="studio-text-link ds-focus"
             href={`/${locale}/admin/projects/new`}

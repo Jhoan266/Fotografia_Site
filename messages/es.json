@@ -424,5 +424,15 @@
     "generating": "Generando…",
     "adminError": "No se pudo generar el código. Verifica tu contraseña de nuevo o espera antes de repetir.",
     "share": "Válido durante 15 minutos y de un solo uso. Comparte este código de forma privada junto con esta dirección: {url}. La contraseña anterior y todas las sesiones se invalidarán cuando el cliente lo utilice."
+  },
+  "workspace": {
+    "adminTitle": "Galerías de clientes",
+    "adminIntro": "Tu trabajo, en un solo lugar. Crea colecciones y prepara la próxima entrega.",
+    "clientTitle": "Tus fotografías",
+    "clientIntro": "Hola, {name}. Un espacio para descubrir, elegir y volver a tus recuerdos.",
+    "search": "Buscar por sesión o cliente",
+    "searchEmpty": "No hay colecciones que coincidan con tu búsqueda.",
+    "clearSearch": "Limpiar búsqueda",
+    "collections": "Colecciones recientes"
   }
 }
