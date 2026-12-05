@@ -14,20 +14,20 @@
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
 | Última implementación | Rediseño de paneles centrados en galerías (#49); pendiente de publicación |
-| Última rama funcional | `ui/gallery-workspaces`, commit funcional `99d258e` |
+| Última rama funcional | `security/gallery-release-dependencies`, commit `6dae92d`; incluye el rediseño `99d258e` |
 | Último commit funcional publicado | `1ba008d` |
-| PR funcional | [#49](https://github.com/Jhoan266/Fotografia_Site/pull/49), apilado sobre #48 |
+| PR funcional | [#50](https://github.com/Jhoan266/Fotografia_Site/pull/50), dependencias sobre rediseño #49, a su vez sobre #48 |
 | Build de Hostinger | `01a2236b-5dbc-72dd-9300-8fc69b289d77`, completado |
 | Archivo desplegado | `fotografia_20261128_typography.zip` |
 | Última CI funcional | [46175749407](https://github.com/Jhoan266/Fotografia_Site/actions/runs/46175749407): verify, restore y app-smoke correctos |
-| Rama de este informe | `ui/gallery-workspaces`; informe original en #47 |
+| Rama de este informe | `security/gallery-release-dependencies`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
 | Trabajo pendiente del módulo | Publicar #49 en Hostinger tras recuperar el acceso; código terminado |
 | Tarea inmediatamente anterior al relevo | Revisión visual/funcional local de #49, PR y paquete ZIP preparados. No confundir implementación con despliegue. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama ui/gallery-workspaces contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama security/gallery-release-dependencies contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -35,7 +35,7 @@ La rama ui/gallery-workspaces contiene el último código funcional más este in
 - Portafolio público, panel del fotógrafo, portal de clientes, sesiones, fotos privadas y bóveda organizada.
 - Ampliar progresivamente capacidades tomando Pixieset como referencia funcional y estética, **sin copiarlo literalmente** ni sustituir la aplicación existente.
 - Conservar todos los apartados necesarios y añadir capacidades. **Sin gestión de inventario.**
-- Diseño elegante, profesional y centrado en fotografía. El último rediseño usa marfil cálido, verde profundo, imágenes grandes y tipografía editorial; los datos operativos quedan en segundo plano.
+- Diseño elegante, profesional y centrado en fotografía. La web pública usa marfil cálido y verde profundo. El rediseño de paneles #49 sigue una dirección más próxima a Pixieset: barra lateral carbón, fondos neutros, acento verde agua y colecciones fotográficas; títulos de interfaz en Inter, Lora reservada para portada/identidad.
 - Fotos nítidas para revisar, originales protegidos y marca de agua automática al subir/consultar, sin trabajo manual por foto.
 - Desarrollo modular: corregir o añadir un módulo, probarlo, verificarlo y continuar.
 - Comunicación en español, breve y sencilla. El usuario pidió ahorrar tokens y no quiere volver a explicar toda la historia.
@@ -295,7 +295,16 @@ VERIFICACIÓN: typecheck/lint/diff-check locales correctos. Admin y cliente en
 1280/390 px sin desbordamiento; búsqueda/filtros/estado vacío; sesiones/clientes/
 bóveda; ancla Mis sesiones desplaza y enfoca; abrir galería, visor, favoritas y
 selección confirmados con datos ficticios en base aislada.
-CI DE #49: 47451271233, consultar estado antes de desplegar.
+CI DE #49: app-smoke y restore correctos; verify falló por avisos nuevos de
+cross-spawn/minimatch existentes. Corrección modular #50 sobre #49:
+security/gallery-release-dependencies, commit funcional 6dae92d. cross-spawn
+7.1.2, minimatch 11.0.10 (dos overrides), sin cambios mayores ni audit --force.
+Auditoría local: cero vulnerabilidades; lint/typecheck correctos.
+CI FINAL: 47451926089, commit 6dae92d: verify, restore y app-smoke correctos.
+El commit posterior solo actualiza este informe; no altera la aplicación.
+Usar la rama #50 para publicar, no la #49 con dependencias anteriores.
+QA: servidor local detenido y contenedor fotografia-gallery-qa-20261128 eliminado;
+no tocar otros contenedores ni reutilizar credenciales ficticias del chat.
 ÚLTIMA PUBLICACIÓN VERIFICADA: #48, commit 1ba008d, build de Hostinger
 01a2236b-5dbc-72dd-9300-8fc69b289d77 (28/11). #49 NO está publicado todavía.
 BLOQUEO DE PUBLICACIÓN: herramientas Hostinger ausentes en este chat aunque
@@ -327,7 +336,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama ui/gallery-workspaces y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama security/gallery-release-dependencies y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.
