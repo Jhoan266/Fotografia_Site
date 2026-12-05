@@ -18,7 +18,7 @@ export function PortalNavigation({
   labels,
 }: {
   locale: string;
-  labels: { home: string; sessions: string; guide: string };
+  labels: { home: string; sessions: string; guide: string; journey: string };
 }) {
   const pathname = usePathname();
   const hash = useSyncExternalStore(
@@ -75,7 +75,14 @@ export function PortalNavigation({
       icon: "overview",
       section: undefined,
       active:
-        onDashboard && hash !== "#portal-sessions" && hash !== "#portal-guide",
+        onDashboard && !["#portal-sessions", "#portal-guide", "#portal-journeys"].includes(hash),
+    },
+    {
+      href: base + "#portal-journeys",
+      label: labels.journey,
+      icon: "calendar",
+      section: "portal-journeys",
+      active: onDashboard && hash === "#portal-journeys",
     },
     {
       href: base + "#portal-sessions",

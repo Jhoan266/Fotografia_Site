@@ -433,5 +433,51 @@
     "searchEmpty": "Aucune collection ne correspond à votre recherche.",
     "clearSearch": "Effacer la recherche",
     "collections": "Collections récentes"
+  },
+  "journey": {
+    "nav": "Ma séance",
+    "eyebrow": "L’histoire de votre séance",
+    "title": "Chaque instant, à son rythme.",
+    "intro": "Votre séance, son déroulement et la suite.",
+    "empty": "Le parcours de votre séance apparaîtra ici lorsque le studio le partagera. Vos galeries livrées restent disponibles ci-dessous.",
+    "settingsTitle": "Accompagnez votre client pendant sa séance",
+    "settingsHelp": "Partagez un parcours privé avant la livraison des photographies. Seul le client de cette séance le verra. Son activation ne publie aucune photo et n’autorise aucun téléchargement.",
+    "share": "Partager ce parcours avec le client",
+    "phaseLabel": "Étape avant la livraison",
+    "expectedDate": "Livraison estimée",
+    "dateHelp": "Facultatif. Une estimation du studio, pas une date garantie. Vous pouvez laisser ce champ vide.",
+    "automaticHelp": "La livraison de la galerie active automatiquement « Votre galerie ». La dernière étape est terminée uniquement lorsque le client confirme sa sélection. L’archivage ou l’expiration masque le parcours.",
+    "messageLabel": "Un mot personnel du photographe",
+    "publicTextHelp": "Ce texte sera visible par le client lorsque vous partagerez le parcours. N’ajoutez pas de notes internes.",
+    "nextLabel": "Votre prochaine étape",
+    "save": "Enregistrer le parcours",
+    "sessionDate": "Séance · {date}",
+    "timeline": "Étapes de la séance",
+    "current": "Nous en sommes ici",
+    "completed": "Terminé",
+    "fromPhotographer": "Un mot de votre photographe",
+    "dateUpdate": "La date estimée est passée. Le studio doit actualiser sa prévision.",
+    "openGallery": "Ouvrir ma galerie",
+    "steps": {
+      "PREPARATION": "Préparation",
+      "SESSION": "La séance",
+      "EDITING": "Retouche",
+      "GALLERY": "Votre galerie",
+      "CONFIRMED": "Sélection confirmée"
+    },
+    "description": {
+      "PREPARATION": "Nous préparons les détails pour créer des images qui vous ressemblent.",
+      "SESSION": "C’est le moment de vivre votre séance. Votre photographe vous accompagne dans chaque détail.",
+      "EDITING": "Vos photographies sont en cours de sélection et de retouche. Elles ne sont pas encore disponibles.",
+      "GALLERY": "Vos photographies sont maintenant disponibles dans votre galerie privée.",
+      "CONFIRMED": "Votre sélection est confirmée. Cela ne signifie pas qu’un album imprimé a été produit ou expédié."
+    },
+    "next": {
+      "PREPARATION": "Consultez les indications du studio. Votre photographe précisera ici ce que vous devez préparer.",
+      "SESSION": "Suivez les indications convenues avec votre photographe pour le jour de la séance.",
+      "EDITING": "Vous pouvez patienter tranquillement. Le studio actualisera cet espace dès qu’il y aura du nouveau.",
+      "GALLERY": "Ouvrez votre galerie, enregistrez vos favoris et choisissez les images pour votre album.",
+      "CONFIRMED": "Vous pouvez retrouver vos photographies. Le studio vous indiquera ici toute étape supplémentaire."
+    }
   }
 }

@@ -12,6 +12,7 @@ import { previewCode } from "@/modules/photos/preview-identity";
 import { getAuthenticatedSession, hasRecentVaultVerification } from "@/lib/session";
 import { publishProject, updateDeliverySettings } from "@/modules/projects/actions";
 import { getProjectForAdmin } from "@/modules/projects/queries";
+import { SessionJourneySettings } from "@/components/admin/SessionJourneySettings";
 
 export default async function AdminProjectDetailPage({
   params,
@@ -24,6 +25,7 @@ export default async function AdminProjectDetailPage({
   if (session?.user.role !== "ADMIN") redirect(`/${locale}/login`);
   const t = await getTranslations("admin");
   const protection = await getTranslations("previewProtection");
+  const journey = await getTranslations("journey");
   const project = await getProjectForAdmin(id);
   if (!project) notFound();
   const format = await getFormatter();
@@ -44,6 +46,7 @@ export default async function AdminProjectDetailPage({
           actions={<ActionLink href={`/${locale}/admin/projects`} secondary>{t("backToProjects")}</ActionLink>} />
         <div className="atelier-detail-cover"><CollectionCover title={project.title} src={cover ? `/api/media/${cover.thumbKey || cover.storageKey}` : null} priority /><span>{t("photos")} · {activePhotos.length}</span></div>
         <nav className="atelier-section-nav" aria-label={t("projects")}>
+          <a href="#session-journey">{journey("nav")}</a>
           <a href="#session-photos">{t("photos")}</a><a href="#session-upload">{t("upload")}</a><a href="#gallery-delivery-settings">{t("deliverySettings")}</a>
         </nav>
         <div className="mt-4"><StatusBadge status={project.status}>
@@ -55,6 +58,8 @@ export default async function AdminProjectDetailPage({
             <Button type="submit" disabled={project.status === "DELIVERED"}>{t("publish")}</Button>
           </ActionForm>
         </div>
+
+        <SessionJourneySettings locale={locale} project={project} />
 
         <ActionForm id="gallery-delivery-settings"
           action={updateDeliverySettings.bind(null, locale, id)}

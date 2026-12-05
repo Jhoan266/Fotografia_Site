@@ -1,4 +1,60 @@
 /* Gallery-first workspaces. Scoped to authenticated panels; public/editorial styles stay independent. */
+.session-journeys { order:1; margin-bottom:36px; scroll-margin-top:24px; }
+.journey-heading { display:flex; align-items:end; justify-content:space-between; gap:24px; margin-bottom:20px; }
+.gallery-workspace.atelier-shell .journey-heading h2 { font:500 22px/1.5 var(--font-outfit),sans-serif; color:#34474c; margin-top:5px; }
+.journey-heading > p { font-size:13px; color:#738087; max-width:32ch; }
+.journey-list { display:grid; gap:20px; }
+.journey-card { background:#fff; border:1px solid #dfe7e5; border-radius:5px; overflow:hidden; }
+.journey-card > header { display:flex; justify-content:space-between; align-items:start; gap:18px; padding:24px 28px 0; }
+.gallery-workspace.atelier-shell .journey-card h3 { font:500 20px/1.5 var(--font-outfit),sans-serif; color:#34484d; overflow-wrap:anywhere; }
+.journey-card header p { font-size:12px; color:#7a878c; margin-top:5px; }
+.journey-stage { flex-shrink:0; font-size:11px; line-height:1.6; padding:5px 10px; background:#e9f4ef; color:#287961; border-radius:3px; }
+.journey-timeline { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding:26px 28px; }
+.journey-timeline li { position:relative; font-size:11px; color:#79858a; display:flex; flex-direction:column; align-items:start; gap:10px; padding-right:8px; }
+.journey-timeline li::before { content:''; position:absolute; top:15px; left:32px; right:0; height:1px; background:#dfe6e4; }
+.journey-timeline li:last-child::before { display:none; }
+.journey-timeline li > span:first-child { position:relative; z-index:1; display:grid; place-items:center; width:31px; height:31px; background:#f0f3f2; border:1px solid #e0e7e4; border-radius:50%; font-size:10px; }
+.journey-timeline li.is-done { color:#3e7160; }
+.journey-timeline li.is-done::before { background:#a1cdbd; }
+.journey-timeline li.is-done > span:first-child { background:#e6f3eb; border-color:#c5e0d1; color:#267951; }
+.journey-timeline li.is-current { color:#166d5d; font-weight:500; }
+.journey-timeline li.is-current > span:first-child { background:#168878; color:#fff; border-color:#168878; box-shadow:0 0 0 4px #e6f4ee; }
+.journey-timeline small { display:block; font-size:10px; font-weight:400; margin-top:3px; color:#7a8a82; }
+.journey-card-content { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:32px; border-top:1px solid #e8edeb; padding:24px 28px; }
+.journey-card-content p { font-size:14px; line-height:1.8; color:#607476; overflow-wrap:anywhere; white-space:pre-wrap; }
+.journey-card-content .journey-label { font-size:10px; font-weight:500; color:#486c60; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+.journey-personal-note { border-left:2px solid #bbd6ca; padding-left:18px; margin-bottom:16px; }
+.journey-card-content .journey-step-description { font-size:12px; color:#79898a; }
+.journey-next { background:#f2f6f3; padding:18px 20px; border-radius:4px; }
+.journey-card-content .journey-estimate { font-size:12px; border-top:1px solid #dae7de; padding-top:12px; margin-top:14px; }
+.journey-estimate strong,.journey-estimate small { display:block; font-weight:400; }
+.journey-estimate small { color:#8a723f; margin-top:6px; }
+.journey-next a { display:inline-flex; margin-top:18px; }
+.journey-empty { background:#eaf0ed; border:1px solid #dce6df; padding:20px 24px; font-size:13px; color:#668074; border-radius:4px; }
+.journey-settings label:not(.journey-toggle) { display:grid; gap:8px; font-size:13px; }
+.journey-settings small,.journey-help { color:#72857e; font-size:12px; line-height:1.8; }
+.journey-settings .journey-toggle { display:flex; gap:12px; align-items:start; font-size:14px; }
+.journey-settings input[type=checkbox] { margin-top:5px; }
+.journey-settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.journey-settings textarea { height:auto; padding:12px; resize:vertical; }
+.gallery-workspace.atelier-shell .portal-feature { order:2; }
+.gallery-workspace.atelier-shell .portal-overview { order:3; }
+.gallery-workspace.atelier-shell .portal-lower-grid { order:4; }
+.gallery-workspace.atelier-shell .portal-signature { order:5; }
+@media(max-width:700px) {
+  .journey-heading { align-items:start; flex-direction:column; gap:8px; }
+  .journey-heading > p { max-width:none; }
+  .journey-card > header { flex-direction:column; gap:12px; padding:22px 22px 0; }
+  .journey-timeline { grid-template-columns:1fr; padding:24px 22px; gap:0; }
+  .journey-timeline li { flex-direction:row; align-items:start; gap:14px; min-height:57px; padding-bottom:14px; }
+  .journey-timeline li:last-child { min-height:0; padding-bottom:0; }
+  .journey-timeline li::before { left:15px; top:31px; bottom:0; height:auto; width:1px; }
+  .journey-timeline li > span:last-child { padding-top:6px; }
+  .journey-timeline li > span:first-child { flex-shrink:0; }
+  .journey-card-content { grid-template-columns:1fr; gap:18px; padding:22px; }
+  .journey-settings-grid { grid-template-columns:1fr; gap:18px; }
+  .gallery-workspace.atelier-shell.portal-shell .studio-navigation { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
 .gallery-workspace.atelier-shell {
   --surface:#fff; --line:#e2e5e7; --studio-border:#e2e5e7; --studio-panel:#fff;
   --accent:#168878; color:#303639; background:#f3f4f5;

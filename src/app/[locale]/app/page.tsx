@@ -5,6 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Icon } from "@/components/ui/Icon";
 import { getAuthenticatedSession } from "@/lib/session";
 import { getClientPortal } from "@/modules/portal/queries";
+import { getClientJourneys } from "@/modules/journey/queries";
+import { SessionJourneys } from "@/components/client/SessionJourneys";
 
 export default async function ClientDashboardPage({
   params,
@@ -19,7 +21,7 @@ export default async function ClientDashboardPage({
   if (user.role === "ADMIN") redirect(`/${locale}/admin`);
   const t = await getTranslations("client.portal");
   const w = await getTranslations("workspace");
-  const projects = await getClientPortal(user.id);
+  const [projects, journeys] = await Promise.all([getClientPortal(user.id), getClientJourneys(user.id)]);
   const featured = projects[0];
   const number = new Intl.NumberFormat(locale);
   const date = (value: Date | null) =>
@@ -55,6 +57,7 @@ export default async function ClientDashboardPage({
           <p>{w("clientIntro", { name: user.name.split(" ")[0] })}</p>
         </div>
       </div>
+      <SessionJourneys locale={locale} journeys={journeys} />
       <section className="portal-overview" aria-label={t("overview")}>
         {(
           [
@@ -148,7 +151,7 @@ export default async function ClientDashboardPage({
             </p>
           </div>
         </section>
-      ) : (
+      ) : journeys.length ? null : (
         <section className="portal-waiting">
           <div className="portal-waiting-art">
             <Icon name="camera" width="64" height="64" />

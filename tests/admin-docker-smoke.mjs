@@ -145,6 +145,57 @@ async function login(email, totp) {
   }
   console.log('PASS private client portal delivered-only sessions in ES/EN/FR');
 
+  {
+    const journeyProject=projects[0], detailPath=`/es/admin/projects/${journeyProject.id}`;
+    const detail=await page(detailPath,admin);
+    assert(detail.html.includes('id="session-journey"'),'Journey form is integrated into the existing session');
+    const manifest=JSON.parse(await readFile('.next/server/server-reference-manifest.json','utf8'));
+    const actionId=Object.entries(manifest.node).find(([,entry])=>entry.exportedName==='updateJourney')?.[0];
+    assert(actionId);
+    const saveJourney=async (values,cookie,origin=base)=>{
+      const form=new FormData();for(const [key,value] of Object.entries(values))form.set(key,value);
+      const r=await fetch(base+detailPath,{method:'POST',headers:{cookie,Origin:origin,'Next-Action':actionId},body:await encodeReply(['es',journeyProject.id,form]),redirect:'manual'});
+      await r.text();
+    };
+    const values={journeyVisible:'on',journeyPhase:'EDITING',journeyMessage:'Journey client note <script>not executable</script>',journeyNextStep:'Wait for the studio update',journeyExpectedDate:'2027-01-15'};
+    const stored=()=>prisma.project.findUniqueOrThrow({where:{id:journeyProject.id}});
+    assert.equal((await stored()).journeyVisible,false,'Existing drafts stay private by default');
+    await saveJourney(values,client);
+    assert.equal((await stored()).journeyVisible,false,'Client cannot share a journey');
+    await saveJourney(values,'');
+    assert.equal((await stored()).journeyVisible,false,'Anonymous cannot share a journey');
+    await saveJourney(values,admin,'https://example.invalid');
+    assert.equal((await stored()).journeyVisible,false,'Cross-origin update is rejected');
+    await saveJourney({...values,journeyPhase:'CONFIRMED'},admin);
+    assert.equal((await stored()).journeyVisible,false,'Final phase cannot be forged');
+    await saveJourney({...values,journeyExpectedDate:'2027-02-29'},admin);
+    assert.equal((await stored()).journeyVisible,false,'Invalid date causes no partial update');
+    await saveJourney(values,admin);
+    assert.equal((await stored()).journeyVisible,true,'Admin can explicitly share draft journey');
+    assert.equal((await stored()).status,'DRAFT','Sharing does not deliver photos');
+    for (const locale of ['es','en','fr']) {
+      const portal=await page(`/${locale}/app`,client);
+      assert(portal.html.includes('Journey client note &lt;script&gt;not executable&lt;/script&gt;'),'Published note renders as escaped text');
+      assert(!portal.html.includes(`href="/${locale}/app/projects/${journeyProject.id}"`),'Draft journey has no gallery link');
+    }
+    assert.equal((await page(`/es/app/projects/${journeyProject.id}`,client)).r.status,404,'Draft gallery stays inaccessible');
+    const outsider=await prisma.user.create({data:{email:`${tag}-journey-outsider@example.invalid`,name:'Journey outsider',passwordHash:await bcrypt.hash(password,12),role:'CLIENT'}});ids.push(outsider.id);
+    const outsiderCookie=await login(outsider.email);
+    assert(!(await page('/es/app',outsiderCookie)).html.includes('Journey client note'),'Another client cannot read the shared journey');
+    for (const patch of [{status:'ARCHIVED'},{expiresAt:new Date(0)}]) {
+      await prisma.project.update({where:{id:journeyProject.id},data:patch});
+      assert(!(await page('/es/app',client)).html.includes('Journey client note'),'Archived or expired journeys are hidden');
+      await prisma.project.update({where:{id:journeyProject.id},data:{status:'DRAFT',expiresAt:null}});
+    }
+    await prisma.project.update({where:{id:journeyProject.id},data:{status:'DELIVERED',selectionConfirmedAt:new Date()}});
+    assert((await page('/es/app',client)).html.includes('Selección confirmada'),'Confirmed stage follows actual selection');
+    const hideValues={...values};delete hideValues.journeyVisible;
+    await saveJourney(hideValues,admin);
+    assert(!(await page('/es/app',client)).html.includes('Journey client note'),'Admin can withdraw a journey');
+    await prisma.project.update({where:{id:journeyProject.id},data:{status:'DRAFT',selectionConfirmedAt:null}});
+    console.log('PASS session journey opt-in, owner isolation, admin/origin validation, escaped notes, draft photo protection, expiry, archive and withdrawal');
+  }
+
   const vault = await page(`/es/admin/vault?client=${profile.id}`, admin);
   assert.equal(vault.r.status, 200);
   assert(vault.html.includes(projects[0].title));
