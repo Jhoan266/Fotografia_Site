@@ -5,7 +5,7 @@
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
 > Actualizado: **5 de diciembre de 2026, Europe/Madrid**.
-> Rediseño #49 implementado y revisado localmente; publicación pendiente. Último despliegue verificado: #48 el 28/11/2026.
+> Rediseño #49 y dependencias corregidas #50 publicados y verificados el 05/12/2026; 16 comprobaciones en la web alojada correctas.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última implementación | Rediseño de paneles centrados en galerías (#49); pendiente de publicación |
-| Última rama funcional | `ui/gallery-workspaces`, commit funcional `99d258e` |
-| Último commit funcional publicado | `1ba008d` |
-| PR funcional | [#49](https://github.com/Jhoan266/Fotografia_Site/pull/49), apilado sobre #48 |
-| Build de Hostinger | `01a2236b-5dbc-72dd-9300-8fc69b289d77`, completado |
-| Archivo desplegado | `fotografia_20261128_typography.zip` |
-| Última CI funcional | [46175749407](https://github.com/Jhoan266/Fotografia_Site/actions/runs/46175749407): verify, restore y app-smoke correctos |
-| Rama de este informe | `ui/gallery-workspaces`; informe original en #47 |
+| Última implementación | Rediseño de paneles #49 y dependencias seguras #50, publicados |
+| Última rama funcional | `security/gallery-release-dependencies`, commit `6dae92d`; incluye el rediseño `99d258e` |
+| Último commit funcional publicado | `6dae92d`; archivo de HEAD `681c756` con documentación |
+| PR funcional | [#50](https://github.com/Jhoan266/Fotografia_Site/pull/50), dependencias sobre rediseño #49, a su vez sobre #48 |
+| Build de Hostinger | `01a24394-e56a-7107-88d4-179ce98caf4a`, completado |
+| Archivo desplegado | `fotografia_20261205_gallery_workspaces.zip` |
+| Última CI funcional | [47451926089](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47451926089): verify, restore y app-smoke correctos |
+| Rama de este informe | `security/gallery-release-dependencies`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
-| Trabajo pendiente del módulo | Publicar #49 en Hostinger tras recuperar el acceso; código terminado |
-| Tarea inmediatamente anterior al relevo | Revisión visual/funcional local de #49, PR y paquete ZIP preparados. No confundir implementación con despliegue. |
+| Trabajo pendiente del módulo | Ninguno de esta entrega; continuar pendientes de cierre de la sección 10 |
+| Tarea inmediatamente anterior al relevo | Publicación #49/#50 y 16 pruebas en Hostinger correctas; datos temporales retirados. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama ui/gallery-workspaces contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama security/gallery-release-dependencies contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -35,7 +35,7 @@ La rama ui/gallery-workspaces contiene el último código funcional más este in
 - Portafolio público, panel del fotógrafo, portal de clientes, sesiones, fotos privadas y bóveda organizada.
 - Ampliar progresivamente capacidades tomando Pixieset como referencia funcional y estética, **sin copiarlo literalmente** ni sustituir la aplicación existente.
 - Conservar todos los apartados necesarios y añadir capacidades. **Sin gestión de inventario.**
-- Diseño elegante, profesional y centrado en fotografía. El último rediseño usa marfil cálido, verde profundo, imágenes grandes y tipografía editorial; los datos operativos quedan en segundo plano.
+- Diseño elegante, profesional y centrado en fotografía. La web pública usa marfil cálido y verde profundo. El rediseño de paneles #49 sigue una dirección más próxima a Pixieset: barra lateral carbón, fondos neutros, acento verde agua y colecciones fotográficas; títulos de interfaz en Inter, Lora reservada para portada/identidad.
 - Fotos nítidas para revisar, originales protegidos y marca de agua automática al subir/consultar, sin trabajo manual por foto.
 - Desarrollo modular: corregir o añadir un módulo, probarlo, verificarlo y continuar.
 - Comunicación en español, breve y sencilla. El usuario pidió ahorrar tokens y no quiere volver a explicar toda la historia.
@@ -174,7 +174,7 @@ Los módulos históricos de plataforma/seguridad se integraron mediante #33; #34
 | [#45](https://github.com/Jhoan266/Fotografia_Site/pull/45) | `security/client-password-onboarding` | Contraseña personal y revocación |
 | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46) | `security/client-password-recovery` | Recuperación asistida |
 
-La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–49 siguen apilados; #49 rediseña paneles sobre #48, pendiente de despliegue; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #48 está desplegado por archivo.
+La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–50 siguen apilados; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #50 está desplegado por archivo.
 
 ## 7. Pruebas y evidencias existentes
 
@@ -295,15 +295,31 @@ VERIFICACIÓN: typecheck/lint/diff-check locales correctos. Admin y cliente en
 1280/390 px sin desbordamiento; búsqueda/filtros/estado vacío; sesiones/clientes/
 bóveda; ancla Mis sesiones desplaza y enfoca; abrir galería, visor, favoritas y
 selección confirmados con datos ficticios en base aislada.
-CI DE #49: 47451271233, consultar estado antes de desplegar.
-ÚLTIMA PUBLICACIÓN VERIFICADA: #48, commit 1ba008d, build de Hostinger
-01a2236b-5dbc-72dd-9300-8fc69b289d77 (28/11). #49 NO está publicado todavía.
-BLOQUEO DE PUBLICACIÓN: herramientas Hostinger ausentes en este chat aunque
-codex mcp get hostinger confirma configuración; hPanel redirige al login.
-Restablecer conexión o sesión de hPanel y publicar en el mismo sitio temporal,
-con build:hostinger, Node 22, next, npm, .next. Conservar todas las variables.
-PAQUETE: fotografia_20261205_gallery_workspaces.zip, raíz del workspace, sin
-.env*, node_modules ni .next. Verificar HEAD y contenido antes de usarlo.
+CI DE #49: app-smoke y restore correctos; verify falló por avisos nuevos de
+cross-spawn/minimatch existentes. Corrección modular #50 sobre #49:
+security/gallery-release-dependencies, commit funcional 6dae92d. cross-spawn
+7.1.2, minimatch 11.0.10 (dos overrides), sin cambios mayores ni audit --force.
+Auditoría local: cero vulnerabilidades; lint/typecheck correctos.
+CI FINAL: 47451926089, commit 6dae92d: verify, restore y app-smoke correctos.
+El commit posterior solo actualiza este informe; no altera la aplicación.
+Usar la rama #50 para publicar, no la #49 con dependencias anteriores.
+QA: servidor local detenido y contenedor fotografia-gallery-qa-20261128 eliminado;
+no tocar otros contenedores ni reutilizar credenciales ficticias del chat.
+ÚLTIMA PUBLICACIÓN VERIFICADA: #49/#50, código 6dae92d, archivo de HEAD
+681c756. Hostinger build 01a24394-e56a-7107-88d4-179ce98caf4a completed.
+CONEXIÓN: codex mcp login hostinger recuperó la autorización; herramientas
+Hostinger disponibles y funcionando. No hace falta usar Firefox ni hPanel.
+PAQUETE PUBLICADO: fotografia_20261205_gallery_workspaces.zip, sin .env*.
+VERIFICACIÓN HOSTINGER: 16 controles correctos, evidencia en
+ docs/verification/gallery-release-2026-12-05.json. Login real CLIENT, portal,
+galería propia, aislamiento entre cuentas, bloqueo anónimo/original/descargas,
+favoritas, selección, rechazo entre clientes y de otro origen, caducidad,
+revocación de sesión y nuevo panel ADMIN. Las cuentas/registros de prueba se
+eliminaron. No se crearon/copiaron imágenes ni objetos de almacenamiento.
+ALCANCE: subida, renderizado y generación de marca de agua probados en CI;
+no se repitieron sobre el storage real. Las 16 pruebas publicadas usan solo
+metadatos ficticios y no demuestran bloqueo de capturas, que una web no garantiza.
+PENDIENTES: cierre de sección 10; ninguna publicación pendiente de esta entrega.
 RELEVO: informe para continuar entre chats/IA; no coordinación de agentes.
 PREFERENCIA DEL USUARIO: respuestas cortas, español sencillo y ahorro de tokens.
 ~~~
@@ -327,7 +343,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama ui/gallery-workspaces y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama security/gallery-release-dependencies y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.
