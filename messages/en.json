@@ -433,5 +433,52 @@
     "searchEmpty": "No collections match your search.",
     "clearSearch": "Clear search",
     "collections": "Recent collections"
+  },
+  "journey": {
+    "availableGalleries": "Available galleries",
+    "nav": "My session",
+    "eyebrow": "The story of your session",
+    "title": "Every moment, in its own time.",
+    "intro": "Your session, the process and what comes next.",
+    "empty": "Your session journey will appear here when the studio shares it. Your delivered galleries remain available below.",
+    "settingsTitle": "Guide your client through their session",
+    "settingsHelp": "Share a private journey before delivering the photographs. Only this session’s client can see it. Enabling it does not publish photos or allow downloads.",
+    "share": "Share this journey with the client",
+    "phaseLabel": "Stage before delivery",
+    "expectedDate": "Estimated delivery",
+    "dateHelp": "Optional. A studio estimate, not a guaranteed date. You may leave it empty.",
+    "automaticHelp": "Delivering the gallery automatically advances to “Your gallery”. The final stage completes only when the client confirms their selection. Archiving or expiry hides the journey.",
+    "messageLabel": "A personal note from the photographer",
+    "publicTextHelp": "This text will be visible to the client when you share the journey. Do not include internal notes.",
+    "nextLabel": "Your next step",
+    "save": "Save journey",
+    "sessionDate": "Session · {date}",
+    "timeline": "Session stages",
+    "current": "We are here",
+    "completed": "Completed",
+    "fromPhotographer": "A note from your photographer",
+    "dateUpdate": "The estimated date has passed. The studio needs to update the estimate.",
+    "openGallery": "Open my gallery",
+    "steps": {
+      "PREPARATION": "Preparation",
+      "SESSION": "The session",
+      "EDITING": "Editing",
+      "GALLERY": "Your gallery",
+      "CONFIRMED": "Selection confirmed"
+    },
+    "description": {
+      "PREPARATION": "We are preparing the details to create something that feels like you.",
+      "SESSION": "It is time for your session. Your photographer will guide you through every detail.",
+      "EDITING": "Your photographs are being selected and edited. They are not available to view yet.",
+      "GALLERY": "Your photographs are now available in your private gallery.",
+      "CONFIRMED": "Your selection has been confirmed. This does not mean a printed album has been produced or shipped."
+    },
+    "next": {
+      "PREPARATION": "Review the studio’s instructions. Your photographer will explain here if anything needs preparing.",
+      "SESSION": "Follow the arrangements agreed with your photographer for the day of the session.",
+      "EDITING": "For now, take your time. The studio will update this space when there is news.",
+      "GALLERY": "Open your gallery, save your favorites and choose the images for your album.",
+      "CONFIRMED": "You can revisit your photographs. The studio will let you know here if there is another step."
+    }
   }
 }

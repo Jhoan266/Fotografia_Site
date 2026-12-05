@@ -18,6 +18,12 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+enum JourneyPhase {
+  PREPARATION
+  SESSION
+  EDITING
+}
+
 enum SelectionStatus {
   SELECTED
   REJECTED
@@ -73,6 +79,11 @@ model ClientProfile {
 
 model Project {
   id          String        @id @default(cuid())
+  journeyVisible Boolean @default(false)
+  journeyPhase JourneyPhase @default(PREPARATION)
+  journeyMessage String @default("")
+  journeyNextStep String @default("")
+  journeyExpectedDate DateTime?
   downloadsEnabled Boolean @default(false)
   watermarkEnabled Boolean @default(true)
   watermarkText String @default("VISTA PREVIA")

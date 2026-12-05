@@ -5,7 +5,7 @@
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
 > Actualizado: **5 de diciembre de 2026, Europe/Madrid**.
-> Rediseño #49 y dependencias corregidas #50 publicados y verificados el 05/12/2026; 16 comprobaciones en la web alojada correctas.
+> Recorrido privado de la sesión #51 publicado y verificado el 05/12/2026; 18 comprobaciones en Hostinger correctas.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última implementación | Rediseño de paneles #49 y dependencias seguras #50, publicados |
-| Última rama funcional | `security/gallery-release-dependencies`, commit `6dae92d`; incluye el rediseño `99d258e` |
-| Último commit funcional publicado | `6dae92d`; archivo de HEAD `681c756` con documentación |
-| PR funcional | [#50](https://github.com/Jhoan266/Fotografia_Site/pull/50), dependencias sobre rediseño #49, a su vez sobre #48 |
-| Build de Hostinger | `01a24394-e56a-7107-88d4-179ce98caf4a`, completado |
-| Archivo desplegado | `fotografia_20261205_gallery_workspaces.zip` |
-| Última CI funcional | [47451926089](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47451926089): verify, restore y app-smoke correctos |
-| Rama de este informe | `security/gallery-release-dependencies`; informe original en #47 |
+| Última implementación | Recorrido privado de sesión #51, publicado |
+| Última rama funcional | `client/session-journey`, commit funcional `3102d00` |
+| Último commit funcional publicado | `3102d00` |
+| PR funcional | [#51](https://github.com/Jhoan266/Fotografia_Site/pull/51), apilado sobre #50 |
+| Build de Hostinger | `01a243bb-a845-7037-b52b-6139e6117bf6`, completado |
+| Archivo desplegado | `fotografia_20261205_session_journey.zip` |
+| Última CI funcional | [47458180086](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47458180086): verify, restore y app-smoke correctos |
+| Rama de este informe | `client/session-journey`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
 | Trabajo pendiente del módulo | Ninguno de esta entrega; continuar pendientes de cierre de la sección 10 |
-| Tarea inmediatamente anterior al relevo | Publicación #49/#50 y 16 pruebas en Hostinger correctas; datos temporales retirados. |
+| Tarea inmediatamente anterior al relevo | Módulo #51 publicado, CI y 18 comprobaciones en Hostinger correctas; datos temporales retirados. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama security/gallery-release-dependencies contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama client/session-journey contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -62,6 +62,8 @@ El usuario ha autorizado previamente publicar cambios en **este mismo sitio temp
 - Revisión de selección confirmada y exportación CSV/TXT para el flujo del fotógrafo.
 
 ### Cliente y entrega
+
+- Recorrido privado de sesión antes de la entrega (#51), opt-in por fotógrafo: preparación, sesión, edición, nota personal, próximo paso y fecha orientativa. Sin acceso a fotos de borrador.
 
 - Solo ve sus sesiones entregadas y no caducadas.
 - Favoritos, selección para álbum, comentarios, filtros, subálbumes y visor con teclado/foco.
@@ -135,6 +137,7 @@ Leer `AGENTS.md` y las guías locales de `node_modules/next/dist/docs/` antes de
 | `src/modules/photos/` | Acceso, vistas protegidas, entrega, límites, auditoría y ZIP |
 | `src/modules/projects/` | Consultas, entrega, organización y selección final |
 | `src/modules/storage/` | Contrato local/S3 y almacenamiento de fotos |
+| `src/modules/journey/` | Recorrido privado, consulta limitada al propietario y validación de actualizaciones ADMIN |
 | `src/modules/editorial/` | Esquema, permisos, borradores, publicación y equipo editorial |
 | `src/lib/auth.ts`, `session.ts`, `session-cookie.ts` | Login, sesiones revocables y cookies |
 | `src/lib/password-policy.ts` | Validación UTF-8/bcrypt |
@@ -151,7 +154,7 @@ Leer `AGENTS.md` y las guías locales de `node_modules/next/dist/docs/` antes de
 
 Modelos principales: User, ClientProfile, Project, Photo, GalleryAlbum, Favorite, Selection, Comment, SelectionSubmission, Pack, ProjectPack, Order, AuthSession, RateLimitBucket, PhotoAuditEvent, PhotoDeliveryLog y modelos editoriales. Consultar el esquema para campos y relaciones exactos.
 
-Hay **14 migraciones** al cierre de #46. Las dos últimas añaden `User.mustChangePassword` y `PasswordRecoveryToken` con RLS y relaciones a usuario destinatario/emisor.
+Hay **15 migraciones** al cierre de #51; la última añade campos opcionales del recorrido a Project y JourneyPhase. Había 14 al cierre de #46. Las dos últimas añaden `User.mustChangePassword` y `PasswordRecoveryToken` con RLS y relaciones a usuario destinatario/emisor.
 
 ## 6. Git y módulos recientes
 
@@ -174,7 +177,7 @@ Los módulos históricos de plataforma/seguridad se integraron mediante #33; #34
 | [#45](https://github.com/Jhoan266/Fotografia_Site/pull/45) | `security/client-password-onboarding` | Contraseña personal y revocación |
 | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46) | `security/client-password-recovery` | Recuperación asistida |
 
-La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–50 siguen apilados; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #50 está desplegado por archivo.
+La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–51 siguen apilados; #51 añade el recorrido privado sobre #50; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #51 está desplegado por archivo.
 
 ## 7. Pruebas y evidencias existentes
 
@@ -262,6 +265,7 @@ No almacenar tarjetas. No describir una solicitud UNPAID de álbum como pago rea
 - [Vistas protegidas](docs/modules/protected-previews.md).
 - [Álbumes y portadas](docs/modules/gallery-albums-covers.md).
 - [Selección final](docs/modules/selection-confirmation.md).
+- [Recorrido de la sesión](docs/modules/session-journey.md).
 - [Primer acceso y contraseñas](docs/modules/client-password-onboarding.md).
 - [Recuperación asistida](docs/modules/client-password-recovery.md).
 - [CI](.github/workflows/ci.yml), [esquema](prisma/schema.prisma) y [README](README.md).
@@ -282,45 +286,36 @@ Este archivo **no se actualiza solo**. Para que un relevo por falta de tokens se
 
 ~~~text
 FECHA: 05/12/2026 (Europe/Madrid)
-ÚLTIMA PETICIÓN: Paneles más cercanos a Pixieset; continuar hasta terminar.
-IMPLEMENTACIÓN: #49 ui/gallery-workspaces, commit funcional 99d258e.
-BASE: fix/typography-readability (#48), nunca partir de main antiguo.
-DISEÑO: barra lateral carbón, fondos gris claro, acento verde agua y tarjetas
-fotográficas. Inicio admin centrado en colecciones con búsqueda por título o
-cliente combinada con estado (solo las seis recientes; Ver todos sigue activo).
-Cliente con portada inmersiva, biblioteca de sesiones y guía. Se mantienen los
-controles privados y la marca de agua. CSS acotado a ambos paneles, ES/EN/FR.
-No se han cambiado permisos, esquema de datos ni el diseño de la web pública.
-VERIFICACIÓN: typecheck/lint/diff-check locales correctos. Admin y cliente en
-1280/390 px sin desbordamiento; búsqueda/filtros/estado vacío; sesiones/clientes/
-bóveda; ancla Mis sesiones desplaza y enfoca; abrir galería, visor, favoritas y
-selección confirmados con datos ficticios en base aislada.
-CI DE #49: app-smoke y restore correctos; verify falló por avisos nuevos de
-cross-spawn/minimatch existentes. Corrección modular #50 sobre #49:
-security/gallery-release-dependencies, commit funcional 6dae92d. cross-spawn
-7.1.2, minimatch 11.0.10 (dos overrides), sin cambios mayores ni audit --force.
-Auditoría local: cero vulnerabilidades; lint/typecheck correctos.
-CI FINAL: 47451926089, commit 6dae92d: verify, restore y app-smoke correctos.
-El commit posterior solo actualiza este informe; no altera la aplicación.
-Usar la rama #50 para publicar, no la #49 con dependencias anteriores.
-QA: servidor local detenido y contenedor fotografia-gallery-qa-20261128 eliminado;
-no tocar otros contenedores ni reutilizar credenciales ficticias del chat.
-ÚLTIMA PUBLICACIÓN VERIFICADA: #49/#50, código 6dae92d, archivo de HEAD
-681c756. Hostinger build 01a24394-e56a-7107-88d4-179ce98caf4a completed.
-CONEXIÓN: codex mcp login hostinger recuperó la autorización; herramientas
-Hostinger disponibles y funcionando. No hace falta usar Firefox ni hPanel.
-PAQUETE PUBLICADO: fotografia_20261205_gallery_workspaces.zip, sin .env*.
-VERIFICACIÓN HOSTINGER: 16 controles correctos, evidencia en
- docs/verification/gallery-release-2026-12-05.json. Login real CLIENT, portal,
-galería propia, aislamiento entre cuentas, bloqueo anónimo/original/descargas,
-favoritas, selección, rechazo entre clientes y de otro origen, caducidad,
-revocación de sesión y nuevo panel ADMIN. Las cuentas/registros de prueba se
-eliminaron. No se crearon/copiaron imágenes ni objetos de almacenamiento.
-ALCANCE: subida, renderizado y generación de marca de agua probados en CI;
-no se repitieron sobre el storage real. Las 16 pruebas publicadas usan solo
-metadatos ficticios y no demuestran bloqueo de capturas, que una web no garantiza.
-PENDIENTES: cierre de sección 10; ninguna publicación pendiente de esta entrega.
-RELEVO: informe para continuar entre chats/IA; no coordinación de agentes.
+ÚLTIMA PETICIÓN: Empezar el desarrollo de una experiencia premium más completa.
+MÓDULO TERMINADO: #51 recorrido privado de sesión, client/session-journey,
+apilado sobre security/gallery-release-dependencies (#50).
+COMMIT FUNCIONAL PUBLICADO: 3102d00.
+HOSTINGER: 01a243bb-a845-7037-b52b-6139e6117bf6 completed.
+ARCHIVO PUBLICADO: fotografia_20261205_session_journey.zip, sin .env*.
+CI: 47458180086 (verify, restore, app-smoke correctos). Seis pruebas de reglas
+nuevas y ampliación de smoke para permisos, borradores y ciclo de visibilidad.
+MIGRACIÓN: 20261205010000_session_journey (15 en total), aplicada. Solo aditiva:
+JourneyPhase y cinco campos Project; journeyVisible=false por defecto.
+FUNCIONES: ADMIN activa el recorrido en el detalle de sesión, elige preparación/
+sesión/edición, añade nota, próximo paso y fecha orientativa. El portal muestra
+solo recorridos propios compartidos, no archivados ni caducados. Etapas finales
+derivadas de entrega y selección confirmada; compartir no publica fotografías.
+Notas internas no se incluyen en la consulta. Textos planos escapados.
+VERIFICACIÓN HOSTINGER: 18 controles correctos en
+ docs/verification/session-journey-2026-12-05.json. Login, guardado ADMIN,
+rechazos CLIENT/anónimo/origen ajeno, validación, ES/EN/FR, aislamiento,
+borrador sin fotos, archivo/caducidad, etapas finales y retirada del recorrido.
+VISUAL: 1280/390 px sin desbordamiento, ancla con foco, guardado desde el panel.
+Captura con datos ficticios en raíz workspace: recorrido-sesion-cliente.jpg.
+QA: servidor local detenido; contenedor fotografia-journey-qa-20261205 eliminado.
+Fixtures de Hostinger retiradas. No se crearon/copiaron objetos de fotografías.
+EN CURSO: ninguno; no hay despliegue pendiente de esta entrega.
+SIGUIENTE MÓDULO PROPUESTO: preparación y comunicación: cuestionario de
+preferencias e indicaciones de sesión. El correo automático necesita proveedor
+real; no está configurado. No tratar esta nota como autorización de compras.
+OTROS PENDIENTES: cierre operativo de sección 10, backups/alertas/identidad.
+CONEXIÓN: Hostinger MCP funciona tras codex mcp login hostinger; no usar Firefox.
+RELEVO: memoria para continuar entre chats/IA; no coordinación de agentes.
 PREFERENCIA DEL USUARIO: respuestas cortas, español sencillo y ahorro de tokens.
 ~~~
 
@@ -343,7 +338,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama security/gallery-release-dependencies y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama client/session-journey y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.

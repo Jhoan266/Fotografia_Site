@@ -21,6 +21,7 @@ export default async function ClientLayout({
   if (user.mustChangePassword) redirect(`/${locale}/account/password`);
   const t = await getTranslations("client.portal");
   const security = await getTranslations("accountSecurity");
+  const journey = await getTranslations("journey");
   async function logout() {
     "use server";
     await logoutAction(locale);
@@ -46,6 +47,7 @@ export default async function ClientLayout({
         <PortalNavigation
           locale={locale}
           labels={{
+            journey: journey("nav"),
             home: t("home"),
             sessions: t("mySessions"),
             guide: t("guide"),

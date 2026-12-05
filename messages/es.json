@@ -434,5 +434,52 @@
     "searchEmpty": "No hay colecciones que coincidan con tu búsqueda.",
     "clearSearch": "Limpiar búsqueda",
     "collections": "Colecciones recientes"
+  },
+  "journey": {
+    "availableGalleries": "Galerías disponibles",
+    "nav": "Mi sesión",
+    "eyebrow": "La historia de tu sesión",
+    "title": "Cada momento, a su tiempo.",
+    "intro": "Tu sesión, el proceso y lo que viene después.",
+    "empty": "Cuando el estudio comparta el recorrido de tu sesión, aparecerá aquí. Tus galerías entregadas siguen disponibles más abajo.",
+    "settingsTitle": "Acompaña al cliente durante su sesión",
+    "settingsHelp": "Comparte un recorrido privado antes de entregar las fotografías. Solo lo verá el cliente de esta sesión. Activarlo no publica fotos ni habilita descargas.",
+    "share": "Mostrar este recorrido al cliente",
+    "phaseLabel": "Etapa antes de la entrega",
+    "expectedDate": "Entrega orientativa",
+    "dateHelp": "Opcional. Una estimación del estudio, no una fecha garantizada. Puedes dejarla vacía.",
+    "automaticHelp": "Al entregar la galería, la etapa pasa automáticamente a «Tu galería». La última etapa solo se completa cuando el cliente confirma su selección. Archivar o caducar la sesión oculta el recorrido.",
+    "messageLabel": "Nota personal del fotógrafo",
+    "publicTextHelp": "Este texto será visible para el cliente cuando compartas el recorrido. No incluyas notas internas.",
+    "nextLabel": "Tu próximo paso",
+    "save": "Guardar recorrido",
+    "sessionDate": "Sesión · {date}",
+    "timeline": "Etapas de la sesión",
+    "current": "Estamos aquí",
+    "completed": "Completado",
+    "fromPhotographer": "Una nota de tu fotógrafo",
+    "dateUpdate": "La fecha orientativa ha pasado. El estudio debe actualizar la previsión.",
+    "openGallery": "Abrir mi galería",
+    "steps": {
+      "PREPARATION": "Preparación",
+      "SESSION": "La sesión",
+      "EDITING": "Edición",
+      "GALLERY": "Tu galería",
+      "CONFIRMED": "Selección confirmada"
+    },
+    "description": {
+      "PREPARATION": "Estamos preparando los detalles para crear algo que se sienta tuyo.",
+      "SESSION": "Es momento de vivir la sesión. Tu fotógrafo te acompañará en cada detalle.",
+      "EDITING": "Tus fotografías están en proceso de selección y edición. Todavía no están disponibles para ver.",
+      "GALLERY": "Tus fotografías ya están disponibles en tu galería privada.",
+      "CONFIRMED": "Tu selección ha quedado confirmada. Esto no implica que un álbum físico esté producido o enviado."
+    },
+    "next": {
+      "PREPARATION": "Revisa las indicaciones del estudio. Si necesitas preparar algo, tu fotógrafo lo detallará aquí.",
+      "SESSION": "Sigue las indicaciones acordadas con tu fotógrafo para el día de la sesión.",
+      "EDITING": "Por ahora puedes esperar con calma. El estudio actualizará este espacio cuando haya novedades.",
+      "GALLERY": "Abre tu galería, guarda tus favoritas y elige las imágenes para tu álbum.",
+      "CONFIRMED": "Puedes volver a ver tus fotografías. El estudio te indicará aquí si hay algún paso adicional."
+    }
   }
 }
