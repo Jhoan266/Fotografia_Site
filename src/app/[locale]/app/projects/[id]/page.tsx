@@ -11,6 +11,8 @@ import { getClientProjectGallery } from "@/modules/projects/gallery-queries";
 import { isGalleryAvailable } from "@/modules/projects/delivery-policy";
 import { GalleryStory } from "@/components/client/GalleryStory";
 import { availableStoryItems } from "@/modules/projects/story-policy";
+import { AlbumProofViewer } from "@/components/client/AlbumProofViewer";
+import { readProofPages } from "@/modules/projects/album-proof-policy";
 
 export default async function ProjectGalleryPage({
   params,
@@ -24,6 +26,7 @@ export default async function ProjectGalleryPage({
   if (user.mustChangePassword) redirect(`/${locale}/account/password`);
   const t = await getTranslations("client");
   const p = await getTranslations("client.portal");
+  const ap = await getTranslations("albumProof");
   const project = await getClientProjectGallery(id, user.id);
   if (!project) notFound();
   if (
@@ -47,6 +50,7 @@ export default async function ProjectGalleryPage({
     })),
   }));
   const cover = photos.find(photo => photo.id === project.coverPhotoId) ?? photos[0];
+  const proof=project.albumProofs[0],proofPages=readProofPages(proof?.pages);
   const story = project.storyEnabled && project.storyIntro.trim()
     ? availableStoryItems(project.storyItems,new Set(photos.map(photo=>photo.id))).map(item=>{
       const photo=photos.find(photo=>photo.id===item.photoId)!;
@@ -97,6 +101,7 @@ export default async function ProjectGalleryPage({
           <span className="portal-cover-stamp">{p("madeForYou")}</span>
         </div>
       </section>
+      {proof&&proofPages&&<nav className="proof-shortcuts" aria-label={ap("nav")}><a href="#gallery-photos">{ap("allPhotos")}</a><a href="#album-proof">{ap("openReview")} ↗</a></nav>}
       {story.length>0 && <GalleryStory key={project.storyVersion} title={project.storyTitle} intro={project.storyIntro} photos={story} />}
       <section id="gallery-photos" tabIndex={-1} className="portal-gallery-content">
         <div className="portal-gallery-intro">
@@ -112,6 +117,7 @@ export default async function ProjectGalleryPage({
           albums={project.albums.map(a => ({ id: a.id, name: a.name }))}
           downloadsEnabled={user.role === "ADMIN" || project.downloadsEnabled} />
       </section>
+      {proof&&proofPages&&<AlbumProofViewer key={proof.id} projectId={project.id} canReview={user.role==="CLIENT"} proof={{id:proof.id,title:proof.title,version:proof.version,approvedAt:proof.approvedAt?.toISOString()??null,comments:proof.comments.map(c=>({id:c.id,page:c.page,text:c.text})),pages:proofPages.map(page=>({caption:page.caption,photos:page.photoIds.map(id=>{const photo=photos.find(p=>p.id===id);return photo?{id:photo.id,src:photo.previewUrl,filename:photo.filename}:null;})}))}}/>}
       {project.packs.length > 0 && (
         <section className="portal-albums">
           <div className="portal-albums-heading">

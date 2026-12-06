@@ -15,6 +15,7 @@ import { getProjectForAdmin } from "@/modules/projects/queries";
 import { SessionJourneySettings } from "@/components/admin/SessionJourneySettings";
 import { PreparationReview } from "@/components/admin/PreparationReview";
 import { GalleryStoryEditor } from "@/components/admin/GalleryStoryEditor";
+import { AlbumProofEditor } from "@/components/admin/AlbumProofEditor";
 
 export default async function AdminProjectDetailPage({
   params,
@@ -28,6 +29,7 @@ export default async function AdminProjectDetailPage({
   const t = await getTranslations("admin");
   const protection = await getTranslations("previewProtection");
   const journey = await getTranslations("journey");
+  const album = await getTranslations("albumProof");
   const project = await getProjectForAdmin(id);
   if (!project) notFound();
   const format = await getFormatter();
@@ -48,6 +50,7 @@ export default async function AdminProjectDetailPage({
           actions={<ActionLink href={`/${locale}/admin/projects`} secondary>{t("backToProjects")}</ActionLink>} />
         <div className="atelier-detail-cover"><CollectionCover title={project.title} src={cover ? `/api/media/${cover.thumbKey || cover.storageKey}` : null} priority /><span>{t("photos")} · {activePhotos.length}</span></div>
         <nav className="atelier-section-nav" aria-label={t("projects")}>
+          <a href="#session-album-proof">{album("nav")}</a>
           <a href="#session-journey">{journey("nav")}</a>
           <a href="#session-photos">{t("photos")}</a><a href="#session-upload">{t("upload")}</a><a href="#gallery-delivery-settings">{t("deliverySettings")}</a>
         </nav>
@@ -63,6 +66,7 @@ export default async function AdminProjectDetailPage({
 
         <SessionJourneySettings locale={locale} project={project} />
         <PreparationReview locale={locale} preparation={project.preparation} />
+        <AlbumProofEditor projectId={project.id} photos={activePhotos.map(photo=>({id:photo.id,filename:photo.filename}))} latest={project.albumProofs[0]?{...project.albumProofs[0],approvedAt:project.albumProofs[0].approvedAt?.toISOString()??null}:null} />
         <GalleryStoryEditor projectId={project.id} initial={{enabled:project.storyEnabled,title:project.storyTitle,intro:project.storyIntro,items:project.storyItems,version:project.storyVersion}} photos={activePhotos.map(photo=>({id:photo.id,filename:photo.filename,thumbUrl:`/api/media/${photo.thumbKey||photo.storageKey}`}))} />
 
         <ActionForm id="gallery-delivery-settings"

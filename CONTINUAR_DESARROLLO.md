@@ -5,7 +5,7 @@
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
 > Actualizado: **6 de diciembre de 2026, Europe/Madrid**.
-> Presentación narrativa #53 publicada el 06/12/2026; CI y 25 comprobaciones en Hostinger correctas. Revisión visual de #52/#53 pendiente por fallo del visor.
+> Maqueta colaborativa #54 publicada el 06/12/2026; CI y 34 comprobaciones en Hostinger correctas. Recorrido y cuestionario activados en la sesión real. Revisión visual de #52/#53/#54 pendiente por fallo del visor.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última implementación | Presentación narrativa de entrega #53, publicada |
-| Última rama funcional | `client/gallery-story`, commit funcional `a185182` |
-| Último commit funcional publicado | `a185182` |
-| PR funcional | [#53](https://github.com/Jhoan266/Fotografia_Site/pull/53), apilado sobre #52 |
-| Build de Hostinger | `01a24d2b-70d6-705e-901b-64a8ff7d8e7e`, completado |
-| Archivo desplegado | `fotografia_20261206_gallery_story.zip` |
-| Última CI funcional | [47701158138](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47701158138): verify, restore y app-smoke correctos |
-| Rama de este informe | `client/gallery-story`; informe original en #47 |
+| Última implementación | Maqueta colaborativa de álbum #54, publicada |
+| Última rama funcional | `client/album-proof`, commit funcional `e6a6e0d` |
+| Último commit funcional publicado | `e6a6e0d` |
+| PR funcional | [#54](https://github.com/Jhoan266/Fotografia_Site/pull/54), apilado sobre #53 |
+| Build de Hostinger | `01a24d42-7b0e-70c7-bc9e-04a4af67829c`, completado |
+| Archivo desplegado | `fotografia_20261206_album_proof.zip` |
+| Última CI funcional | [47703749172](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47703749172): verify, restore y app-smoke correctos |
+| Rama de este informe | `client/album-proof`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
-| Trabajo pendiente del módulo | Revisión visual del cuestionario y presentación cuando funcione el visor; sin publicación pendiente |
-| Tarea inmediatamente anterior al relevo | Módulo #53 publicado, CI y 25 comprobaciones en Hostinger correctas; fixtures retiradas; revisión visual pendiente. |
+| Trabajo pendiente del módulo | Revisión visual del cuestionario, presentación y maqueta cuando funcione el visor; sin publicación pendiente |
+| Tarea inmediatamente anterior al relevo | Módulo #54 publicado, CI y 34 comprobaciones en Hostinger correctas; fixtures retiradas; revisión visual pendiente. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama client/gallery-story contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama client/album-proof contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -62,6 +62,10 @@ El usuario ha autorizado previamente publicar cambios en **este mismo sitio temp
 - Revisión de selección confirmada y exportación CSV/TXT para el flujo del fotógrafo.
 
 ### Cliente y entrega
+
+- Maqueta colaborativa #54: ADMIN comparte hasta veinte páginas con una o dos fotos y texto; CLIENT propietario comenta por página y aprueba explícitamente la revisión actual. Cada publicación crea versión inmutable; conserva aprobaciones y comentarios anteriores, sin heredarlos. Historial guardado, aún sin navegador de revisiones. Solo galerías entregadas/no caducadas; previews protegidas. No implica impresión, pedido ni cobro.
+
+- Activación autorizada el 06/12/2026: recorrido y cuestionario activados en la única sesión no archivada existente. Esta sesión no tiene fotos activas, por lo que la presentación sigue sin activar y no se inventó una maqueta. Los valores predeterminados de sesiones nuevas siguen siendo opt-in.
 
 - Presentación narrativa opcional #53: nota del fotógrafo, hasta ocho imágenes curadas con pies personales y navegación manual. Vista previa grande protegida y enlace directo a la galería completa; no autoplay.
 
@@ -158,7 +162,7 @@ Leer `AGENTS.md` y las guías locales de `node_modules/next/dist/docs/` antes de
 
 Modelos principales: User, ClientProfile, Project, Photo, GalleryAlbum, Favorite, Selection, Comment, SelectionSubmission, Pack, ProjectPack, Order, AuthSession, RateLimitBucket, PhotoAuditEvent, PhotoDeliveryLog y modelos editoriales. Consultar el esquema para campos y relaciones exactos.
 
-Hay **17 migraciones** al cierre de #53; la última añade campos story* a Project, con storyEnabled=false. Había 16 al cierre de #52; SessionPreparation con RLS y Project.preparationEnabled son la última. Había 15 al cierre de #51; la última añade campos opcionales del recorrido a Project y JourneyPhase. Había 14 al cierre de #46. Las dos últimas añaden `User.mustChangePassword` y `PasswordRecoveryToken` con RLS y relaciones a usuario destinatario/emisor.
+Hay **18 migraciones** al cierre de #54; 20261206020000_album_proof añade AlbumProof y AlbumProofComment con RLS. Había 17 al cierre de #53; la última añade campos story* a Project, con storyEnabled=false. Había 16 al cierre de #52; SessionPreparation con RLS y Project.preparationEnabled son la última. Había 15 al cierre de #51; la última añade campos opcionales del recorrido a Project y JourneyPhase. Había 14 al cierre de #46. Las dos últimas añaden `User.mustChangePassword` y `PasswordRecoveryToken` con RLS y relaciones a usuario destinatario/emisor.
 
 ## 6. Git y módulos recientes
 
@@ -181,7 +185,7 @@ Los módulos históricos de plataforma/seguridad se integraron mediante #33; #34
 | [#45](https://github.com/Jhoan266/Fotografia_Site/pull/45) | `security/client-password-onboarding` | Contraseña personal y revocación |
 | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46) | `security/client-password-recovery` | Recuperación asistida |
 
-La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–53 siguen apilados; #53 añade presentación narrativa sobre #52; #52 añade el cuestionario sobre #51; #51 añade el recorrido privado sobre #50; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #53 está desplegado por archivo.
+La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–54 siguen apilados; #54 añade maqueta colaborativa sobre #53; #53 añade presentación narrativa sobre #52; #52 añade el cuestionario sobre #51; #51 añade el recorrido privado sobre #50; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #54 está desplegado por archivo.
 
 ## 7. Pruebas y evidencias existentes
 
@@ -272,6 +276,7 @@ No almacenar tarjetas. No describir una solicitud UNPAID de álbum como pago rea
 - [Recorrido de la sesión](docs/modules/session-journey.md).
 - [Cuestionario privado](docs/modules/session-preparation.md).
 - [Presentación narrativa](docs/modules/gallery-story.md).
+- [Maqueta colaborativa de álbum](docs/modules/album-proof.md).
 - [Primer acceso y contraseñas](docs/modules/client-password-onboarding.md).
 - [Recuperación asistida](docs/modules/client-password-recovery.md).
 - [CI](.github/workflows/ci.yml), [esquema](prisma/schema.prisma) y [README](README.md).
@@ -292,39 +297,41 @@ Este archivo **no se actualiza solo**. Para que un relevo por falta de tokens se
 
 ~~~text
 FECHA: 06/12/2026 (Europe/Madrid)
-ÚLTIMA PETICIÓN: Continuar el desarrollo de una experiencia premium.
-MÓDULO PUBLICADO: #53 presentación narrativa de entrega, client/gallery-story,
-apilado sobre client/session-preparation (#52), sin cambios directos en main.
-COMMIT FUNCIONAL: a185182. HOSTINGER: 01a24d2b-70d6-705e-901b-64a8ff7d8e7e,
-completed. ARCHIVO: fotografia_20261206_gallery_story.zip, sin .env*.
-CI: 47701158138 verify/restore/app-smoke correctos; cuatro pruebas de reglas
+ÚLTIMA PETICIÓN: activar las funciones y continuar el desarrollo.
+MÓDULO PUBLICADO: #54 maqueta colaborativa, client/album-proof,
+apilado sobre client/gallery-story (#53), sin cambios directos en main.
+COMMIT FUNCIONAL: e6a6e0d. HOSTINGER: 01a24d42-7b0e-70c7-bc9e-04a4af67829c,
+completed. ARCHIVO: fotografia_20261206_album_proof.zip, sin .env*.
+CI: 47703749172 verify/restore/app-smoke correctos; cuatro pruebas de reglas
 nuevas y smoke ampliado con fotos reales del entorno CI y casos de privacidad.
-MIGRACIÓN: 20261206010000_gallery_story, número 17, aplicada, solo aditiva.
-Project.storyEnabled=false, storyTitle, storyIntro, storyItems JSON y storyVersion.
-FUNCIONES: ADMIN activa presentación en detalle de sesión, añade dedicatoria,
-título opcional y hasta ocho fotos activas con pies. Orden independiente del de
-la galería. CLIENT ve una presentación manual, con vista grande protegida y
-acceso directo a galería completa. No autoplay, audio ni pantalla obligatoria.
-SEGURIDAD: ADMIN verificado/origen obligatorio, JSON 24 KiB/15s, límite 60/min,
-revisión y lock de Project. Valida pertenencia y papelera al guardar; filtra de
-nuevo referencias contra fotos autorizadas al renderizar. No expone borradores,
-caducadas, archivadas ni otras cuentas. Textos planos escapados.
-HOSTINGER: 25 controles correctos en
- docs/verification/gallery-story-2026-12-06.json. Fixtures retiradas; solo
-metadatos ficticios, sin objetos de storage. La entrega real de previews se
-probó en CI; no se abrieron fotos reales de clientes para esta comprobación.
-PENDIENTE: revisión visual escritorio/móvil de #52 y #53. El visor sigue sin
-arrancar por fallo del entorno de seguridad de procesos HRESULT 0x8007000F.
-No se ha certificado apariencia ni navegación gráfica manual ni tomado captura.
-Renderizado SSR ES/EN/FR y pruebas funcionales sí pasaron. No repetir despliegue
-solo por revisar visualmente. No se inició un contenedor local en este módulo.
-SIGUIENTE MÓDULO PROPUESTO: álbum colaborativo (propuesta visual, comentarios
-por página y aprobación). Pagos/producción/envío no existen aún y no deben
-simularse como servicios reales. Correos automáticos necesitan proveedor real.
+MIGRACIÓN: 20261206020000_album_proof, número 18, aplicada, solo aditiva.
+FUNCIONES: ADMIN comparte propuesta de hasta veinte páginas con una o dos fotos
+activas por página. CLIENT propietario comenta y aprueba con confirmación
+explícita. Publicar otra revisión conserva la anterior y exige nueva aprobación.
+Previews protegidas; comentarios cerrados tras aprobar; máximo 200 por versión.
+SEGURIDAD: roles separados, origen obligatorio, cuerpos acotados, rate limit,
+lock de Project y control de revisión. Fotos ajenas/papelera se rechazan y
+filtran al renderizar. No muestra borradores ni galerías caducadas. Textos
+escapados. Aprobar maqueta incompleta o antigua devuelve conflicto.
+HOSTINGER: 34 controles correctos en
+ docs/verification/album-proof-2026-12-06.json. Datos temporales retirados; solo
+metadatos ficticios, sin objetos de storage. Previews reales probadas en CI.
+ACTIVACIÓN REAL: recorrido y cuestionario activados en una sesión no archivada.
+Esa sesión tiene cero fotos; presentación sin activar, maqueta sin inventar.
+Backup privado de ajustes fuera de Git: ../activation-settings-backup-20261206.json.
+No se cambiaron estado, caducidad, descargas ni marcas de agua de sesiones reales.
+PENDIENTE: revisión visual escritorio/móvil de #52, #53 y #54. El visor sigue
+sin arrancar por fallo del entorno de procesos HRESULT 0x8007000F.
+No se ha certificado apariencia/navegación gráfica manual ni tomado captura.
+SSR ES/EN/FR y pruebas funcionales sí pasaron. No repetir despliegue por docs.
+No se inició un contenedor local en este módulo.
+SIGUIENTE MÓDULO PROPUESTO: consulta del historial de revisiones de maqueta;
+las versiones están guardadas pero la interfaz solo presenta la última.
+Impresión/pagos/producción/envío no existen y no deben simularse como reales.
 OTROS PENDIENTES: cierre operativo de sección 10, backups/alertas/identidad.
-CONEXIÓN: Hostinger MCP responde. No hace falta usar Firefox ni pedir otro login.
+CONEXIÓN: Hostinger MCP responde. No hace falta Firefox ni pedir otro login.
 RELEVO: memoria para continuar entre chats/IA; no coordinación de agentes.
-PREFERENCIA DEL USUARIO: respuestas cortas, español sencillo y ahorro de tokens.
+PREFERENCIA DEL USUARIO: español sencillo, respuestas cortas y ahorro de tokens.
 ~~~
 
 ### Plantilla breve para el próximo relevo
@@ -346,7 +353,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama client/gallery-story y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama client/album-proof y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.

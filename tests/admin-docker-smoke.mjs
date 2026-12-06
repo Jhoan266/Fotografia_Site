@@ -310,6 +310,37 @@ async function login(email, totp) {
     console.log('PASS gallery story admin/origin/bounds, photo ownership/trash, draft/expiry access, ES/EN/FR protected previews, curated order, concurrency and withdrawal');
   }
   const adminZip = `/api/photos/download-zip?projectId=${projectId}`;
+  {
+    const url=`/api/projects/${projectId}/album-proof`,title='Album proof '+tag;
+    const input={title,version:0,pages:[{photoIds:[photoId,upload.ids[1]],caption:'<script>page note</script>'},{photoIds:[photoId],caption:'Closing page'}]};
+    const publish=(value=input,cookie=admin,origin=base)=>fetch(base+url,{method:'POST',headers:{cookie,...(origin?{Origin:origin}:{}),'Content-Type':'application/json'},body:JSON.stringify(value)});
+    const review=(value,cookie=client,origin=base)=>fetch(base+url+'/review',{method:'POST',headers:{cookie,...(origin?{Origin:origin}:{}),'Content-Type':'application/json'},body:JSON.stringify(value)});
+    for(const cookie of ['',client])assert.equal((await publish(input,cookie)).status,401);
+    assert.equal((await publish(input,admin,'https://example.invalid')).status,403);assert.equal((await publish(input,admin,'')).status,403);
+    assert.equal((await publish({...input,title:'x'.repeat(70000)})).status,413);
+    assert.equal((await publish({...input,pages:[{photoIds:[photoId,photoId],caption:''}]})).status,400);
+    const foreign=await prisma.photo.create({data:{projectId:projects[1].id,storageKey:'originals/'+tag+'-proof-foreign.jpg',filename:'Foreign proof.jpg'}});
+    assert.equal((await publish({...input,pages:[{photoIds:[foreign.id],caption:''}]})).status,400);
+    let response=await publish();assert.equal(response.status,200);const first=(await response.json()).proof;
+    const comment={action:'comment',proofId:first.id,page:0,text:'<script>client feedback</script>'},approve={action:'approve',proofId:first.id,reviewed:true};
+    assert.equal((await review(comment)).status,403,'Draft proof cannot be reviewed');
+    await prisma.project.update({where:{id:projectId},data:{status:'DELIVERED'}});
+    for(const locale of ['es','en','fr']){const g=await page(`/${locale}/app/projects/${projectId}`,client);assert(g.html.includes('id="album-proof"'));assert(g.html.includes('&lt;script&gt;page note&lt;/script&gt;'));}
+    const outsider=await login(`${tag}-journey-outsider@example.invalid`);assert.equal((await review(comment,outsider)).status,403);
+    assert.equal((await review(comment,admin)).status,401);assert.equal((await review(comment,'')).status,401);assert.equal((await review(comment,client,'https://example.invalid')).status,403);
+    assert.equal((await review({...comment,page:19})).status,400);assert.equal((await review({...approve,reviewed:false})).status,400);
+    assert.equal((await review(comment)).status,200);assert((await page(`/es/admin/projects/${projectId}`,admin)).html.includes('&lt;script&gt;client feedback&lt;/script&gt;'));
+    await prisma.photo.update({where:{id:photoId},data:{trashedAt:new Date()}});assert.equal((await review(approve)).status,409,'Incomplete proof cannot be approved');await prisma.photo.update({where:{id:photoId},data:{trashedAt:null}});
+    assert.equal((await review(approve)).status,200);const approved=(await prisma.albumProof.findUnique({where:{id:first.id}})).approvedAt;assert(approved);
+    assert.equal((await review(approve)).status,200,'Approval is idempotent');assert.equal((await review(comment)).status,409,'Approved proof comments are closed');
+    const race=await Promise.all([publish({...input,version:1,title:'New proposal A'}),publish({...input,version:1,title:'New proposal B'})]);assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+    const latest=await prisma.albumProof.findFirst({where:{projectId},orderBy:{version:'desc'}});assert.equal(latest.version,2);assert.equal(latest.approvedAt,null);assert.equal((await prisma.albumProof.findUnique({where:{id:first.id}})).approvedAt.getTime(),approved.getTime(),'Earlier approval retained');
+    assert.equal((await review(approve)).status,409,'Old proof cannot approve the new revision');
+    assert.equal((await prisma.albumProofComment.count({where:{proofId:latest.id}})),0,'Comments do not migrate to another revision');
+    await prisma.project.update({where:{id:projectId},data:{expiresAt:new Date(0)}});assert.equal((await review({action:'approve',proofId:latest.id,reviewed:true})).status,403);assert(!(await page(`/es/app/projects/${projectId}`,client)).html.includes('id="album-proof"'));
+    await prisma.project.update({where:{id:projectId},data:{expiresAt:null,status:'DRAFT'}});await prisma.albumProof.deleteMany({where:{projectId}});await prisma.photo.delete({where:{id:foreign.id}});
+    console.log('PASS album proof publication, owner comments, approval/version binding, retained snapshots, incomplete photos, concurrency, draft and expiry restrictions');
+  }
   const deletePath = `/api/photos/${photoId}/delete`;
   const verificationPage = `/es/admin/projects/${projectId}`;
   const verificationForm = `vault-verify-${projectId}`;
@@ -917,6 +948,7 @@ async function login(email, totp) {
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`password-change:${id}`)}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`preparation:${id}`)}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`story:${id}`)}}});
+  await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.flatMap(id=>[`proof-publish:${id}`,`proof-review:${id}`])}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.flatMap(id=>['password-recovery-issue:','password-recovery-target:','password-recovery-use:'].map(prefix=>prefix+id))}}});
   await prisma.photoAuditEvent.deleteMany({where:{actorId:{in:ids}}});
   await prisma.user.deleteMany({where:{id:{in:ids}}});

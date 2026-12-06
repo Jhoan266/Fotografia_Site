@@ -18,6 +18,7 @@ export function getProjectForAdmin(projectId: string) {
     include: {
       selectionSubmissions: { orderBy: { version: "desc" }, take: 1 },
       preparation: true,
+      albumProofs: { orderBy: { version: "desc" }, take: 1, include: { comments: { orderBy: { createdAt: "asc" }, take: 200 } } },
       deliveryLogs: { orderBy: { lastAt: "desc" }, take: 20 },
       albums: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
       client: { include: { user: true } },
