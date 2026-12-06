@@ -11,3 +11,5 @@ Migración aditiva 20261206020000_album_proof, número 18. AlbumProof y AlbumPro
 Es una maqueta digital de revisión, no un diseñador de imprenta, pedido, cobro ni promesa de producción/envío. Crear una propuesta en un borrador no publica la galería. No se crean álbumes automáticamente sin fotografías ni una propuesta preparada por el fotógrafo.
 
 Pruebas: tests/album-proof.test.ts y flujo ampliado en tests/admin-docker-smoke.mjs para propiedad, origen, publicación, comentarios, aprobación idempotente, conflicto concurrente, conservación de aprobaciones, versiones obsoletas y caducidad.
+
+Validación 06/12/2026: CI 47703749172 completa (verify, restore, app-smoke), cuatro pruebas de reglas y 34 controles en Hostinger correctos. Build 01a24d42-7b0e-70c7-bc9e-04a4af67829c completado; commit funcional e6a6e0d. Datos temporales retirados. Evidencia: docs/verification/album-proof-2026-12-06.json. Revisión visual escritorio/móvil pendiente por indisponibilidad del visor; SSR ES/EN/FR sí comprobado.
