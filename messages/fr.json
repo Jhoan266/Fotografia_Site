@@ -512,5 +512,33 @@
       "conflict": "Des réponses plus récentes existent. Actualisez la page avant d’enregistrer.",
       "rate": "Vous avez enregistré trop souvent. Patientez une minute et réessayez."
     }
+  },
+  "story": {
+    "eyebrow": "Un regard, une histoire",
+    "editorTitle": "Présentation personnelle de la livraison",
+    "editorHelp": "Ouvrez la livraison avec un mot personnel et jusqu’à huit photographies choisies par vous. La galerie complète reste accessible. Les aperçus conservent leurs filigranes et permissions.",
+    "enable": "Afficher la présentation au client",
+    "heading": "Titre de la présentation (facultatif)",
+    "introLabel": "Votre dédicace ou introduction",
+    "choose": "Choisissez jusqu’à {max} images. Cette liste définit l’ordre de présentation sans changer celui de la galerie.",
+    "addPhoto": "Ajouter une photographie",
+    "choosePhoto": "Sélectionnez une image de cette séance",
+    "caption": "Quelques mots pour cette image (facultatif)",
+    "moveUp": "Déplacer {name} avant",
+    "moveDown": "Déplacer {name} après",
+    "remove": "Retirer de la présentation",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer la présentation",
+    "saved": "Présentation enregistrée. Elle apparaît uniquement dans les galeries livrées avec des images disponibles.",
+    "error": "Enregistrement impossible. Vérifiez le texte et la disponibilité des photos.",
+    "conflict": "Une version plus récente existe. Actualisez la page avant d’enregistrer.",
+    "presentation": "Présentation de votre séance",
+    "defaultTitle": "Avant de tout découvrir.",
+    "fromPhotographer": "À travers le regard de votre photographe.",
+    "allPhotos": "Voir la galerie complète",
+    "imageNumber": "Un instant · {number}",
+    "previous": "Photo précédente de la présentation",
+    "next": "Photo suivante de la présentation",
+    "position": "{current} sur {total}"
   }
 }

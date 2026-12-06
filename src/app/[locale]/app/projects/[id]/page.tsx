@@ -9,6 +9,8 @@ import { getAuthenticatedSession } from "@/lib/session";
 import { createProjectOrder } from "@/modules/orders/actions";
 import { getClientProjectGallery } from "@/modules/projects/gallery-queries";
 import { isGalleryAvailable } from "@/modules/projects/delivery-policy";
+import { GalleryStory } from "@/components/client/GalleryStory";
+import { availableStoryItems } from "@/modules/projects/story-policy";
 
 export default async function ProjectGalleryPage({
   params,
@@ -45,6 +47,11 @@ export default async function ProjectGalleryPage({
     })),
   }));
   const cover = photos.find(photo => photo.id === project.coverPhotoId) ?? photos[0];
+  const story = project.storyEnabled && project.storyIntro.trim()
+    ? availableStoryItems(project.storyItems,new Set(photos.map(photo=>photo.id))).map(item=>{
+      const photo=photos.find(photo=>photo.id===item.photoId)!;
+      return {id:photo.id,src:photo.previewUrl,caption:item.caption,filename:photo.filename};
+    }) : [];
   return (
     <div className="portal-gallery-page">
       <section className="portal-gallery-cover">
@@ -90,7 +97,8 @@ export default async function ProjectGalleryPage({
           <span className="portal-cover-stamp">{p("madeForYou")}</span>
         </div>
       </section>
-      <section className="portal-gallery-content">
+      {story.length>0 && <GalleryStory key={project.storyVersion} title={project.storyTitle} intro={project.storyIntro} photos={story} />}
+      <section id="gallery-photos" tabIndex={-1} className="portal-gallery-content">
         <div className="portal-gallery-intro">
           <div>
             <p className="portal-eyebrow">{p("yourStoryInImages")}</p>
