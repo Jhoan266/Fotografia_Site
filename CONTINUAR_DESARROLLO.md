@@ -5,7 +5,7 @@
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
 > Actualizado: **6 de diciembre de 2026, Europe/Madrid**.
-> Maqueta colaborativa #54 publicada el 06/12/2026; CI y 34 comprobaciones en Hostinger correctas. Recorrido y cuestionario activados en la sesión real. Revisión visual de #52/#53/#54 pendiente por fallo del visor.
+> Mosaico masonry del portafolio #55 publicado el 06/12/2026; CI, typecheck/lint y respuesta pública/CSS correctos. Revisión visual manual sigue pendiente por fallo del visor.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última implementación | Maqueta colaborativa de álbum #54, publicada |
-| Última rama funcional | `client/album-proof`, commit funcional `e6a6e0d` |
-| Último commit funcional publicado | `e6a6e0d` |
-| PR funcional | [#54](https://github.com/Jhoan266/Fotografia_Site/pull/54), apilado sobre #53 |
-| Build de Hostinger | `01a24d42-7b0e-70c7-bc9e-04a4af67829c`, completado |
-| Archivo desplegado | `fotografia_20261206_album_proof.zip` |
-| Última CI funcional | [47703749172](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47703749172): verify, restore y app-smoke correctos |
+| Última implementación | Mosaico masonry responsive del portafolio #55, publicado |
+| Última rama funcional | `marketing/portfolio-masonry`, commit funcional `9e2fa31` |
+| Último commit funcional publicado | `9e2fa31` |
+| PR funcional | [#55](https://github.com/Jhoan266/Fotografia_Site/pull/55), apilado sobre #54 |
+| Build de Hostinger | `01a24d52-d695-70cb-b4b6-f3cf18997554`, completado |
+| Archivo desplegado | `fotografia_20261206_portfolio_masonry.zip` |
+| Última CI funcional | [47705478293](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47705478293): verify, restore y app-smoke correctos |
 | Rama de este informe | `client/album-proof`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
-| Trabajo pendiente del módulo | Revisión visual del cuestionario, presentación y maqueta cuando funcione el visor; sin publicación pendiente |
-| Tarea inmediatamente anterior al relevo | Módulo #54 publicado, CI y 34 comprobaciones en Hostinger correctas; fixtures retiradas; revisión visual pendiente. |
+| Trabajo pendiente del módulo | Revisión visual manual cuando vuelva el visor; despliegue confirmado por HTTP/HTML/CSS |
+| Tarea inmediatamente anterior al relevo | Módulo #55 publicado, CI correcta y CSS/HTML verificados en la web pública; revisión visual pendiente. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama client/album-proof contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama marketing/portfolio-masonry contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -277,6 +277,7 @@ No almacenar tarjetas. No describir una solicitud UNPAID de álbum como pago rea
 - [Cuestionario privado](docs/modules/session-preparation.md).
 - [Presentación narrativa](docs/modules/gallery-story.md).
 - [Maqueta colaborativa de álbum](docs/modules/album-proof.md).
+- [Mosaico responsive del portafolio](docs/modules/portfolio-masonry.md).
 - [Primer acceso y contraseñas](docs/modules/client-password-onboarding.md).
 - [Recuperación asistida](docs/modules/client-password-recovery.md).
 - [CI](.github/workflows/ci.yml), [esquema](prisma/schema.prisma) y [README](README.md).
@@ -300,8 +301,8 @@ FECHA: 06/12/2026 (Europe/Madrid)
 ÚLTIMA PETICIÓN: activar las funciones y continuar el desarrollo.
 MÓDULO PUBLICADO: #54 maqueta colaborativa, client/album-proof,
 apilado sobre client/gallery-story (#53), sin cambios directos en main.
-COMMIT FUNCIONAL: e6a6e0d. HOSTINGER: 01a24d42-7b0e-70c7-bc9e-04a4af67829c,
-completed. ARCHIVO: fotografia_20261206_album_proof.zip, sin .env*.
+COMMIT FUNCIONAL: e6a6e0d. HOSTINGER: 01a24d52-d695-70cb-b4b6-f3cf18997554,
+completed. ARCHIVO: fotografia_20261206_portfolio_masonry.zip, sin .env*.
 CI: 47703749172 verify/restore/app-smoke correctos; cuatro pruebas de reglas
 nuevas y smoke ampliado con fotos reales del entorno CI y casos de privacidad.
 MIGRACIÓN: 20261206020000_album_proof, número 18, aplicada, solo aditiva.
@@ -316,17 +317,18 @@ escapados. Aprobar maqueta incompleta o antigua devuelve conflicto.
 HOSTINGER: 34 controles correctos en
  docs/verification/album-proof-2026-12-06.json. Datos temporales retirados; solo
 metadatos ficticios, sin objetos de storage. Previews reales probadas en CI.
-ACTIVACIÓN REAL: recorrido y cuestionario activados en una sesión no archivada.
-Esa sesión tiene cero fotos; presentación sin activar, maqueta sin inventar.
-Backup privado de ajustes fuera de Git: ../activation-settings-backup-20261206.json.
+ACTIVACIÓN REAL (módulo #54): recorrido y cuestionario activados en una sesión
+no archivada. Esa sesión tiene cero fotos; presentación sin activar. Backup privado
+de ajustes fuera de Git: ../activation-settings-backup-20261206.json.
 No se cambiaron estado, caducidad, descargas ni marcas de agua de sesiones reales.
-PENDIENTE: revisión visual escritorio/móvil de #52, #53 y #54. El visor sigue
-sin arrancar por fallo del entorno de procesos HRESULT 0x8007000F.
-No se ha certificado apariencia/navegación gráfica manual ni tomado captura.
-SSR ES/EN/FR y pruebas funcionales sí pasaron. No repetir despliegue por docs.
-No se inició un contenedor local en este módulo.
-SIGUIENTE MÓDULO PROPUESTO: consulta del historial de revisiones de maqueta;
-las versiones están guardadas pero la interfaz solo presenta la última.
+MÓDULO #55: galería de portafolio en columnas masonry; sin huecos internos,
+alturas variadas conservan el encuadre visual y la cantidad de imágenes. Tres
+columnas en escritorio, dos en móvil/tablet y una en móvil estrecho. No se ocultaron
+fotos mediante límites. Typecheck/lint correctos, CI correcta; web respondió 200
+y sirvió HTML y CSS actualizados. La automatización de navegador sigue fallando
+con HRESULT 0x8007000F; no se certificó revisión visual manual ni captura.
+No repetir despliegue solo por docs. SIGUIENTE: revisar visualmente en cuanto
+el visor funcione y luego continuar con el historial de revisiones de maqueta.
 Impresión/pagos/producción/envío no existen y no deben simularse como reales.
 OTROS PENDIENTES: cierre operativo de sección 10, backups/alertas/identidad.
 CONEXIÓN: Hostinger MCP responde. No hace falta Firefox ni pedir otro login.
