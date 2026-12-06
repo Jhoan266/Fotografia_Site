@@ -481,5 +481,37 @@
       "GALLERY": "Abre tu galería, guarda tus favoritas y elige las imágenes para tu álbum.",
       "CONFIRMED": "Puedes volver a ver tus fotografías. El estudio te indicará aquí si hay algún paso adicional."
     }
+  },
+  "preparation": {
+    "title": "Vamos a preparar tu sesión",
+    "eyebrow": "Antes de la sesión",
+    "intro": "Cuéntame qué te gustaría recordar. Tus respuestas me ayudarán a preparar una sesión más tuya.",
+    "sharingHelp": "Al pulsar Compartir, tus respuestas quedan disponibles para tu fotógrafo. Puedes actualizarlas hasta que empiece la edición.",
+    "closed": "Las respuestas están disponibles para consultar. El cuestionario se cierra al empezar la edición o entregar la galería.",
+    "start": "Compartir mis ideas",
+    "shared": "Preferencias compartidas",
+    "save": "Compartir con mi fotógrafo",
+    "saving": "Guardando…",
+    "saved": "Tus preferencias se han compartido con el fotógrafo.",
+    "previouslyShared": "Estas son las últimas respuestas que compartiste.",
+    "enable": "Activar el cuestionario de preparación",
+    "enableHelp": "Se muestra únicamente dentro de un recorrido compartido. El cliente puede responder durante Preparación o La sesión; después queda en modo consulta. Desactivarlo lo oculta al cliente, sin borrar las respuestas del estudio.",
+    "reviewTitle": "Preferencias del cliente",
+    "updated": "Última actualización: {date} · Versión {version}",
+    "empty": "El cliente todavía no ha compartido sus preferencias.",
+    "notProvided": "Sin indicar",
+    "fields": {
+      "expectations": "¿Qué te gustaría transmitir o recordar?",
+      "moments": "Personas, momentos o detalles que no deben faltar",
+      "styleNotes": "Estilo, colores o ideas que te inspiran",
+      "questions": "Dudas o indicaciones para preparar la sesión"
+    },
+    "errors": {
+      "unauthorized": "No tienes permiso para modificar estas respuestas.",
+      "invalid": "Revisa las respuestas: la primera es obligatoria y cada campo admite hasta 1200 caracteres.",
+      "closed": "El cuestionario ya no admite cambios. Actualiza la página para ver su estado.",
+      "conflict": "Hay respuestas más recientes. Actualiza la página antes de volver a guardar.",
+      "rate": "Has guardado muchas veces. Espera un minuto e inténtalo de nuevo."
+    }
   }
 }
