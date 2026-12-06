@@ -512,5 +512,33 @@
       "conflict": "Newer answers are available. Refresh the page before saving again.",
       "rate": "You have saved too often. Wait a minute and try again."
     }
+  },
+  "story": {
+    "eyebrow": "A perspective, a story",
+    "editorTitle": "Personal delivery presentation",
+    "editorHelp": "Open the delivery with a personal note and up to eight photographs you have chosen. The full gallery stays accessible. Previews retain their watermarks and access permissions.",
+    "enable": "Show the presentation to the client",
+    "heading": "Presentation title (optional)",
+    "introLabel": "Your dedication or introduction",
+    "choose": "Choose up to {max} images. This list sets the presentation order without changing the gallery order.",
+    "addPhoto": "Add a photograph",
+    "choosePhoto": "Select an image from this session",
+    "caption": "A few words for this image (optional)",
+    "moveUp": "Move {name} earlier",
+    "moveDown": "Move {name} later",
+    "remove": "Remove from presentation",
+    "saving": "Saving…",
+    "save": "Save presentation",
+    "saved": "Presentation saved. It only appears in delivered galleries with available images.",
+    "error": "Could not save. Check the text and that the photos are still available.",
+    "conflict": "A newer version exists. Refresh the page before saving.",
+    "presentation": "Your session presentation",
+    "defaultTitle": "Before discovering it all.",
+    "fromPhotographer": "Through your photographer’s eyes.",
+    "allPhotos": "View the full gallery",
+    "imageNumber": "A moment · {number}",
+    "previous": "Previous presentation photograph",
+    "next": "Next presentation photograph",
+    "position": "{current} of {total}"
   }
 }

@@ -86,6 +86,11 @@ model Project {
   journeyExpectedDate DateTime?
   preparationEnabled Boolean @default(false)
   preparation SessionPreparation?
+  storyEnabled Boolean @default(false)
+  storyTitle String @default("")
+  storyIntro String @default("")
+  storyItems Json @default("[]")
+  storyVersion Int @default(0)
   downloadsEnabled Boolean @default(false)
   watermarkEnabled Boolean @default(true)
   watermarkText String @default("VISTA PREVIA")

@@ -284,6 +284,31 @@ async function login(email, totp) {
   assert.equal(r.status,200);const upload=await r.json();assert.equal(upload.count,2);
   const photoId=upload.ids[0];
   const projectId = projects[0].id;
+  {
+    const storyPath=`/api/projects/${projectId}/story`,intro='Story dedication '+tag;
+    const input={enabled:true,title:'A personal delivery',intro:intro+' <script>plain</script>',items:[{photoId:upload.ids[1],caption:'First chapter'},{photoId,caption:'Second chapter'}],version:0};
+    const send=(value=input,cookie=admin,origin=base)=>fetch(base+storyPath,{method:'POST',headers:{cookie,...(origin?{Origin:origin}:{}),'Content-Type':'application/json'},body:JSON.stringify(value)});
+    assert.equal((await send(input,'')).status,401);assert.equal((await send(input,client)).status,401);
+    assert.equal((await send(input,admin,'https://example.invalid')).status,403);assert.equal((await send(input,admin,'')).status,403);
+    assert.equal((await send({...input,intro:'x'.repeat(26000)})).status,413);
+    const foreign=await prisma.photo.create({data:{projectId:projects[1].id,storageKey:'originals/'+tag+'-foreign.jpg',filename:'foreign.jpg'}});
+    assert.equal((await send({...input,items:[{photoId:foreign.id,caption:''}]})).status,400);
+    await prisma.photo.update({where:{id:photoId},data:{trashedAt:new Date()}});assert.equal((await send(input)).status,400);await prisma.photo.update({where:{id:photoId},data:{trashedAt:null}});
+    assert.equal((await send(input)).status,200);
+    assert.deepEqual((await prisma.project.findUnique({where:{id:projectId}})).storyItems,input.items,'Curated order persists independently of gallery sort');
+    assert.equal((await page(`/es/app/projects/${projectId}`,client)).r.status,307,'Story cannot open a draft gallery');
+    await prisma.project.update({where:{id:projectId},data:{status:'DELIVERED'}});
+    for(const locale of ['es','en','fr']){const g=await page(`/${locale}/app/projects/${projectId}`,client);assert.equal(g.r.status,200);assert(g.html.includes('class="gallery-story"'));assert(g.html.includes(intro+' &lt;script&gt;plain&lt;/script&gt;'));assert(g.html.includes('href="#gallery-photos"'));assert(g.html.includes('?view=large'),'Story uses protected large preview route');}
+    const outsider=await login(`${tag}-journey-outsider@example.invalid`);const denied=await page(`/es/app/projects/${projectId}`,outsider);assert(!denied.html.includes(intro));
+    const race=await Promise.all([send({...input,version:1,title:'Revision A'}),send({...input,version:1,title:'Revision B'})]);assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+    assert.equal((await send({...input,version:1})).status,409);
+    await prisma.photo.update({where:{id:upload.ids[1]},data:{trashedAt:new Date()}});let g=await page(`/es/app/projects/${projectId}`,client);assert(g.html.includes('class="gallery-story"'));assert(!g.html.includes('First chapter'),'Trashed highlight omitted at render');await prisma.photo.update({where:{id:upload.ids[1]},data:{trashedAt:null}});
+    await prisma.project.update({where:{id:projectId},data:{storyItems:[{photoId:foreign.id,caption:'Foreign story caption'}]}});g=await page(`/es/app/projects/${projectId}`,client);assert(!g.html.includes('class="gallery-story"'));assert(!g.html.includes('Foreign story caption'));
+    await prisma.project.update({where:{id:projectId},data:{storyItems:input.items,expiresAt:new Date(0)}});g=await page(`/es/app/projects/${projectId}`,client);assert(!g.html.includes(intro),'Expired delivery never renders story');
+    await prisma.project.update({where:{id:projectId},data:{expiresAt:null,storyEnabled:false}});g=await page(`/es/app/projects/${projectId}`,client);assert(!g.html.includes(intro),'Disabled story is not serialized');
+    await prisma.project.update({where:{id:projectId},data:{status:'DRAFT'}});await prisma.photo.delete({where:{id:foreign.id}});
+    console.log('PASS gallery story admin/origin/bounds, photo ownership/trash, draft/expiry access, ES/EN/FR protected previews, curated order, concurrency and withdrawal');
+  }
   const adminZip = `/api/photos/download-zip?projectId=${projectId}`;
   const deletePath = `/api/photos/${photoId}/delete`;
   const verificationPage = `/es/admin/projects/${projectId}`;
@@ -891,6 +916,7 @@ async function login(email, totp) {
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.flatMap(id=>['preview','download','zip'].map(kind=>`photo-delivery:${kind}:${id}`))}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`password-change:${id}`)}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`preparation:${id}`)}}});
+  await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`story:${id}`)}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.flatMap(id=>['password-recovery-issue:','password-recovery-target:','password-recovery-use:'].map(prefix=>prefix+id))}}});
   await prisma.photoAuditEvent.deleteMany({where:{actorId:{in:ids}}});
   await prisma.user.deleteMany({where:{id:{in:ids}}});

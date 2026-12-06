@@ -513,5 +513,33 @@
       "conflict": "Hay respuestas más recientes. Actualiza la página antes de volver a guardar.",
       "rate": "Has guardado muchas veces. Espera un minuto e inténtalo de nuevo."
     }
+  },
+  "story": {
+    "eyebrow": "Una mirada, una historia",
+    "editorTitle": "Presentación personal de la entrega",
+    "editorHelp": "Abre la entrega con una nota personal y hasta ocho fotografías elegidas por ti. La galería completa sigue accesible. Las vistas mantienen sus marcas de agua y permisos.",
+    "enable": "Mostrar la presentación al cliente",
+    "heading": "Título de la presentación (opcional)",
+    "introLabel": "Tu dedicatoria o introducción",
+    "choose": "Elige hasta {max} imágenes. El orden de esta lista es el orden de presentación; no cambia el de la galería.",
+    "addPhoto": "Añadir una fotografía",
+    "choosePhoto": "Selecciona una imagen de esta sesión",
+    "caption": "Unas palabras para esta imagen (opcional)",
+    "moveUp": "Mover antes {name}",
+    "moveDown": "Mover después {name}",
+    "remove": "Quitar de la presentación",
+    "saving": "Guardando…",
+    "save": "Guardar presentación",
+    "saved": "Presentación guardada. Solo aparece en galerías entregadas y con imágenes disponibles.",
+    "error": "No se pudo guardar. Revisa los textos y que las fotos sigan disponibles.",
+    "conflict": "Hay una versión más reciente. Actualiza la página antes de guardar.",
+    "presentation": "Presentación de tu sesión",
+    "defaultTitle": "Antes de descubrirlo todo.",
+    "fromPhotographer": "Con la mirada de tu fotógrafo.",
+    "allPhotos": "Ver la galería completa",
+    "imageNumber": "Un instante · {number}",
+    "previous": "Fotografía anterior de la presentación",
+    "next": "Fotografía siguiente de la presentación",
+    "position": "{current} de {total}"
   }
 }

@@ -14,6 +14,7 @@ import { publishProject, updateDeliverySettings } from "@/modules/projects/actio
 import { getProjectForAdmin } from "@/modules/projects/queries";
 import { SessionJourneySettings } from "@/components/admin/SessionJourneySettings";
 import { PreparationReview } from "@/components/admin/PreparationReview";
+import { GalleryStoryEditor } from "@/components/admin/GalleryStoryEditor";
 
 export default async function AdminProjectDetailPage({
   params,
@@ -62,6 +63,7 @@ export default async function AdminProjectDetailPage({
 
         <SessionJourneySettings locale={locale} project={project} />
         <PreparationReview locale={locale} preparation={project.preparation} />
+        <GalleryStoryEditor projectId={project.id} initial={{enabled:project.storyEnabled,title:project.storyTitle,intro:project.storyIntro,items:project.storyItems,version:project.storyVersion}} photos={activePhotos.map(photo=>({id:photo.id,filename:photo.filename,thumbUrl:`/api/media/${photo.thumbKey||photo.storageKey}`}))} />
 
         <ActionForm id="gallery-delivery-settings"
           action={updateDeliverySettings.bind(null, locale, id)}
