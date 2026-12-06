@@ -5,9 +5,10 @@ export type JourneyPhase = typeof journeyPhases[number];
 export function parseJourneyInput(form: FormData) {
   const phase = form.get("journeyPhase");
   const visible = form.get("journeyVisible");
+  const preparation = form.get("preparationEnabled");
   const message = form.get("journeyMessage"), next = form.get("journeyNextStep"), date = form.get("journeyExpectedDate");
   if (typeof phase !== "string" || !journeyPhases.includes(phase as JourneyPhase) ||
-      (visible !== null && visible !== "on") || typeof message !== "string" ||
+      (visible !== null && visible !== "on") || (preparation !== null && preparation !== "on") || typeof message !== "string" ||
       typeof next !== "string" || typeof date !== "string" || message.length > 2000 || next.length > 600 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message + next)) return null;
   let expected: Date | null = null;
@@ -17,7 +18,7 @@ export function parseJourneyInput(form: FormData) {
     if (!Number.isFinite(expected.getTime()) || expected.toISOString().slice(0, 10) !== date ||
         expected.getUTCFullYear() < 2000 || expected.getUTCFullYear() > 2100) return null;
   }
-  return { journeyVisible: visible === "on", journeyPhase: phase as JourneyPhase,
+  return { journeyVisible: visible === "on", preparationEnabled: preparation === "on", journeyPhase: phase as JourneyPhase,
     journeyMessage: message.trim(), journeyNextStep: next.trim(), journeyExpectedDate: expected };
 }
 

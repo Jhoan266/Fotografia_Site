@@ -199,6 +199,38 @@ async function login(email, totp) {
   }
 
   const vault = await page(`/es/admin/vault?client=${profile.id}`, admin);
+  {
+    const p=projects[0], note='Preparation expectations '+tag;
+    await prisma.project.update({where:{id:p.id},data:{journeyVisible:true,preparationEnabled:true,journeyPhase:'PREPARATION'}});
+    const manifest=JSON.parse(await readFile('.next/server/server-reference-manifest.json','utf8'));
+    const actionId=Object.entries(manifest.node).find(([,e])=>e.exportedName==='savePreparation')?.[0];assert(actionId);
+    const send=async(cookie,version,values={},origin=base)=>{
+      const form=new FormData();for(const[k,v]of Object.entries({expectations:note,moments:'<script>plain preference</script>',styleNotes:'Natural light',questions:'',version:String(version),...values}))form.set(k,v);
+      const r=await fetch(base+'/es/app',{method:'POST',headers:{cookie,Origin:origin,'Next-Action':actionId},body:await encodeReply(['es',p.id,{},form]),redirect:'manual'});await r.text();
+    };
+    const stored=()=>prisma.sessionPreparation.findUnique({where:{projectId:p.id}});
+    const outsider=await login(`${tag}-journey-outsider@example.invalid`);
+    for(const cookie of ['',admin,outsider]){await send(cookie,0);assert.equal(await stored(),null,'Only owner CLIENT can submit preferences');}
+    await send(client,0,{},'https://example.invalid');assert.equal(await stored(),null,'Other origin rejected');
+    await send(client,0,{expectations:'x'.repeat(1201)});assert.equal(await stored(),null,'Oversized answers rejected');
+    await send(client,0);assert.equal((await stored()).version,1);assert.equal((await stored()).expectations,note);
+    for(const locale of ['es','en','fr']){
+      const portal=await page(`/${locale}/app`,client);assert(portal.html.includes(note));assert(portal.html.includes('&lt;script&gt;plain preference&lt;/script&gt;'));
+      assert((await page(`/${locale}/admin/projects/${p.id}`,admin)).html.includes(note),'Photographer can review shared answers');
+    }
+    assert(!(await page('/es/app',outsider)).html.includes(note),'Other client cannot read answers');
+    await Promise.all([send(client,1,{expectations:'Winner A '+note}),send(client,1,{expectations:'Winner B '+note})]);
+    assert.equal((await stored()).version,2,'Only one concurrent update succeeds');
+    const winner=(await stored()).expectations;await send(client,1,{expectations:'stale overwrite'});assert.equal((await stored()).expectations,winner);
+    for(const patch of [{preparationEnabled:false},{journeyVisible:false},{status:'DELIVERED'},{status:'ARCHIVED'},{journeyPhase:'EDITING'},{expiresAt:new Date(0)}]){
+      await prisma.project.update({where:{id:p.id},data:patch});await send(client,2);assert.equal((await stored()).version,2,'Closed session cannot be edited from a stale form');
+      if(patch.preparationEnabled===false||patch.journeyVisible===false||patch.status==='ARCHIVED'||patch.expiresAt)assert(!(await page('/es/app',client)).html.includes(winner),'Withdrawn answers not serialized to client');
+      await prisma.project.update({where:{id:p.id},data:{preparationEnabled:true,journeyVisible:true,status:'DRAFT',journeyPhase:'PREPARATION',expiresAt:null}});
+    }
+    await prisma.sessionPreparation.delete({where:{projectId:p.id}});
+    await prisma.project.update({where:{id:p.id},data:{journeyVisible:false,preparationEnabled:false}});
+    console.log('PASS client preparation owner-only submission/review, escaped answers, concurrency, stale version, disabled/hidden/editing/delivered/expired/archive restrictions');
+  }
   assert.equal(vault.r.status, 200);
   assert(vault.html.includes(projects[0].title));
   const folder = await page(`/es/admin/vault?client=${profile.id}&project=${projects[0].id}`, admin);
@@ -858,6 +890,7 @@ async function login(email, totp) {
  } finally {
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.flatMap(id=>['preview','download','zip'].map(kind=>`photo-delivery:${kind}:${id}`))}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`password-change:${id}`)}}});
+  await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.map(id=>`preparation:${id}`)}}});
   await prisma.rateLimitBucket.deleteMany({where:{key:{in:ids.flatMap(id=>['password-recovery-issue:','password-recovery-target:','password-recovery-use:'].map(prefix=>prefix+id))}}});
   await prisma.photoAuditEvent.deleteMany({where:{actorId:{in:ids}}});
   await prisma.user.deleteMany({where:{id:{in:ids}}});

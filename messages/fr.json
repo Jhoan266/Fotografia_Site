@@ -480,5 +480,37 @@
       "GALLERY": "Ouvrez votre galerie, enregistrez vos favoris et choisissez les images pour votre album.",
       "CONFIRMED": "Vous pouvez retrouver vos photographies. Le studio vous indiquera ici toute étape supplémentaire."
     }
+  },
+  "preparation": {
+    "title": "Préparons votre séance",
+    "eyebrow": "Avant la séance",
+    "intro": "Dites-moi ce que vous souhaitez garder en mémoire. Vos réponses m’aideront à préparer une séance qui vous ressemble.",
+    "sharingHelp": "En cliquant sur Partager, vos réponses seront transmises à votre photographe. Vous pouvez les modifier jusqu’au début de la retouche.",
+    "closed": "Vos réponses restent consultables. Le questionnaire se ferme au début de la retouche ou à la livraison de la galerie.",
+    "start": "Partager mes idées",
+    "shared": "Préférences partagées",
+    "save": "Partager avec mon photographe",
+    "saving": "Enregistrement…",
+    "saved": "Vos préférences ont été partagées avec le photographe.",
+    "previouslyShared": "Voici les dernières réponses que vous avez partagées.",
+    "enable": "Activer le questionnaire de préparation",
+    "enableHelp": "Visible uniquement dans un parcours partagé. Le client répond pendant la préparation ou la séance ; ensuite, les réponses restent consultables. La désactivation masque le formulaire au client sans supprimer les réponses du studio.",
+    "reviewTitle": "Préférences du client",
+    "updated": "Dernière mise à jour : {date} · Version {version}",
+    "empty": "Le client n’a pas encore partagé ses préférences.",
+    "notProvided": "Non précisé",
+    "fields": {
+      "expectations": "Que souhaitez-vous exprimer ou garder en mémoire ?",
+      "moments": "Personnes, moments ou détails à ne pas manquer",
+      "styleNotes": "Styles, couleurs ou idées qui vous inspirent",
+      "questions": "Questions ou indications pour préparer la séance"
+    },
+    "errors": {
+      "unauthorized": "Vous ne pouvez pas modifier ces réponses.",
+      "invalid": "Vérifiez les réponses : la première est obligatoire et chaque champ est limité à 1200 caractères.",
+      "closed": "Le questionnaire n’accepte plus de modifications. Actualisez la page pour voir son état.",
+      "conflict": "Des réponses plus récentes existent. Actualisez la page avant d’enregistrer.",
+      "rate": "Vous avez enregistré trop souvent. Patientez une minute et réessayez."
+    }
   }
 }

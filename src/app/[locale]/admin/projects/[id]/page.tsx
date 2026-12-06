@@ -13,6 +13,7 @@ import { getAuthenticatedSession, hasRecentVaultVerification } from "@/lib/sessi
 import { publishProject, updateDeliverySettings } from "@/modules/projects/actions";
 import { getProjectForAdmin } from "@/modules/projects/queries";
 import { SessionJourneySettings } from "@/components/admin/SessionJourneySettings";
+import { PreparationReview } from "@/components/admin/PreparationReview";
 
 export default async function AdminProjectDetailPage({
   params,
@@ -60,6 +61,7 @@ export default async function AdminProjectDetailPage({
         </div>
 
         <SessionJourneySettings locale={locale} project={project} />
+        <PreparationReview locale={locale} preparation={project.preparation} />
 
         <ActionForm id="gallery-delivery-settings"
           action={updateDeliverySettings.bind(null, locale, id)}

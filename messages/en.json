@@ -480,5 +480,37 @@
       "GALLERY": "Open your gallery, save your favorites and choose the images for your album.",
       "CONFIRMED": "You can revisit your photographs. The studio will let you know here if there is another step."
     }
+  },
+  "preparation": {
+    "title": "Let’s prepare your session",
+    "eyebrow": "Before the session",
+    "intro": "Tell me what you would like to remember. Your answers will help me make this session feel like you.",
+    "sharingHelp": "When you select Share, your answers become available to your photographer. You can update them until editing begins.",
+    "closed": "Your answers are available to read. The questionnaire closes when editing starts or the gallery is delivered.",
+    "start": "Share my ideas",
+    "shared": "Preferences shared",
+    "save": "Share with my photographer",
+    "saving": "Saving…",
+    "saved": "Your preferences have been shared with your photographer.",
+    "previouslyShared": "These are the latest answers you shared.",
+    "enable": "Enable the preparation questionnaire",
+    "enableHelp": "Only appears within a shared journey. Clients can answer during Preparation or The session; afterwards it becomes read-only. Disabling hides it from the client without deleting the studio’s answers.",
+    "reviewTitle": "Client preferences",
+    "updated": "Last updated: {date} · Version {version}",
+    "empty": "The client has not shared their preferences yet.",
+    "notProvided": "Not specified",
+    "fields": {
+      "expectations": "What would you like to express or remember?",
+      "moments": "People, moments or details that must not be missed",
+      "styleNotes": "Styles, colors or ideas that inspire you",
+      "questions": "Questions or instructions to prepare the session"
+    },
+    "errors": {
+      "unauthorized": "You do not have permission to change these answers.",
+      "invalid": "Check your answers: the first is required and each field allows up to 1200 characters.",
+      "closed": "The questionnaire no longer accepts changes. Refresh the page to see its status.",
+      "conflict": "Newer answers are available. Refresh the page before saving again.",
+      "rate": "You have saved too often. Wait a minute and try again."
+    }
   }
 }

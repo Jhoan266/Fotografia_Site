@@ -9,7 +9,7 @@ const form = (overrides: Record<string, string | Blob> = {}) => {
 };
 test("sharing is explicit, text is trimmed and empty estimates remain absent", () => {
   assert.deepEqual(parseJourneyInput(form({ journeyMessage: "  Welcome\nLucía  " })), {
-    journeyVisible: false, journeyPhase: "PREPARATION", journeyMessage: "Welcome\nLucía", journeyNextStep: "", journeyExpectedDate: null,
+    journeyVisible: false, preparationEnabled: false, journeyPhase: "PREPARATION", journeyMessage: "Welcome\nLucía", journeyNextStep: "", journeyExpectedDate: null,
   });
   assert.equal(parseJourneyInput(form({ journeyVisible: "on", journeyPhase: "EDITING" }))?.journeyVisible, true);
 });

@@ -84,6 +84,8 @@ model Project {
   journeyMessage String @default("")
   journeyNextStep String @default("")
   journeyExpectedDate DateTime?
+  preparationEnabled Boolean @default(false)
+  preparation SessionPreparation?
   downloadsEnabled Boolean @default(false)
   watermarkEnabled Boolean @default(true)
   watermarkText String @default("VISTA PREVIA")
@@ -106,6 +108,17 @@ model Project {
   orders      Order[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+}
+
+model SessionPreparation {
+  projectId String @id
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  expectations String
+  moments String @default("")
+  styleNotes String @default("")
+  questions String @default("")
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
 }
 
 model PhotoDeliveryLog {
