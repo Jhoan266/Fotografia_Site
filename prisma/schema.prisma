@@ -91,6 +91,7 @@ model Project {
   storyIntro String @default("")
   storyItems Json @default("[]")
   storyVersion Int @default(0)
+  albumProofs AlbumProof[]
   downloadsEnabled Boolean @default(false)
   watermarkEnabled Boolean @default(true)
   watermarkText String @default("VISTA PREVIA")
@@ -113,6 +114,30 @@ model Project {
   orders      Order[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+}
+
+model AlbumProof {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version Int
+  title String
+  pages Json
+  createdAt DateTime @default(now())
+  approvedAt DateTime?
+  approvedById String?
+  comments AlbumProofComment[]
+  @@unique([projectId, version])
+}
+
+model AlbumProofComment {
+  id String @id @default(cuid())
+  proofId String
+  proof AlbumProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+  page Int
+  text String
+  createdAt DateTime @default(now())
+  @@index([proofId, createdAt])
 }
 
 model SessionPreparation {
