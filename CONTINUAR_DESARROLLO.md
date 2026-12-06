@@ -4,8 +4,8 @@
 > Este informe transmite el trabajo realizado y el punto exacto donde se dejó.
 > No es un protocolo de coordinación de agentes ni supone que varias IA estén trabajando simultáneamente.
 >
-> Actualizado: **5 de diciembre de 2026, Europe/Madrid**.
-> Recorrido privado de la sesión #51 publicado y verificado el 05/12/2026; 18 comprobaciones en Hostinger correctas.
+> Actualizado: **6 de diciembre de 2026, Europe/Madrid**.
+> Cuestionario privado de preparación #52 publicado el 06/12/2026; CI y 28 comprobaciones en Hostinger correctas. Revisión visual pendiente por fallo del visor.
 
 ## 1. Leer primero: dónde quedó el desarrollo
 
@@ -13,21 +13,21 @@
 |---|---|
 | Repositorio | https://github.com/Jhoan266/Fotografia_Site |
 | Web publicada | https://lightslategrey-caribou-607812.hostingersite.com/es |
-| Última implementación | Recorrido privado de sesión #51, publicado |
-| Última rama funcional | `client/session-journey`, commit funcional `3102d00` |
-| Último commit funcional publicado | `3102d00` |
-| PR funcional | [#51](https://github.com/Jhoan266/Fotografia_Site/pull/51), apilado sobre #50 |
-| Build de Hostinger | `01a243bb-a845-7037-b52b-6139e6117bf6`, completado |
-| Archivo desplegado | `fotografia_20261205_session_journey.zip` |
-| Última CI funcional | [47458180086](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47458180086): verify, restore y app-smoke correctos |
-| Rama de este informe | `client/session-journey`; informe original en #47 |
+| Última implementación | Cuestionario privado de preparación #52, publicado |
+| Última rama funcional | `client/session-preparation`, commit funcional `7019bee` |
+| Último commit funcional publicado | `7019bee` |
+| PR funcional | [#52](https://github.com/Jhoan266/Fotografia_Site/pull/52), apilado sobre #51 |
+| Build de Hostinger | `01a24d1e-90cf-72e7-8886-2d014fffaea2`, completado |
+| Archivo desplegado | `fotografia_20261206_session_preparation.zip` |
+| Última CI funcional | [47699674624](https://github.com/Jhoan266/Fotografia_Site/actions/runs/47699674624): verify, restore y app-smoke correctos |
+| Rama de este informe | `client/session-preparation`; informe original en #47 |
 | PR del informe | [#47](https://github.com/Jhoan266/Fotografia_Site/pull/47), documentación publicada en GitHub |
-| Trabajo pendiente del módulo | Ninguno de esta entrega; continuar pendientes de cierre de la sección 10 |
-| Tarea inmediatamente anterior al relevo | Módulo #51 publicado, CI y 18 comprobaciones en Hostinger correctas; datos temporales retirados. |
+| Trabajo pendiente del módulo | Revisión visual del cuestionario cuando funcione el visor; sin publicación pendiente |
+| Tarea inmediatamente anterior al relevo | Módulo #52 publicado, CI y 28 comprobaciones en Hostinger correctas; fixtures retiradas; revisión visual pendiente. |
 
 **Distinción esencial:** que una rama esté publicada en Hostinger no significa que su PR esté fusionado en main. La web actual contiene módulos posteriores a main. Empezar una nueva implementación desde main puede perder trabajo ya publicado.
 
-La rama client/session-journey contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
+La rama client/session-preparation contiene el último código funcional más este informe. Al retomarlo, verificar las ramas remotas y el despliegue actual: esta tabla es una fotografía del estado, no una comprobación en tiempo real.
 
 ## 2. Qué quiere el usuario
 
@@ -62,6 +62,8 @@ El usuario ha autorizado previamente publicar cambios en **este mismo sitio temp
 - Revisión de selección confirmada y exportación CSV/TXT para el flujo del fotógrafo.
 
 ### Cliente y entrega
+
+- Cuestionario privado #52: expectativas, momentos, estilo y dudas; CLIENT propietario comparte explícitamente y actualiza antes de edición; fotógrafo revisa fecha/revisión; conflictos de pestañas no sobrescriben respuestas.
 
 - Recorrido privado de sesión antes de la entrega (#51), opt-in por fotógrafo: preparación, sesión, edición, nota personal, próximo paso y fecha orientativa. Sin acceso a fotos de borrador.
 
@@ -154,7 +156,7 @@ Leer `AGENTS.md` y las guías locales de `node_modules/next/dist/docs/` antes de
 
 Modelos principales: User, ClientProfile, Project, Photo, GalleryAlbum, Favorite, Selection, Comment, SelectionSubmission, Pack, ProjectPack, Order, AuthSession, RateLimitBucket, PhotoAuditEvent, PhotoDeliveryLog y modelos editoriales. Consultar el esquema para campos y relaciones exactos.
 
-Hay **15 migraciones** al cierre de #51; la última añade campos opcionales del recorrido a Project y JourneyPhase. Había 14 al cierre de #46. Las dos últimas añaden `User.mustChangePassword` y `PasswordRecoveryToken` con RLS y relaciones a usuario destinatario/emisor.
+Hay **16 migraciones** al cierre de #52; SessionPreparation con RLS y Project.preparationEnabled son la última. Había 15 al cierre de #51; la última añade campos opcionales del recorrido a Project y JourneyPhase. Había 14 al cierre de #46. Las dos últimas añaden `User.mustChangePassword` y `PasswordRecoveryToken` con RLS y relaciones a usuario destinatario/emisor.
 
 ## 6. Git y módulos recientes
 
@@ -177,7 +179,7 @@ Los módulos históricos de plataforma/seguridad se integraron mediante #33; #34
 | [#45](https://github.com/Jhoan266/Fotografia_Site/pull/45) | `security/client-password-onboarding` | Contraseña personal y revocación |
 | [#46](https://github.com/Jhoan266/Fotografia_Site/pull/46) | `security/client-password-recovery` | Recuperación asistida |
 
-La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–51 siguen apilados; #51 añade el recorrido privado sobre #50; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #51 está desplegado por archivo.
+La base de #35 es `fix/hostinger-webpack`; después cada fila se apila sobre la anterior. Los PR #35–52 siguen apilados; #52 añade el cuestionario sobre #51; #51 añade el recorrido privado sobre #50; #49 rediseña paneles sobre #48 y #50 corrige dependencias sobre #49; #47 añade este informe y #48 corrige tipografía sobre #47. El código funcional de #52 está desplegado por archivo.
 
 ## 7. Pruebas y evidencias existentes
 
@@ -266,6 +268,7 @@ No almacenar tarjetas. No describir una solicitud UNPAID de álbum como pago rea
 - [Álbumes y portadas](docs/modules/gallery-albums-covers.md).
 - [Selección final](docs/modules/selection-confirmation.md).
 - [Recorrido de la sesión](docs/modules/session-journey.md).
+- [Cuestionario privado](docs/modules/session-preparation.md).
 - [Primer acceso y contraseñas](docs/modules/client-password-onboarding.md).
 - [Recuperación asistida](docs/modules/client-password-recovery.md).
 - [CI](.github/workflows/ci.yml), [esquema](prisma/schema.prisma) y [README](README.md).
@@ -285,36 +288,38 @@ Este archivo **no se actualiza solo**. Para que un relevo por falta de tokens se
 ### Bloque de relevo actual
 
 ~~~text
-FECHA: 05/12/2026 (Europe/Madrid)
-ÚLTIMA PETICIÓN: Empezar el desarrollo de una experiencia premium más completa.
-MÓDULO TERMINADO: #51 recorrido privado de sesión, client/session-journey,
-apilado sobre security/gallery-release-dependencies (#50).
-COMMIT FUNCIONAL PUBLICADO: 3102d00.
-HOSTINGER: 01a243bb-a845-7037-b52b-6139e6117bf6 completed.
-ARCHIVO PUBLICADO: fotografia_20261205_session_journey.zip, sin .env*.
-CI: 47458180086 (verify, restore, app-smoke correctos). Seis pruebas de reglas
-nuevas y ampliación de smoke para permisos, borradores y ciclo de visibilidad.
-MIGRACIÓN: 20261205010000_session_journey (15 en total), aplicada. Solo aditiva:
-JourneyPhase y cinco campos Project; journeyVisible=false por defecto.
-FUNCIONES: ADMIN activa el recorrido en el detalle de sesión, elige preparación/
-sesión/edición, añade nota, próximo paso y fecha orientativa. El portal muestra
-solo recorridos propios compartidos, no archivados ni caducados. Etapas finales
-derivadas de entrega y selección confirmada; compartir no publica fotografías.
-Notas internas no se incluyen en la consulta. Textos planos escapados.
-VERIFICACIÓN HOSTINGER: 18 controles correctos en
- docs/verification/session-journey-2026-12-05.json. Login, guardado ADMIN,
-rechazos CLIENT/anónimo/origen ajeno, validación, ES/EN/FR, aislamiento,
-borrador sin fotos, archivo/caducidad, etapas finales y retirada del recorrido.
-VISUAL: 1280/390 px sin desbordamiento, ancla con foco, guardado desde el panel.
-Captura con datos ficticios en raíz workspace: recorrido-sesion-cliente.jpg.
-QA: servidor local detenido; contenedor fotografia-journey-qa-20261205 eliminado.
-Fixtures de Hostinger retiradas. No se crearon/copiaron objetos de fotografías.
-EN CURSO: ninguno; no hay despliegue pendiente de esta entrega.
-SIGUIENTE MÓDULO PROPUESTO: preparación y comunicación: cuestionario de
-preferencias e indicaciones de sesión. El correo automático necesita proveedor
-real; no está configurado. No tratar esta nota como autorización de compras.
+FECHA: 06/12/2026 (Europe/Madrid)
+ÚLTIMA PETICIÓN: Continuar el desarrollo de la experiencia premium.
+MÓDULO PUBLICADO: #52 cuestionario privado de preparación,
+client/session-preparation, apilado sobre client/session-journey (#51).
+COMMIT FUNCIONAL: 7019bee. HOSTINGER: 01a24d1e-90cf-72e7-8886-2d014fffaea2,
+completed. ARCHIVO: fotografia_20261206_session_preparation.zip sin .env*.
+CI: 47699674624, verify/restore/app-smoke correctos; cuatro pruebas de reglas
+nuevas y smoke ampliado con permisos, revisión y conflictos concurrentes.
+MIGRACIÓN: 20261206000000_session_preparation, número 16, aplicada; aditiva.
+Project.preparationEnabled=false y SessionPreparation con RLS/cascada/revisión.
+FUNCIONES: ADMIN activa el cuestionario en el recorrido. CLIENT propietario
+comparte expectativas, momentos, estilo y dudas, hasta 1200 caracteres/campo.
+Primera respuesta obligatoria. Botón explícito, sin autosave ni emails.
+Editable solo en DRAFT, PREPARATION/SESSION, recorrido compartido y no caducado.
+En edición/entrega queda en consulta; desactivar/ocultar/archivar/caducar impide
+lectura o edición según política. El fotógrafo conserva la revisión interna.
+SEGURIDAD: propietario y origen exacto en servidor; control de versión y lock
+Project contra pérdida de cambios; límite 20 intentos/minuto por usuario.
+No se han cambiado permisos de fotografías ni activado formularios anteriores.
+HOSTINGER: 28 controles correctos en
+ docs/verification/session-preparation-2026-12-06.json. Fixtures retiradas,
+sin imágenes ni objetos de almacenamiento creados.
+PENDIENTE DE ESTE MÓDULO: revisión visual escritorio/móvil. El visor no arranca
+por error del entorno de seguridad de procesos (HRESULT 0x8007000F). No se ha
+certificado la apariencia ni generado captura. Comprobaciones funcionales y
+renderizado SSR ES/EN/FR sí pasaron. No repetir despliegue si solo se revisa.
+QA: servidor local detenido; contenedor fotografia-preparation-qa-20261206
+eliminado. Docker Desktop se inició para pruebas; otros contenedores intactos.
+SIGUIENTE: revisar visual cuando sea posible; después presentación narrativa
+curada de la entrega. Correos/avisos automáticos aún requieren proveedor real.
 OTROS PENDIENTES: cierre operativo de sección 10, backups/alertas/identidad.
-CONEXIÓN: Hostinger MCP funciona tras codex mcp login hostinger; no usar Firefox.
+CONEXIÓN: Hostinger MCP responde. No hace falta usar Firefox ni pedir otro login.
 RELEVO: memoria para continuar entre chats/IA; no coordinación de agentes.
 PREFERENCIA DEL USUARIO: respuestas cortas, español sencillo y ahorro de tokens.
 ~~~
@@ -338,7 +343,7 @@ Datos o autorización imprescindibles que aún no se tienen:
 
 ~~~text
 Continúa el desarrollo de Jhoan266/Fotografia_Site. Lee primero el archivo
-CONTINUAR_DESARROLLO.md de la rama client/session-journey y su bloque de relevo.
+CONTINUAR_DESARROLLO.md de la rama client/session-preparation y su bloque de relevo.
 Verifica si existe una versión más reciente del informe y el estado del repo.
 Retoma desde el último punto registrado, conservando la arquitectura, seguridad,
 diseño y flujo de PR apilados existentes. No partas de main sin comprobar la pila.

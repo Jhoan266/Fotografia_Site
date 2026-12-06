@@ -9,3 +9,5 @@ La revisión del fotógrafo aparece en el detalle de sesión con fecha y versió
 Migración aditiva `20261206000000_session_preparation` (16 en total): Project.preparationEnabled=false y SessionPreparation con RLS, relación de borrado en cascada y revisión. No modifica acceso a fotos ni publica galerías. No se activan cuestionarios en sesiones anteriores.
 
 Pruebas: `tests/session-preparation.test.ts` y ampliación de `tests/admin-docker-smoke.mjs` para guardado real, aislamiento, revisión del fotógrafo, texto escapado, conflictos concurrentes y cierres. Traducciones ES/EN/FR.
+
+Publicado el 06/12/2026: build `01a24d1e-90cf-72e7-8886-2d014fffaea2`, commit funcional `7019bee`. CI `47699674624` y 28 controles en Hostinger correctos. Evidencia: `docs/verification/session-preparation-2026-12-06.json`. Fixtures retiradas. Revisión visual pendiente porque el visor no arranca; no se ha certificado apariencia móvil/escritorio.
