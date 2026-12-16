@@ -16,7 +16,8 @@ export default async function middleware(request: NextRequest) {
 
   const needsAuth =
     pathWithoutLocale.startsWith("/app") ||
-    pathWithoutLocale.startsWith("/admin");
+    pathWithoutLocale.startsWith("/admin") ||
+    pathWithoutLocale.startsWith("/site-preview");
 
   if (!needsAuth) return response;
 
@@ -30,7 +31,9 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
   }
 
-  if (pathWithoutLocale.startsWith("/admin") && session.user.role !== "ADMIN") {
+  if (
+    (pathWithoutLocale.startsWith("/admin") || pathWithoutLocale.startsWith("/site-preview")) &&
+    session.user.role !== "ADMIN") {
     return NextResponse.redirect(new URL(`/${locale}/app`, request.url));
   }
 

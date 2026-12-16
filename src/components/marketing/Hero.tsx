@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { brand, heroImage } from "@/lib/content";
+import { brand } from "@/lib/content";
 
-export function Hero() {
+export function Hero({ image }: { image: string }) {
   const t = useTranslations("hero");
   const wa = `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(brand.whatsappMessage)}`;
 
@@ -11,30 +11,48 @@ export function Hero() {
     <section className="relative min-h-[100svh] overflow-hidden">
       <div
         className="absolute inset-0 scale-105 bg-cover bg-center"
-        style={{ backgroundImage: `url(${heroImage})` }}
+        style={{ backgroundImage: `url(${image})` }}
+        data-design-key="hero.image"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
       <div className="grain absolute inset-0" />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-5 pb-20 pt-28 md:px-8 md:pb-24">
-        <p className="section-label mb-5 animate-fade-up text-white/80">
+        <p
+          className="section-label mb-5 animate-fade-up text-white/80"
+          data-design-key="hero.location"
+        >
           {t("location")}
         </p>
         <h1 className="max-w-3xl font-display text-5xl font-semibold leading-[0.95] tracking-tight text-white md:text-7xl lg:text-8xl">
-          <span className="block overflow-hidden">
-            <span className="block animate-mask-reveal">{t("brand")}</span>
+          <span className="block overflow-hidden" data-design-key="hero.brand">
+            <span className="block animate-mask-reveal" data-design-text>
+              {t("brand")}
+            </span>
           </span>
-          <span className="mt-1 block overflow-hidden text-sand">
-            <span className="block animate-mask-reveal [animation-delay:120ms]">
+          <span
+            className="mt-1 block overflow-hidden text-sand"
+            data-design-key="hero.specialty"
+          >
+            <span
+              className="block animate-mask-reveal [animation-delay:120ms]"
+              data-design-text
+            >
               {t("specialty")}
             </span>
           </span>
         </h1>
-        <p className="mt-6 max-w-xl font-serif text-xl italic text-white/90 md:text-2xl">
+        <p
+          className="mt-6 max-w-xl font-serif text-xl italic text-white/90 md:text-2xl"
+          data-design-key="hero.tagline"
+        >
           {t("tagline")}
         </p>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/65 md:text-base">
+        <p
+          className="mt-3 max-w-lg text-sm leading-relaxed text-white/65 md:text-base"
+          data-design-key="hero.subtitle"
+        >
           {t("subtitle")}
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

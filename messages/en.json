@@ -329,6 +329,106 @@
       "folders": "All folders",
       "empty": "This folder is empty.",
       "download": "Download original"
+    },
+    "site": {
+      "nav": "Site design",
+      "title": "Site design",
+      "description": "Edit texts, photos and the position of every element on the homepage. Saving creates a draft; only “Publish” changes the public site.",
+      "sections": {
+        "hero": "Home",
+        "services": "Services",
+        "portfolio": "Portfolio",
+        "about": "About",
+        "process": "Process",
+        "contact": "Contact"
+      },
+      "images": {
+        "hero": {
+          "image": "Main photo"
+        },
+        "about": {
+          "image": "About photo"
+        }
+      },
+      "devices": {
+        "label": "Device",
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "mobile": "Mobile"
+      },
+      "devicesHint": {
+        "desktop": "Desktop values are inherited by tablet and mobile.",
+        "tablet": "Tablet inherits from desktop; empty fields keep that value.",
+        "mobile": "Mobile inherits from tablet; empty fields keep that value."
+      },
+      "language": "Language",
+      "undo": "Undo",
+      "redo": "Redo",
+      "fitView": "Fit view",
+      "actualSize": "View at 100%",
+      "unsaved": "Unsaved changes",
+      "draftPending": "Draft not published",
+      "upToDate": "Published and up to date",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "publishConfirm": "Publish the draft to the public site?",
+      "restoreConfirm": "Unsaved changes will be lost. Restore this version as a draft?",
+      "savedNotice": "Draft saved.",
+      "publishedNotice": "Published to the site.",
+      "restoredNotice": "Version restored as a draft. It has not been published.",
+      "errors": {
+        "unauthorized": "Your session no longer has permission. Sign in again.",
+        "invalid_input": "Some values are not valid; check the fields.",
+        "conflict": "The draft changed in another session. Reload the page to continue.",
+        "not_found": "That version was not found.",
+        "error": "The action could not be completed. Please try again."
+      },
+      "elements": "Elements",
+      "search": "Search element",
+      "portfolioNote": "Portfolio photos are managed separately and do not change here.",
+      "loadingPreview": "Loading preview…",
+      "previewTitle": "Homepage preview",
+      "inspector": "Element properties",
+      "selectPrompt": "Click a text or photo in the preview, or pick one from the list.",
+      "history": "Previous publications",
+      "noHistory": "No publications yet.",
+      "restore": "Restore",
+      "text": "Text",
+      "imageUrl": "Image address",
+      "imageUrlHelp": "An https address of an image. Empty keeps the original.",
+      "imageInvalid": "The address must start with https:// and will not apply until valid.",
+      "fontSize": "Size (px)",
+      "lineHeight": "Line height (%)",
+      "align": "Alignment",
+      "aligns": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
+      "font": "Font",
+      "fonts": {
+        "display": "Syne (headings)",
+        "sans": "Outfit (body)",
+        "serif": "Instrument (italic)",
+        "georgia": "Georgia",
+        "arial": "Arial"
+      },
+      "original": "Original",
+      "color": "Color",
+      "clearColor": "Clear color",
+      "italic": "Italic",
+      "fit": "Image fit",
+      "fits": {
+        "cover": "Fill (crops)",
+        "contain": "Whole image"
+      },
+      "focalX": "Horizontal focus (%)",
+      "focalY": "Vertical focus (%)",
+      "width": "Width (px)",
+      "height": "Height (px)",
+      "x": "Horizontal (px)",
+      "y": "Vertical (px)",
+      "resetElement": "Reset element design"
     }
   }
 }
