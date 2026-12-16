@@ -7,7 +7,7 @@ export function StudioNavigation({
   labels,
 }: {
   locale: string;
-  labels: { overview: string; projects: string; clients: string; vault: string };
+  labels: { overview: string; projects: string; clients: string; site: string; vault: string };
 }) {
   const path = usePathname();
   const base = `/${locale}/admin`;
@@ -22,6 +22,7 @@ export function StudioNavigation({
             icon: "projects",
           },
           { href: base + "/clients", label: labels.clients, icon: "clients" },
+          { href: base + "/site", label: labels.site, icon: "design" },
           { href: base + "/vault", label: labels.vault, icon: "lock" },
         ] as const
       ).map((item) => {

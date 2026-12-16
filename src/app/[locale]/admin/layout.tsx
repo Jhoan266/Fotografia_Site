@@ -43,6 +43,7 @@ export default async function AdminLayout({
             overview: t("studio.overview"),
             projects: t("projects"),
             clients: t("clients"),
+            site: t("site.nav"),
             vault: t("vault.title"),
           }}
         />
