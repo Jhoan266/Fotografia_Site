@@ -7,26 +7,26 @@ export function Hero() {
  const wa=`https://wa.me/${channels.whatsapp}?text=${encodeURIComponent(channels.whatsappMessage)}`;
  return <section className="public-hero" aria-labelledby="public-hero-title">
   <div className="public-hero-copy">
-   <p className="public-eyebrow"><span />{t("brand")} · {t("location")}</p>
-   <h1 id="public-hero-title">{t("tagline")}</h1>
-   <p className="public-hero-description">{t("subtitle")}</p>
+   <p className="public-eyebrow" data-design-key="hero.eyebrow"><span />{t("brand")} · {t("location")}</p>
+   <h1 id="public-hero-title" data-design-key="hero.title">{t("tagline")}</h1>
+   <p className="public-hero-description" data-design-key="hero.description">{t("subtitle")}</p>
    <div className="public-actions">
     {contactEnabled&&<a className="public-button" href={wa} target="_blank" rel="noreferrer">{t("ctaWhatsapp")}<span aria-hidden>↗</span></a>}
     <a className="public-text-link" href="#portafolio">{t("ctaPortfolio")}<span aria-hidden>↓</span></a>
    </div>
   </div>
   <div className="public-hero-gallery">
-   <figure className="public-hero-side">
+   <figure className="public-hero-side" data-design-key="hero.imageLeft">
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={media.g1Image||media.heroImage} alt={media.g1Alt||media.heroAlt}/>
     <figcaption><span>01</span>{s("items.weddings.title")}</figcaption>
    </figure>
-   <figure className="public-hero-main">
+   <figure className="public-hero-main" data-design-key="hero.image">
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={media.heroImage} alt={media.heroAlt} fetchPriority="high"/>
     <figcaption><span>{t("specialty")}</span><span>{t("brand")}</span></figcaption>
    </figure>
-   <figure className="public-hero-side public-hero-last">
+   <figure className="public-hero-side public-hero-last" data-design-key="hero.imageRight">
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={media.g5Image||media.aboutImage} alt={media.g5Alt||media.aboutAlt}/>
     <figcaption><span>02</span>{s("items.book.title")}</figcaption>

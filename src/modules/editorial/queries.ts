@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { layoutFromValue } from "./design";
 import {
   defaults,
   expand,
@@ -42,7 +43,7 @@ export async function readEditorialPage(locale: string, draft = false) {
   const messages = Object.fromEntries(
     entries
       .filter(
-        ([key]) => !["media", "channels", "design", "launch"].includes(key),
+        ([key]) => !["media", "channels", "design", "launch", "layout"].includes(key),
       )
       .map(([key, row]) => [key, expand(row.values)]),
   );
@@ -52,5 +53,6 @@ export async function readEditorialPage(locale: string, draft = false) {
     channels: records.channels.values as Values,
     launch: records.launch.values as Values,
     design: records.design.values as Values,
+    layout: layoutFromValue(records.layout.values.layout) ?? {},
   };
 }
