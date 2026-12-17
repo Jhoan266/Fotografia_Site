@@ -199,24 +199,3 @@ model PhotoAuditEvent {
 
   @@index([projectId, createdAt])
 }
-
-model SiteDocument {
-  id          String                @id
-  revision    Int                   @default(0)
-  draft       Json
-  published   Json?
-  publishedAt DateTime?
-  updatedAt   DateTime              @updatedAt
-  versions    SiteDocumentVersion[]
-}
-
-model SiteDocumentVersion {
-  id         String       @id @default(cuid())
-  documentId String
-  document   SiteDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  content    Json
-  actorId    String
-  createdAt  DateTime     @default(now())
-
-  @@index([documentId, createdAt])
-}
