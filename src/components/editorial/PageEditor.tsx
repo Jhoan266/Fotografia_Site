@@ -37,6 +37,7 @@ function textField(key: string, values: Values) {
     "hero.eyebrow": "brand",
     "hero.title": "tagline",
     "hero.description": "subtitle",
+    "footer.note": "placeholder",
     "hero.cta": "ctaWhatsapp",
     "hero.ctaPortfolio": "ctaPortfolio",
     "experience.label": "privateLabel",
@@ -221,7 +222,7 @@ export function PageEditor(props: {
             el?.scrollIntoView({ block: "center", behavior: "smooth" });
             el?.focus({ preventScroll: true });
           }, 50);
-        } else say("Ese texto o foto se edita en otra página o ajuste. Elígelo en el menú de la izquierda.", "error");
+        } else say("Ese texto o foto se edita en otra página. Por ejemplo, los enlaces del menú y del pie están en «Menú» y el nombre de la marca en «Inicio». Elígela en el menú de la izquierda.", "error");
       }
     };
     window.addEventListener("message", onMessage);

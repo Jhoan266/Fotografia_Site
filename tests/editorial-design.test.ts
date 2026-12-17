@@ -11,6 +11,7 @@ import {
   parseLayout,
 } from "../src/modules/editorial/design";
 import { normalizeEditorialImage } from "../src/modules/editorial/image";
+import { entryByKey } from "../src/modules/editorial/pages";
 import { dataLocale, defaults, globalModules, isModule, normalizeValues, portfolioTemplates, validateValues } from "../src/modules/editorial/schema";
 
 test("accepts a valid layout and drops empty rules", () => {
@@ -74,7 +75,7 @@ test("the layout module is stored as a validated JSON string", () => {
 });
 
 test("every design element is present in the public markup", () => {
-  const source = ["Hero", "MarketingSections", "PortfolioMosaic"]
+  const source = ["SiteHeader", "Hero", "MarketingSections", "PortfolioMosaic"]
     .map((file) => readFileSync(`src/components/marketing/${file}.tsx`, "utf8"))
     .join("\n");
   for (const { key } of designElements) {
@@ -205,4 +206,12 @@ test("el pie puede quedar sin nota, el WhatsApp parte en el idioma de cada versi
   const fr = readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8");
   assert.doesNotMatch(fr, /par email|vraies infos|Contenu placeholder/);
   assert.match(fr, /j’ai une approche éditoriale, proche des personnes/);
+});
+
+test("el pie de página se puede seleccionar, mover y dar estilo como el resto de secciones", () => {
+  assert.deepEqual(entryByKey.get("footer")?.appearance, ["footer"]);
+  for (const key of ["footer.rights", "footer.note", "footer.logo"]) assert.ok(designElements.some((e) => e.key === key), key);
+  assert.ok(parseLayout({ "footer.rights": { desktop: { fontSize: 12, color: "#445566", align: "center" } }, "footer.logo": { desktop: { height: 60 } } }));
+  const source = readFileSync(new URL("../src/components/marketing/MarketingSections.tsx", import.meta.url), "utf8");
+  for (const key of ["footer.rights", "footer.note", "footer.logo"]) assert.ok(source.includes(`data-design-key="${key}"`), key);
 });

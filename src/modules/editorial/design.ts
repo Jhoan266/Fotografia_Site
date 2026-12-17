@@ -9,7 +9,7 @@ export type Device = "desktop" | "tablet" | "mobile";
 export const devices: readonly Device[] = ["desktop", "tablet", "mobile"];
 export const deviceWidth: Record<Device, number> = { desktop: 1440, tablet: 820, mobile: 390 };
 export type ElementKind = "text" | "image" | "button";
-export type Section = "hero" | "services" | "portfolio" | "experience" | "about" | "process" | "contact";
+export type Section = "hero" | "services" | "portfolio" | "experience" | "about" | "process" | "contact" | "footer";
 
 export type Rule = Partial<
   Record<"fontSize" | "lineHeight" | "width" | "height" | "x" | "y" | "focalX" | "focalY", number>
@@ -76,6 +76,9 @@ export const designElements: DesignElement[] = [
   text("contact", "contact.body", "Texto de Contacto"),
   image("contact", "contact.image", "Fotografía de Contacto"),
   button("contact", "contact.cta", "Botón de WhatsApp de Contacto"),
+  image("footer", "footer.logo", "Logo del pie"),
+  text("footer", "footer.rights", "Derechos de autor"),
+  text("footer", "footer.note", "Texto adicional del pie"),
   ...["1", "2", "3", "4"].flatMap((step) => [
     text("process", `process.steps.${step}.title`, `Paso ${step} · título`),
     text("process", `process.steps.${step}.body`, `Paso ${step} · descripción`),
@@ -92,6 +95,7 @@ export const independentPhotos = {
 
 export const imageFields: Readonly<Record<string, string>> = {
   "header.logo": "logo",
+  "footer.logo": "logo",
   "hero.imageLeft": "heroLeft",
   "hero.image": "hero",
   "hero.imageRight": "heroRight",
@@ -146,6 +150,7 @@ export const sectionLabels: Record<Section, string> = {
   about: "Sobre mí",
   process: "Proceso",
   contact: "Contacto",
+  footer: "Pie de página",
 };
 
 export const maxLayoutLength = 32000;

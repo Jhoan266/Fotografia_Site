@@ -17,6 +17,7 @@ const sectionAnchors: Record<string, string> = {
   about: "sobre-mi",
   process: "proceso",
   contact: "contacto",
+  footer: "pie-de-pagina",
 };
 const esc = (value: string) => CSS.escape(value);
 
@@ -80,7 +81,7 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
         }
       }
       if (data.type === "section" && typeof data.section === "string" && Object.hasOwn(sectionAnchors, data.section)) {
-        document.getElementById(sectionAnchors[data.section])?.closest("section")?.scrollIntoView();
+        document.getElementById(sectionAnchors[data.section])?.closest("section,footer")?.scrollIntoView();
       }
       if (data.type === "select") {
         selected.current = typeof data.key === "string" && designByKey.has(data.key) ? data.key : null;
