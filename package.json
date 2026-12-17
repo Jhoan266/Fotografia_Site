@@ -6,7 +6,7 @@
     "dev": "next dev",
     "dev:host": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "prisma generate && next build",
-    "build:hostinger": "prisma migrate deploy && node scripts/bootstrap-admin.mjs && prisma generate && next build --webpack",
+    "build:hostinger": "prisma migrate deploy && node scripts/bootstrap-admin.mjs && npm run build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -48,13 +48,13 @@
   "overrides": {
     "@prisma/config": {
       "deepmerge-ts": "8.0.0",
-      "effect": "3.22.1"
+      "effect": "3.22.6"
     },
     "readdir-glob": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.13"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.13"
     },
     "cross-spawn": "7.1.2"
   }
