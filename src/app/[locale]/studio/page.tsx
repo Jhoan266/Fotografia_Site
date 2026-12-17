@@ -5,6 +5,7 @@ import { modules, isModule } from "@/modules/editorial/schema";
 import { readEditorialModule } from "@/modules/editorial/queries";
 import { prisma } from "@/lib/prisma";
 import { ModuleEditor } from "@/components/editorial/ModuleEditor";
+import { VisualDesigner } from "@/components/editorial/VisualDesigner";
 import { setDesignerAccess } from "@/modules/editorial/team";
 
 export default async function Studio({
@@ -74,6 +75,19 @@ export default async function Studio({
         <h2 className="font-display text-3xl">
           {modules.find(([key]) => key === moduleKey)![1]}
         </h2>
+        {moduleKey === "layout" ? (
+          <VisualDesigner
+            key={locale + moduleKey}
+            locale={locale}
+            initial={row.values.layout ?? "{}"}
+            revision={row.revision}
+            owner={user.role === "ADMIN"}
+            history={history.map((item) => ({
+              ...item,
+              date: item.createdAt.toLocaleString(locale),
+            }))}
+          />
+        ) : (
         <ModuleEditor
           key={locale + moduleKey}
           locale={locale}
@@ -87,6 +101,7 @@ export default async function Studio({
             date: item.createdAt.toLocaleString(locale),
           }))}
         />
+        )}
         {user.role === "ADMIN" && (
           <details className="ds-card p-5">
             <summary>Acceso de diseñadores</summary>

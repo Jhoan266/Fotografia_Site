@@ -13,13 +13,17 @@ import {
 } from "./MarketingSections";
 import { EditorialProvider } from "./EditorialContext";
 import { readEditorialPage } from "@/modules/editorial/queries";
+import { designCSS } from "@/modules/editorial/design";
+import { DesignBridge } from "@/components/editorial/DesignBridge";
 
 export async function MarketingPage({
   locale,
   draft = false,
+  designMode = false,
 }: {
   locale: string;
   draft?: boolean;
+  designMode?: boolean;
 }) {
   const content = await readEditorialPage(locale, draft);
   const baseMessages = await getMessages({ locale });
@@ -40,6 +44,7 @@ export async function MarketingPage({
         <main className="marketing-site" style={{ fontFamily: content.design.bodyFont }}>
           {content.design.displayFont !== "inherit" && <style>{`#editorial-page h1, #editorial-page h2, #editorial-page h3 { font-family: ${content.design.displayFont}; }`}</style>}
           <div id="editorial-page">
+            <style id="site-design-live" dangerouslySetInnerHTML={{ __html: designCSS(content.layout) }} />
             <SiteHeader locale={locale} />
             <Hero />
             <ServicesSection />
@@ -49,6 +54,7 @@ export async function MarketingPage({
             <ProcessSection />
             <ContactSection />
             <SiteFooter />
+            {designMode && <DesignBridge layout={content.layout} />}
           </div>
         </main>
       </EditorialProvider>

@@ -2,6 +2,7 @@ import es from "../../../messages/es.json";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import { brand, heroImage, aboutImage, gallery } from "@/lib/content";
+import { layoutFromValue, maxLayoutLength } from "./design";
 
 export const locales = ["es", "en", "fr"] as const;
 export const modules = [
@@ -17,6 +18,7 @@ export const modules = [
   ["media", "Imágenes"],
   ["channels", "Canales"],
   ["design", "Tipografía"],
+  ["layout", "Diseño visual"],
   ["launch", "Publicación del sitio"],
 ] as const;
 export type ModuleKey = (typeof modules)[number][0];
@@ -59,6 +61,7 @@ export function defaults(locale: string, module: ModuleKey): Values {
     };
   if (module === "design")
     return { displayFont: "inherit", bodyFont: "inherit" };
+  if (module === "layout") return { layout: "{}" };
   const messages = locale === "en" ? en : locale === "fr" ? fr : es;
   if (module === "nav") return Object.fromEntries(
     ["services", "portfolio", "about", "process", "contact", "clientArea", "whatsapp"].map(key =>
@@ -81,8 +84,13 @@ export function validateValues(
   if (Object.keys(values).length !== expected.length) return false;
   return expected.every((key) => {
     const value = values[key];
-    if (typeof value !== "string" || !value.trim() || value.length > 4000)
+    if (
+      typeof value !== "string" ||
+      !value.trim() ||
+      value.length > (module === "layout" ? maxLayoutLength : 4000)
+    )
       return false;
+    if (module === "layout") return layoutFromValue(value) !== null;
     if (module === "launch" && key === "publicMode")
       return ["live", "coming-soon"].includes(value);
     if (module === "launch" && key === "contactEnabled")
