@@ -18,6 +18,12 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+enum JourneyPhase {
+  PREPARATION
+  SESSION
+  EDITING
+}
+
 enum SelectionStatus {
   SELECTED
   REJECTED
@@ -31,7 +37,9 @@ enum OrderStatus {
 model User {
   id            String         @id @default(cuid())
   email         String         @unique
+  editorialDesigner Boolean @default(false)
   passwordHash  String
+  mustChangePassword Boolean @default(false)
   lastTotpStep  Int?
   name          String
   role          Role
@@ -44,6 +52,18 @@ model User {
   selections    Selection[]
   orders        Order[]
   sessions      AuthSession[]
+  recoveryToken PasswordRecoveryToken? @relation("RecoveryTarget")
+  issuedRecoveryTokens PasswordRecoveryToken[] @relation("RecoveryIssuer")
+}
+
+model PasswordRecoveryToken {
+  tokenHash String @id
+  userId String @unique
+  user User @relation("RecoveryTarget", fields: [userId], references: [id], onDelete: Cascade)
+  issuerId String
+  issuer User @relation("RecoveryIssuer", fields: [issuerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
 }
 
 model ClientProfile {
@@ -59,24 +79,113 @@ model ClientProfile {
 
 model Project {
   id          String        @id @default(cuid())
+  journeyVisible Boolean @default(false)
+  journeyPhase JourneyPhase @default(PREPARATION)
+  journeyMessage String @default("")
+  journeyNextStep String @default("")
+  journeyExpectedDate DateTime?
+  preparationEnabled Boolean @default(false)
+  preparation SessionPreparation?
+  storyEnabled Boolean @default(false)
+  storyTitle String @default("")
+  storyIntro String @default("")
+  storyItems Json @default("[]")
+  storyVersion Int @default(0)
+  albumProofs AlbumProof[]
+  downloadsEnabled Boolean @default(false)
+  watermarkEnabled Boolean @default(true)
+  watermarkText String @default("VISTA PREVIA")
+  deliveryLogs PhotoDeliveryLog[]
+  expiresAt DateTime?
+  coverPhotoId String?
+  coverPhoto Photo? @relation("GalleryCover", fields: [coverPhotoId], references: [id], onDelete: SetNull)
+  albums GalleryAlbum[]
+  selectionVersion Int @default(0)
+  selectionConfirmedAt DateTime?
+  selectionSubmissions SelectionSubmission[]
   title       String
   description String?
   sessionDate DateTime?
   status      ProjectStatus @default(DRAFT)
   clientId    String
   client      ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  photos      Photo[]
+  photos      Photo[] @relation("ProjectPhotos")
   packs       ProjectPack[]
   orders      Order[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 }
 
+model AlbumProof {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version Int
+  title String
+  pages Json
+  createdAt DateTime @default(now())
+  approvedAt DateTime?
+  approvedById String?
+  comments AlbumProofComment[]
+  @@unique([projectId, version])
+}
+
+model AlbumProofComment {
+  id String @id @default(cuid())
+  proofId String
+  proof AlbumProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+  page Int
+  text String
+  createdAt DateTime @default(now())
+  @@index([proofId, createdAt])
+}
+
+model SessionPreparation {
+  projectId String @id
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  expectations String
+  moments String @default("")
+  styleNotes String @default("")
+  questions String @default("")
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+model PhotoDeliveryLog {
+  id String @id
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actorId String
+  clientCode String
+  photoId String?
+  filename String
+  kind String
+  photoCount Int @default(1)
+  requests Int @default(1)
+  firstAt DateTime @default(now())
+  lastAt DateTime @default(now())
+  @@index([projectId, lastAt])
+}
+
+model SelectionSubmission {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId String
+  version Int
+  items Json
+  createdAt DateTime @default(now())
+  @@unique([projectId, version])
+}
+
 model Photo {
   trashedAt  DateTime?
   id         String      @id @default(cuid())
   projectId  String
-  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project    Project     @relation("ProjectPhotos", fields: [projectId], references: [id], onDelete: Cascade)
+  albumId String?
+  album GalleryAlbum? @relation(fields: [albumId, projectId], references: [id, projectId], onDelete: NoAction, onUpdate: NoAction)
+  coverFor Project[] @relation("GalleryCover")
   storageKey String
   thumbKey   String?
   filename   String
@@ -89,6 +198,18 @@ model Photo {
   createdAt  DateTime    @default(now())
 
   @@index([projectId, trashedAt])
+  @@index([albumId, projectId])
+}
+
+model GalleryAlbum {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name String
+  sortOrder Int @default(0)
+  photos Photo[]
+  @@unique([id, projectId])
+  @@index([projectId, sortOrder])
 }
 
 model Favorite {
@@ -198,4 +319,31 @@ model PhotoAuditEvent {
   createdAt  DateTime         @default(now())
 
   @@index([projectId, createdAt])
+}
+
+model EditorialModule {
+  id String @id
+  revision Int @default(0)
+  draft Json
+  published Json?
+  updatedAt DateTime @updatedAt
+}
+
+model EditorialRevision {
+  id String @id @default(cuid())
+  moduleId String
+  revision Int
+  action String
+  actorId String
+  content Json
+  createdAt DateTime @default(now())
+  @@index([moduleId, createdAt])
+}
+
+model EditorialAsset {
+  id String @id @default(cuid())
+  storageKey String @unique
+  mime String
+  filename String
+  createdAt DateTime @default(now())
 }

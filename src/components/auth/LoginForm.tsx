@@ -3,11 +3,14 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { loginAction, LoginState } from "@/lib/auth";
+import Link from "next/link";
 
 const initial: LoginState = {};
 
-export function LoginForm({ locale }: { locale: string }) {
+export function LoginForm({ locale, passwordChanged = false }: { locale: string; passwordChanged?: boolean }) {
   const t = useTranslations("login");
+  const security = useTranslations("accountSecurity");
+  const recovery = useTranslations("accountRecovery");
   const [state, formAction, pending] = useActionState(loginAction, initial);
 
   const errorMessage =
@@ -22,6 +25,7 @@ export function LoginForm({ locale }: { locale: string }) {
   return (
     <form action={formAction} className="mx-auto w-full max-w-md space-y-6">
       <input type="hidden" name="locale" value={locale} />
+      {passwordChanged && <p role="status" className="text-sm text-white/80">{security("success")}</p>}
       <div>
         <h1 className="font-display text-4xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-3 text-sm text-white/55">{t("subtitle")}</p>
@@ -66,6 +70,7 @@ export function LoginForm({ locale }: { locale: string }) {
         <span id="login-totp-help" className="block text-sm text-white/55">{t("totpHelp")}</span>
       </label>
       {errorMessage && <p className="text-sm text-red-300">{errorMessage}</p>}
+      <Link href={`/${locale}/reset-password`} className="block text-sm underline underline-offset-4">{recovery("forgot")}</Link>
       <button type="submit" className="btn-primary w-full" disabled={pending}>
         {pending ? "…" : t("submit")}
       </button>

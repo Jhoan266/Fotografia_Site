@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-05T00:25:53.902Z",
+  "site": "https://lightslategrey-caribou-607812.hostingersite.com",
+  "checks": [
+    "Real client login creates sessions",
+    "Client portal serves new design",
+    "Owner can open delivered gallery",
+    "Other client cannot open gallery",
+    "Anonymous photo access denied",
+    "Other client photo access denied",
+    "Original blocked when downloads disabled",
+    "Individual download disabled",
+    "ZIP download disabled",
+    "Owner favorite works",
+    "Owner album selection works",
+    "Other client cannot change selection",
+    "Cross-origin mutation denied",
+    "Expired gallery rejects actions",
+    "Revoked session loses portal access",
+    "Published admin contains new collection dashboard"
+  ],
+  "fixtureCleanup": true,
+  "scope": "Metadata-only photo fixture; rendering/upload/watermark generation covered by CI, not repeated against live storage",
+  "build": "01a24394-e56a-7107-88d4-179ce98caf4a",
+  "functionalCommit": "6dae92d",
+  "ciRun": "47451926089"
+}

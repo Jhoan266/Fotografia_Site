@@ -17,6 +17,12 @@
     "invalid": "La vérification a échoué. Vérifiez votre mot de passe ou réessayez plus tard.",
     "deleteError": "La photo n’a pas pu être supprimée. Vérifiez que votre accès est toujours valide."
   },
+  "visualRefresh": {
+    "navigation": "Navigation principale", "menu": "Ouvrir le menu", "closeMenu": "Fermer le menu", "previous": "Photo précédente", "next": "Photo suivante", "close": "Fermer la visionneuse",
+    "privateLabel": "Votre galerie privée", "privateTitle": "Votre histoire continue après la séance.",
+    "privateBody": "Un espace soigné pour retrouver vos photographies, choisir vos favoris et préparer votre sélection finale à votre rythme.",
+    "private": "Accès personnel et protégé", "proofing": "Favoris, sélection et commentaires", "delivery": "Une livraison numérique à votre image", "yourStory": "Un instant, tant d’histoires."
+  },
   "meta": {
     "title": "Vera Solís — Photographie",
     "description": "Photographie de mariage, séances et book professionnel à Barcelone."
@@ -33,8 +39,8 @@
     "logout": "Quitter",
     "admin": "Admin",
     "clients": "Clients",
-    "projects": "Projets",
-    "panel": "Espace photographe"
+    "projects": "Séances",
+    "panel": "Studio photo"
   },
   "hero": {
     "location": "Barcelone · Espagne",
@@ -74,7 +80,7 @@
   "about": {
     "label": "À propos",
     "title": "Observer sans interrompre",
-    "body": "Basée à Barcelone, approche éditoriale et proche. Moins de bruit, plus de présence. Chaque livraison vit dans une galerie privée pour choisir tranquillement."
+    "body": "Basée à Barcelone, j’ai une approche éditoriale, proche des personnes. Moins de bruit, plus de présence. Chaque livraison vit dans une galerie privée pour choisir tranquillement."
   },
   "process": {
     "label": "Processus",
@@ -101,12 +107,12 @@
   "contact": {
     "label": "Contact",
     "title": "Réservez votre séance",
-    "body": "Indiquez la date et le type de séance. Je réponds sur WhatsApp ou par email.",
+    "body": "Indiquez la date et le type de séance. Je réponds sur WhatsApp ou par e-mail.",
     "cta": "Ouvrir WhatsApp"
   },
   "footer": {
     "rights": "Tous droits réservés.",
-    "placeholder": "Contenu placeholder — à remplacer par les vraies infos."
+    "placeholder": ""
   },
   "login": {
     "title": "Accès privé",
@@ -120,6 +126,30 @@
     "errorMissing": "Entrez email et mot de passe.",
     "errorRate": "Trop de tentatives. Attendez une minute."
   },
+  "previewProtection": {
+    "enable": "Protéger les aperçus avec un filigrane automatique", "text": "Texte du filigrane ou nom du photographe (60 caractères maximum)",
+    "help": "Les aperçus restent nets et portent un filigrane répété avec un code client. Les originaux sont inchangés. Autoriser les téléchargements permet d’obtenir la version finale sans filigrane. Cela ne bloque pas les captures et ne détecte pas les enregistrements.",
+    "code": "Code de consultation du client : {code}", "activity": "Activité de livraison (20 entrées récentes)",
+    "activityHelp": "Requêtes autorisées regroupées par photo, type et heure. Elles ne prouvent ni consultation, ni téléchargement terminé, ni capture d’écran. Ce journal ne contient ni e-mails ni adresses IP.",
+    "preview": "Aperçu", "download": "Téléchargement", "zip": "Archive ZIP", "requests": "{count} requêtes", "empty": "Aucune requête de ce client pour le moment."
+  },
+  "proofing": {
+    "title": "Sélection finale", "help": "Sélectionnez les photos de votre album puis confirmez (500 maximum). La confirmation comprend toute la séance, pas seulement l’album ou le filtre affiché.",
+    "confirm": "Confirmer la sélection ({count})", "confirmPrompt": "Envoyer cette sélection définitive ? Le photographe devra la rouvrir pour modifier les photos sélectionnées.",
+    "confirmed": "Votre sélection est confirmée. Vous pouvez consulter les photos, commenter et ajouter des favoris. Demandez au photographe de la rouvrir pour la modifier.", "saving": "Confirmation…",
+    "error": "Action impossible. Un autre onglet a peut-être modifié la sélection : rechargez pour vérifier son état avant de réessayer.",
+    "received": "Sélection confirmée reçue : {count} photos.", "waiting": "Le client n’a pas encore confirmé sa sélection finale.",
+    "csv": "Exporter CSV", "txt": "Exporter les noms TXT", "viewList": "Voir la liste confirmée", "reopen": "Rouvrir la sélection",
+    "reopenPrompt": "Permettre au client de modifier sa sélection ? La confirmation précédente sera conservée ; le client devra confirmer à nouveau.",
+    "exportHelp": "Les exports contiennent les noms originaux et identifiants confirmés, sans liens de stockage. En cas de noms identiques, utilisez les identifiants CSV."
+  },
+  "collections": {
+    "title": "Albums et couverture", "help": "Organisez cette séance sans dupliquer les fichiers. Les favoris et commentaires sont conservés. Les accès et l’expiration s’appliquent à toute la séance.",
+    "newAlbum": "Nouvel album", "create": "Créer un album", "albumName": "Nom de l’album", "photos": "photos", "rename": "Enregistrer le nom",
+    "moveUp": "Monter {name}", "moveDown": "Descendre {name}", "delete": "Supprimer l’album", "deleteHelp": "Supprimer cet album ? Les photos seront non classées. Les fichiers, favoris et commentaires ne seront pas supprimés.",
+    "empty": "Aucun album pour le moment.", "cover": "Photo de couverture", "automaticCover": "Automatique : première photo disponible", "organize": "Déplacer les photos entre albums (500 à la fois maximum)",
+    "unassigned": "Non classées", "destination": "Album de destination", "moveSelected": "Déplacer la sélection ({count})", "saving": "Enregistrement…", "error": "Échec de l’enregistrement. Rechargez pour afficher les paramètres actuels et réessayez.", "saved": "Modifications enregistrées.", "browse": "Parcourir l’album", "all": "Toutes les photos"
+  },
   "client": {
     "label": "Vos séances",
     "hello": "Bonjour, {name}",
@@ -132,6 +162,7 @@
     "filterFavorites": "Favoris",
     "filterAlbum": "Sélection album",
     "downloadSelection": "Télécharger la sélection",
+    "downloadsDisabled": "Galerie de validation : les téléchargements sont désactivés par le photographe.",
     "downloadOne": "Télécharger",
     "favorite": "Favori",
     "selectAlbum": "Album",
@@ -220,16 +251,16 @@
       "requestSuccess": "Votre demande est enregistrée. Aucun paiement effectué.",
       "requestError": "Enregistrement impossible. Réessayez.",
       "noCharge": "Enregistre une demande sans paiement en ligne.",
-      "home": "Mon tableau de bord",
+      "home": "Ma galerie",
       "clientAccount": "Compte client"
     }
   },
   "admin": {
     "panel": "Espace photographe",
     "clients": "Clients",
-    "projects": "Projets",
+    "projects": "Séances",
     "newClient": "Nouveau client",
-    "newProject": "Nouveau projet",
+    "newProject": "Nouvelle séance",
     "name": "Nom",
     "email": "Email",
     "phone": "Téléphone",
@@ -243,6 +274,12 @@
     "packs": "Packs",
     "upload": "Téléverser des photos",
     "publish": "Publier / livrer",
+    "deliverySettings": "Livraison et accès à la galerie",
+    "deliverySettingsHelp": "Configurez cette séance sans modifier les photos ni le compte client. Désactiver les téléchargements conserve les aperçus ; cela ne bloque pas les captures d’écran.",
+    "allowDownloads": "Autoriser le client à télécharger les photos et les fichiers ZIP",
+    "expiresOn": "Dernier jour d’accès (facultatif)",
+    "expiryHelp": "Laissez vide pour un accès sans expiration. L’accès se termine à la fin de cette journée en UTC. Les photos ne sont pas supprimées ; modifiez cette date pour rouvrir la galerie.",
+    "saveDeliverySettings": "Enregistrer les paramètres",
     "status": "Statut",
     "draft": "Brouillon",
     "delivered": "Livré",
@@ -252,7 +289,7 @@
     "deletePhoto": "Supprimer",
     "welcome": "Bonjour, {name}",
     "dashboardDescription": "Vos clients, séances et livraisons au même endroit.",
-    "recentProjects": "Projets récents",
+    "recentProjects": "Collections récentes",
     "viewAll": "Voir tout",
     "emptyProjects": "Aucun projet pour le moment",
     "emptyProjectsDescription": "Créez votre première séance et préparez une galerie privée pour votre client.",
@@ -330,5 +367,221 @@
       "empty": "Ce dossier est vide.",
       "download": "Télécharger l’original"
     }
+  },
+  "atelier": {
+    "studioLabel": "Le studio",
+    "studioIntro": "Un espace pour créer, partager et prendre soin de chaque histoire.",
+    "spotlight": "Une histoire récente",
+    "firstStory": "Votre prochaine histoire commence ici.",
+    "firstStoryBody": "Créez une séance et donnez-lui vie avec vos photographies.",
+    "creativeSpace": "La photographie, avec intention",
+    "heroTitle": "Votre regard. Leurs souvenirs.",
+    "heroBody": "Chaque collection mérite une livraison aussi soignée que les images qu’elle contient.",
+    "exploreCollections": "Explorer les collections",
+    "nextChapter": "Le prochain chapitre",
+    "inProgress": "Sur la table de travail",
+    "connectionTitle": "Des histoires qui rassemblent.",
+    "collections": "Vos collections",
+    "collectionsIntro": "Images, personnes et histoires. Chaque séance dans son propre espace.",
+    "contentStudio": "Créer mon site"
+  },
+  "accountSecurity": {
+    "label": "Votre compte, protégé",
+    "title": "Changer le mot de passe",
+    "firstTitle": "Créez votre mot de passe personnel.",
+    "firstHelp": "Avant de voir vos photos, remplacez le mot de passe temporaire par un mot de passe connu de vous seul.",
+    "description": "Votre mot de passe actuel est nécessaire. Toutes vos sessions seront fermées ; reconnectez-vous avec le nouveau mot de passe.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Répétez le nouveau mot de passe",
+    "help": "Utilisez au moins 12 caractères. Évitez les mots de passe très longs : accents et emojis prennent plus de place.",
+    "temporaryHelp": "Le client devra changer ce mot de passe avant de voir ses photos. Utilisez 12 à 72 caractères simples ; accents et emojis réduisent la limite.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "back": "Retour",
+    "success": "Mot de passe modifié. Toutes les sessions ont été fermées. Connectez-vous avec votre nouveau mot de passe.",
+    "errors": {
+      "unauthorized": "Votre session n’est plus valide. Reconnectez-vous.",
+      "invalid": "Les mots de passe doivent correspondre et contenir au moins 12 caractères. Raccourcissez le nouveau mot de passe s’il est très long.",
+      "current": "Le mot de passe actuel est incorrect.",
+      "same": "Choisissez un mot de passe différent.",
+      "rate": "Trop de tentatives. Attendez 15 minutes avant de réessayer."
+    }
+  },
+  "accountRecovery": {
+    "label": "Récupération du compte",
+    "title": "Retrouvez votre galerie.",
+    "help": "Demandez un code au photographe par votre canal habituel. Saisissez-le ici puis choisissez un nouveau mot de passe. Le code expire dans 15 minutes et ne fonctionne qu’une fois. Ce formulaire est réservé aux clients.",
+    "code": "Code de récupération",
+    "save": "Réinitialiser le mot de passe",
+    "back": "Retour à la connexion",
+    "forgot": "Mot de passe oublié ?",
+    "invalid": "Le code est invalide, expiré ou déjà utilisé. Demandez un nouveau code au photographe.",
+    "adminTitle": "Rétablir l’accès du client",
+    "adminHelp": "Vérifiez d’abord votre identité. Un nouveau code annule le précédent. Confirmez l’identité du client avant de partager le code par un canal privé.",
+    "generate": "Générer un code",
+    "generating": "Génération…",
+    "adminError": "Impossible de générer le code. Vérifiez à nouveau votre mot de passe ou patientez avant de réessayer.",
+    "share": "Valable 15 minutes et une seule fois. Partagez ce code en privé avec cette adresse : {url}. L’ancien mot de passe et toutes les sessions seront invalidés lorsque le client l’utilisera."
+  },
+  "workspace": {
+    "adminTitle": "Galeries clients",
+    "adminIntro": "Votre travail, au même endroit. Créez vos collections et préparez la prochaine livraison.",
+    "clientTitle": "Vos photographies",
+    "clientIntro": "Bonjour, {name}. Un espace pour découvrir, choisir et retrouver vos souvenirs.",
+    "search": "Rechercher une séance ou un client",
+    "searchEmpty": "Aucune collection ne correspond à votre recherche.",
+    "clearSearch": "Effacer la recherche",
+    "collections": "Collections récentes"
+  },
+  "journey": {
+    "availableGalleries": "Galeries disponibles",
+    "nav": "Ma séance",
+    "eyebrow": "L’histoire de votre séance",
+    "title": "Chaque instant, à son rythme.",
+    "intro": "Votre séance, son déroulement et la suite.",
+    "empty": "Le parcours de votre séance apparaîtra ici lorsque le studio le partagera. Vos galeries livrées restent disponibles ci-dessous.",
+    "settingsTitle": "Accompagnez votre client pendant sa séance",
+    "settingsHelp": "Partagez un parcours privé avant la livraison des photographies. Seul le client de cette séance le verra. Son activation ne publie aucune photo et n’autorise aucun téléchargement.",
+    "share": "Partager ce parcours avec le client",
+    "phaseLabel": "Étape avant la livraison",
+    "expectedDate": "Livraison estimée",
+    "dateHelp": "Facultatif. Une estimation du studio, pas une date garantie. Vous pouvez laisser ce champ vide.",
+    "automaticHelp": "La livraison de la galerie active automatiquement « Votre galerie ». La dernière étape est terminée uniquement lorsque le client confirme sa sélection. L’archivage ou l’expiration masque le parcours.",
+    "messageLabel": "Un mot personnel du photographe",
+    "publicTextHelp": "Ce texte sera visible par le client lorsque vous partagerez le parcours. N’ajoutez pas de notes internes.",
+    "nextLabel": "Votre prochaine étape",
+    "save": "Enregistrer le parcours",
+    "sessionDate": "Séance · {date}",
+    "timeline": "Étapes de la séance",
+    "current": "Nous en sommes ici",
+    "completed": "Terminé",
+    "fromPhotographer": "Un mot de votre photographe",
+    "dateUpdate": "La date estimée est passée. Le studio doit actualiser sa prévision.",
+    "openGallery": "Ouvrir ma galerie",
+    "steps": {
+      "PREPARATION": "Préparation",
+      "SESSION": "La séance",
+      "EDITING": "Retouche",
+      "GALLERY": "Votre galerie",
+      "CONFIRMED": "Sélection confirmée"
+    },
+    "description": {
+      "PREPARATION": "Nous préparons les détails pour créer des images qui vous ressemblent.",
+      "SESSION": "C’est le moment de vivre votre séance. Votre photographe vous accompagne dans chaque détail.",
+      "EDITING": "Vos photographies sont en cours de sélection et de retouche. Elles ne sont pas encore disponibles.",
+      "GALLERY": "Vos photographies sont maintenant disponibles dans votre galerie privée.",
+      "CONFIRMED": "Votre sélection est confirmée. Cela ne signifie pas qu’un album imprimé a été produit ou expédié."
+    },
+    "next": {
+      "PREPARATION": "Consultez les indications du studio. Votre photographe précisera ici ce que vous devez préparer.",
+      "SESSION": "Suivez les indications convenues avec votre photographe pour le jour de la séance.",
+      "EDITING": "Vous pouvez patienter tranquillement. Le studio actualisera cet espace dès qu’il y aura du nouveau.",
+      "GALLERY": "Ouvrez votre galerie, enregistrez vos favoris et choisissez les images pour votre album.",
+      "CONFIRMED": "Vous pouvez retrouver vos photographies. Le studio vous indiquera ici toute étape supplémentaire."
+    }
+  },
+  "preparation": {
+    "title": "Préparons votre séance",
+    "eyebrow": "Avant la séance",
+    "intro": "Dites-moi ce que vous souhaitez garder en mémoire. Vos réponses m’aideront à préparer une séance qui vous ressemble.",
+    "sharingHelp": "En cliquant sur Partager, vos réponses seront transmises à votre photographe. Vous pouvez les modifier jusqu’au début de la retouche.",
+    "closed": "Vos réponses restent consultables. Le questionnaire se ferme au début de la retouche ou à la livraison de la galerie.",
+    "start": "Partager mes idées",
+    "shared": "Préférences partagées",
+    "save": "Partager avec mon photographe",
+    "saving": "Enregistrement…",
+    "saved": "Vos préférences ont été partagées avec le photographe.",
+    "previouslyShared": "Voici les dernières réponses que vous avez partagées.",
+    "enable": "Activer le questionnaire de préparation",
+    "enableHelp": "Visible uniquement dans un parcours partagé. Le client répond pendant la préparation ou la séance ; ensuite, les réponses restent consultables. La désactivation masque le formulaire au client sans supprimer les réponses du studio.",
+    "reviewTitle": "Préférences du client",
+    "updated": "Dernière mise à jour : {date} · Version {version}",
+    "empty": "Le client n’a pas encore partagé ses préférences.",
+    "notProvided": "Non précisé",
+    "fields": {
+      "expectations": "Que souhaitez-vous exprimer ou garder en mémoire ?",
+      "moments": "Personnes, moments ou détails à ne pas manquer",
+      "styleNotes": "Styles, couleurs ou idées qui vous inspirent",
+      "questions": "Questions ou indications pour préparer la séance"
+    },
+    "errors": {
+      "unauthorized": "Vous ne pouvez pas modifier ces réponses.",
+      "invalid": "Vérifiez les réponses : la première est obligatoire et chaque champ est limité à 1200 caractères.",
+      "closed": "Le questionnaire n’accepte plus de modifications. Actualisez la page pour voir son état.",
+      "conflict": "Des réponses plus récentes existent. Actualisez la page avant d’enregistrer.",
+      "rate": "Vous avez enregistré trop souvent. Patientez une minute et réessayez."
+    }
+  },
+  "story": {
+    "eyebrow": "Un regard, une histoire",
+    "editorTitle": "Présentation personnelle de la livraison",
+    "editorHelp": "Ouvrez la livraison avec un mot personnel et jusqu’à huit photographies choisies par vous. La galerie complète reste accessible. Les aperçus conservent leurs filigranes et permissions.",
+    "enable": "Afficher la présentation au client",
+    "heading": "Titre de la présentation (facultatif)",
+    "introLabel": "Votre dédicace ou introduction",
+    "choose": "Choisissez jusqu’à {max} images. Cette liste définit l’ordre de présentation sans changer celui de la galerie.",
+    "addPhoto": "Ajouter une photographie",
+    "choosePhoto": "Sélectionnez une image de cette séance",
+    "caption": "Quelques mots pour cette image (facultatif)",
+    "moveUp": "Déplacer {name} avant",
+    "moveDown": "Déplacer {name} après",
+    "remove": "Retirer de la présentation",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer la présentation",
+    "saved": "Présentation enregistrée. Elle apparaît uniquement dans les galeries livrées avec des images disponibles.",
+    "error": "Enregistrement impossible. Vérifiez le texte et la disponibilité des photos.",
+    "conflict": "Une version plus récente existe. Actualisez la page avant d’enregistrer.",
+    "presentation": "Présentation de votre séance",
+    "defaultTitle": "Avant de tout découvrir.",
+    "fromPhotographer": "À travers le regard de votre photographe.",
+    "allPhotos": "Voir la galerie complète",
+    "imageNumber": "Un instant · {number}",
+    "previous": "Photo précédente de la présentation",
+    "next": "Photo suivante de la présentation",
+    "position": "{current} sur {total}"
+  },
+  "albumProof": {
+    "uploadFirst": "Ajoutez des photographies à cette séance pour préparer la maquette.",
+    "allPhotos": "Toutes les photographies",
+    "openReview": "Vérifier mon album",
+    "nav": "Maquette d’album",
+    "eyebrow": "Vos souvenirs, en pages",
+    "editorTitle": "Proposition d’album pour le client",
+    "editorHelp": "Préparez jusqu’à vingt pages avec une ou deux photos chacune. Le partage crée une nouvelle version ; les versions précédentes et leurs validations sont conservées. Le client la voit uniquement après la livraison de la galerie.",
+    "notOrder": "Maquette numérique à vérifier. Aucune commande, facturation, impression ou expédition ; ce n’est pas un fichier prêt à imprimer.",
+    "titleLabel": "Titre de la proposition",
+    "page": "Page {number}",
+    "firstPhoto": "Première photographie",
+    "secondPhoto": "Deuxième photographie (facultatif)",
+    "choosePhoto": "Choisissez une image de cette séance",
+    "caption": "Texte de la page (facultatif)",
+    "moveUp": "Déplacer la page {number} avant",
+    "moveDown": "Déplacer la page {number} après",
+    "removePage": "Retirer la page",
+    "addPage": "Ajouter une page",
+    "saving": "Enregistrement…",
+    "publish": "Partager une nouvelle version",
+    "published": "Nouvelle version partagée. Toute validation antérieure concerne uniquement sa propre version.",
+    "error": "Enregistrement impossible. Vérifiez les données, permissions et la disponibilité des photos.",
+    "conflict": "Une version plus récente existe. Actualisez la page avant de continuer.",
+    "latest": "Proposition actuelle · version {version}",
+    "approved": "Maquette validée",
+    "awaiting": "En attente de vérification",
+    "noComments": "Aucun commentaire sur cette page pour le moment.",
+    "viewerTitle": "Vérification de la maquette d’album",
+    "version": "Version {version}",
+    "missing": "Une photographie n’est plus disponible. Le studio doit actualiser la maquette avant sa validation.",
+    "previous": "Page précédente de la maquette",
+    "next": "Page suivante de la maquette",
+    "position": "Page {current} sur {total}",
+    "pageComments": "Parlons de cette page",
+    "commentLabel": "Souhaitez-vous modifier quelque chose sur cette page ?",
+    "sendComment": "Envoyer le commentaire",
+    "commentSaved": "Commentaire envoyé au photographe.",
+    "approvalTitle": "Votre validation",
+    "approvalHelp": "Vérifiez toutes les pages. La validation concerne cette version ; une nouvelle proposition nécessitera une autre vérification.",
+    "reviewed": "J’ai vérifié les pages et souhaite valider cette version de la maquette.",
+    "approve": "Valider cette version"
   }
 }

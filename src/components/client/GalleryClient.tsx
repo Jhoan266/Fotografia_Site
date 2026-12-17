@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 
 export type GalleryPhoto = {
   id: string;
+  albumId?: string | null;
   filename: string;
   thumbUrl: string;
+  previewUrl?: string;
   favorite: boolean;
   selected: boolean;
   comments: { id: string; body: string; author: string; createdAt: string }[];
@@ -18,12 +20,31 @@ export function GalleryClient({
   locale,
   projectId,
   photos: initial,
+  downloadsEnabled = true,
+  albums = [],
+  selectionVersion: initialVersion = 0,
+  selectionConfirmedAt: initialConfirmation = null,
+  canConfirm = false,
 }: {
   locale: string;
   projectId: string;
   photos: GalleryPhoto[];
+  downloadsEnabled?: boolean;
+  albums?: { id: string; name: string }[];
+  selectionVersion?: number;
+  selectionConfirmedAt?: string | null;
+  canConfirm?: boolean;
 }) {
   const t = useTranslations("client");
+  const c = useTranslations("collections");
+  const proofing = useTranslations("proofing");
+  const [selectionVersion, setSelectionVersion] = useState(initialVersion);
+  const [confirmedAt, setConfirmedAt] = useState(initialConfirmation);
+  const [confirming, setConfirming] = useState(false);
+  const [savingSelection, setSavingSelection] = useState(0);
+  const confirmationLock = useRef(false);
+  const [confirmationError, setConfirmationError] = useState(false);
+  const [albumId, setAlbumId] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [photos, setPhotos] = useState(initial);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -40,17 +61,18 @@ export function GalleryClient({
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const visible = useMemo(() => {
-    if (filter === "favorites") return photos.filter((photo) => photo.favorite);
-    if (filter === "album") return photos.filter((photo) => photo.selected);
-    return photos;
-  }, [filter, photos]);
+    const group = photos.filter(photo => !albumId || (albumId === "unassigned" ? !photo.albumId : photo.albumId === albumId));
+    if (filter === "favorites") return group.filter((photo) => photo.favorite);
+    if (filter === "album") return group.filter((photo) => photo.selected);
+    return group;
+  }, [filter, photos, albumId]);
 
   const favoritesCount = photos.filter((photo) => photo.favorite).length;
   const selectedCount = photos.filter((photo) => photo.selected).length;
   const activeIndex = activeId
-    ? photos.findIndex((photo) => photo.id === activeId)
+    ? visible.findIndex((photo) => photo.id === activeId)
     : -1;
-  const active = activeIndex >= 0 ? photos[activeIndex] : null;
+  const active = activeIndex >= 0 ? visible[activeIndex] : null;
 
   const closeViewer = useCallback(() => {
     draftVersion.current++;
@@ -65,14 +87,18 @@ export function GalleryClient({
   const navigateViewer = useCallback(
     (direction: -1 | 1) => {
       draftVersion.current++;
-      if (activeIndex < 0 || photos.length < 2) return;
+      if (activeIndex < 0 || visible.length < 2) return;
       const nextIndex =
-        (activeIndex + direction + photos.length) % photos.length;
-      setActiveId(photos[nextIndex].id);
+        (activeIndex + direction + visible.length) % visible.length;
+      setActiveId(visible[nextIndex].id);
       setComment("");
     },
-    [activeIndex, photos],
+    [activeIndex, visible],
   );
+
+  useEffect(() => {
+    if (activeId && !visible.some(photo => photo.id === activeId)) closeViewer();
+  }, [activeId, visible, closeViewer]);
 
   useEffect(() => {
     if (!viewerOpen) return;
@@ -139,11 +165,13 @@ export function GalleryClient({
   }, [viewerOpen, closeViewer, navigateViewer]);
 
   async function togglePhoto(photoId: string, field: "favorite" | "selected") {
+    if (field === "selected" && (confirmedAt || confirmationLock.current)) return;
     const key = `${photoId}:${field}`;
     if (mutationLocks.current.has(key)) return;
     const previous = photos.find((photo) => photo.id === photoId)?.[field];
     if (previous === undefined) return;
     mutationLocks.current.add(key);
+    if (field === "selected") setSavingSelection(n => n + 1);
     setError(null);
     setPhotos((current) =>
       current.map((photo) =>
@@ -157,6 +185,7 @@ export function GalleryClient({
       );
       if (!response.ok) throw new Error("Photo update failed");
       const data = await response.json();
+      if (field === "selected" && Number.isSafeInteger(data.version)) setSelectionVersion(current => Math.max(current, data.version));
       if (typeof data[field] !== "boolean")
         throw new Error("Invalid photo response");
       setPhotos((current) =>
@@ -173,7 +202,22 @@ export function GalleryClient({
       setError(t("saveError"));
     } finally {
       mutationLocks.current.delete(key);
+      if (field === "selected") setSavingSelection(n => n - 1);
     }
+  }
+
+  async function confirmSelection() {
+    if (confirmationLock.current || savingSelection || mutationLocks.current.size || confirmedAt || !window.confirm(proofing("confirmPrompt"))) return;
+    confirmationLock.current = true; setConfirming(true); setConfirmationError(false);
+    try {
+      const r = await fetch(`/api/projects/${projectId}/selection`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "confirm", version: selectionVersion, photoIds: photos.filter(p => p.selected).map(p => p.id) }) });
+      if (!r.ok) throw new Error();
+      const data = await r.json();
+      if (typeof data.confirmedAt !== "string") throw new Error();
+      setConfirmedAt(data.confirmedAt);
+    } catch { setConfirmationError(true); }
+    finally { confirmationLock.current = false; setConfirming(false); }
   }
 
   async function sendComment(photoId: string) {
@@ -209,6 +253,12 @@ export function GalleryClient({
 
   return (
     <div className="portal-photo-experience">
+      {canConfirm && <section className="ds-card mb-6 space-y-3 p-5" aria-label={proofing("title")}>
+        <h2 className="font-display text-xl">{proofing("title")}</h2>
+        <p className="text-sm leading-relaxed text-white/65">{confirmedAt ? proofing("confirmed") : proofing("help")}</p>
+        {!confirmedAt && <button type="button" className="btn-ghost" disabled={confirming || savingSelection > 0 || !selectedCount || selectedCount > 500} onClick={() => void confirmSelection()}>{confirming ? proofing("saving") : proofing("confirm", { count: selectedCount })}</button>}
+        {confirmationError && <p role="alert" className="text-sm text-red-300">{proofing("error")}</p>}
+      </section>}
       {error && !active && (
         <p role="alert" className="mt-4 text-sm text-red-300">
           {error}
@@ -224,6 +274,14 @@ export function GalleryClient({
       </section>
 
       <div className="portal-gallery-toolbar">
+        {albums.length > 0 && <label className="mx-auto mb-4 block max-w-6xl px-3 text-sm">
+          <span className="mb-2 block text-white/65">{c("browse")}</span>
+          <select className="input-field max-w-md" value={albumId} onChange={e => { closeViewer(); setAlbumId(e.target.value); }}>
+            <option value="">{c("all")}</option>
+            {albums.map(a => <option key={a.id} value={a.id}>{a.name} ({photos.filter(p => p.albumId === a.id).length})</option>)}
+            <option value="unassigned">{c("unassigned")} ({photos.filter(p => !p.albumId).length})</option>
+          </select>
+        </label>}
         <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="flex flex-wrap gap-2"
@@ -253,12 +311,12 @@ export function GalleryClient({
             ))}
           </div>
 
-          <a
+          {downloadsEnabled ? <a
             href={`/api/photos/download-zip?projectId=${projectId}`}
             className="btn-ghost !py-2 text-xs"
           >
             {t("downloadSelection")}
-          </a>
+          </a> : <p className="text-sm text-white/65">{t("downloadsDisabled")}</p>}
         </div>
       </div>
 
@@ -324,7 +382,7 @@ export function GalleryClient({
 
       {active && (
         <div
-          className="fixed inset-0 z-[80] bg-black/95 p-3 md:p-6"
+          className="atelier-viewer fixed inset-0 z-[80] bg-black/95 p-3 md:p-6"
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
@@ -337,12 +395,12 @@ export function GalleryClient({
             <div className="relative flex min-h-0 items-center justify-center bg-black">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={active.thumbUrl}
+                src={active.previewUrl ?? active.thumbUrl}
                 alt={active.filename}
                 className="max-h-full max-w-full object-contain"
               />
 
-              {photos.length > 1 && (
+              {visible.length > 1 && (
                 <>
                   <button
                     type="button"
@@ -368,7 +426,7 @@ export function GalleryClient({
               <div className="flex items-start justify-between gap-4 border-b border-white/10 p-5">
                 <div className="min-w-0">
                   <p className="text-xs text-white/40">
-                    {activeIndex + 1} / {photos.length}
+                    {activeIndex + 1} / {visible.length}
                   </p>
                   <p className="mt-1 truncate text-sm text-white/80">
                     {active.filename}
@@ -404,17 +462,18 @@ export function GalleryClient({
                     }
                     aria-pressed={active.selected}
                     onClick={() => void togglePhoto(active.id, "selected")}
+                    disabled={Boolean(confirmedAt) || confirming}
                   >
                     {active.selected ? "✓" : "+"} {t("selectAlbum")}
                   </button>
                 </div>
 
-                <a
+                {downloadsEnabled && <a
                   href={`/api/photos/${active.id}/download`}
                   className="btn-ghost mt-2 w-full !py-2"
                 >
                   ↓ {t("downloadOne")}
-                </a>
+                </a>}
 
                 <div className="mt-8">
                   <h3 className="section-label">{t("comments")}</h3>

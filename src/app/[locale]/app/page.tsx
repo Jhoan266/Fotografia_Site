@@ -3,8 +3,10 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Icon } from "@/components/ui/Icon";
-import { requireUser } from "@/lib/session";
+import { getAuthenticatedSession } from "@/lib/session";
 import { getClientPortal } from "@/modules/portal/queries";
+import { getClientJourneys } from "@/modules/journey/queries";
+import { SessionJourneys } from "@/components/client/SessionJourneys";
 
 export default async function ClientDashboardPage({
   params,
@@ -13,11 +15,14 @@ export default async function ClientDashboardPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const user = await requireUser();
+  const user = (await getAuthenticatedSession(true))?.user;
   if (!user) redirect(`/${locale}/login`);
+  if (user.mustChangePassword) redirect(`/${locale}/account/password`);
   if (user.role === "ADMIN") redirect(`/${locale}/admin`);
   const t = await getTranslations("client.portal");
-  const projects = await getClientPortal(user.id);
+  const w = await getTranslations("workspace");
+  const j = await getTranslations("journey");
+  const [projects, journeys] = await Promise.all([getClientPortal(user.id), getClientJourneys(user.id)]);
   const featured = projects[0];
   const number = new Intl.NumberFormat(locale);
   const date = (value: Date | null) =>
@@ -45,23 +50,19 @@ export default async function ClientDashboardPage({
         <div>
           <p className="portal-eyebrow">
             <span />
-            {t("yourCorner")}
+            {t("privateGallery")}
           </p>
           <h1>
-            {t("greeting", { name: user.name.split(" ")[0] })}
-            <span>.</span>
+            {w("clientTitle")}
           </h1>
-          <p>{t("intro")}</p>
-        </div>
-        <div className="portal-welcome-note">
-          <span className="portal-handwritten">{t("madeForYou")}</span>
-          <p>{t("welcomeNote")}</p>
+          <p>{w("clientIntro", { name: user.name.split(" ")[0] })}</p>
         </div>
       </div>
+      <SessionJourneys locale={locale} journeys={journeys} />
       <section className="portal-overview" aria-label={t("overview")}>
         {(
           [
-            { icon: "projects", value: projects.length, label: t("sessions") },
+            { icon: "projects", value: projects.length, label: j("availableGalleries") },
             { icon: "camera", value: totals.photos, label: t("photos") },
             { icon: "heart", value: totals.favorites, label: t("favorites") },
             {
@@ -108,13 +109,6 @@ export default async function ClientDashboardPage({
               <span>{t("privateGallery")}</span>
               <Icon name="lock" width="14" />
             </span>
-            <span className="portal-image-bottom">
-              <small>VERA SOLÍS · PHOTOGRAPHY</small>
-              <span>{t("momentsWorthKeeping")}</span>
-              <span className="portal-image-arrow">
-                <Icon name="arrow" />
-              </span>
-            </span>
           </Link>
           <div className="portal-feature-details">
             <span className="portal-ready">
@@ -158,7 +152,7 @@ export default async function ClientDashboardPage({
             </p>
           </div>
         </section>
-      ) : (
+      ) : journeys.length ? null : (
         <section className="portal-waiting">
           <div className="portal-waiting-art">
             <Icon name="camera" width="64" height="64" />

@@ -1,3 +1,9 @@
+# Fotografía — instrucciones del proyecto
+
+Aplicar las [instrucciones corporativas](../../../AGENTS.md) y la [política de contexto mínimo suficiente](../../../knowledge/protocols/POLITICA-CONTEXT-ENGINEERING.md): explorar solo archivos necesarios, reutilizar evidencias y pruebas vigentes, control de progreso de ~20 llamadas, traspasos breves y razonamiento medio habitual de Codex. Si no hay progreso verificable, detener la exploración y comunicar el bloqueo, tras llevar cualquier operación crítica iniciada a un punto seguro. Seguridad, calidad y puertas N3 se conservan íntegramente.
+
+Consultar selectivamente el estado y documentación del módulo afectado y las notas aprobadas del Brain corporativo y de este proyecto, si están disponibles. Una consulta RAG solo si falta contexto relevante, por el alias autorizado `rag-fotografia` y el comando existente `forge-rag-ask --limit 3`; sin reintentos, datos sensibles ni otros ámbitos. No alterar permisos ni infraestructura para obtener contexto. Preservar todos los cambios previos del propietario; documentación y pruebas limitadas al alcance real.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

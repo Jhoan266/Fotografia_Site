@@ -1,5 +1,9 @@
 import type { Config } from "tailwindcss";
 
+/** Colores de marca que siguen la paleta del estudio (variables --rgb-*), con su valor original como respaldo. */
+const brand = (hex: string) =>
+  `rgb(var(--rgb-${hex}, ${[0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ")}) / <alpha-value>)`;
+
 export default {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,17 +14,17 @@ export default {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#0c0c0c",
-          soft: "#161616",
-          line: "#2a2a2a",
+          DEFAULT: brand("0c0c0c"),
+          soft: brand("161616"),
+          line: brand("2a2a2a"),
         },
         sand: {
-          DEFAULT: "#c5a37d",
-          soft: "#d8c3a5",
-          deep: "#9a7b55",
+          DEFAULT: brand("c5a37d"),
+          soft: brand("d8c3a5"),
+          deep: brand("9a7b55"),
         },
-        mist: "#a8a29a",
-        paper: "#f4f0ea",
+        mist: brand("a8a29a"),
+        paper: brand("f4f0ea"),
         wa: "#25d366",
       },
       fontFamily: {

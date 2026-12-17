@@ -4,7 +4,10 @@ import { requireRole } from "@/lib/session";
 export async function getClientPortal(userId: string) {
   const user = await requireRole("CLIENT");
   if (!user || user.id !== userId) throw new Error("Unauthorized");
-  const where = { client: { userId }, status: "DELIVERED" as const };
+  const where = {
+    client: { userId }, status: "DELIVERED" as const,
+    OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+  };
   const [projects, interactions] = await Promise.all([
     prisma.project.findMany({
       where,
@@ -18,6 +21,7 @@ export async function getClientPortal(userId: string) {
         title: true,
         description: true,
         sessionDate: true,
+        coverPhoto: { select: { id: true, projectId: true, trashedAt: true, thumbKey: true, storageKey: true } },
         _count: { select: { photos: { where: { trashedAt: null } } } },
         photos: {
           where: { trashedAt: null },
@@ -55,6 +59,10 @@ export async function getClientPortal(userId: string) {
   }
   return projects.map((project) => ({
     ...project,
+    photos: project.coverPhoto && project.coverPhoto.projectId === project.id && !project.coverPhoto.trashedAt
+      ? [project.coverPhoto, ...project.photos.filter(p => p.storageKey !== project.coverPhoto!.storageKey)].slice(0, 3)
+      : project.photos,
+    coverPhoto: undefined,
     favorites: counts.get(project.id)?.favorites ?? 0,
     selected: counts.get(project.id)?.selected ?? 0,
   }));

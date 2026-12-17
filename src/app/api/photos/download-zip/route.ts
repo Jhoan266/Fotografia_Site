@@ -4,6 +4,9 @@ import { getAuthenticatedSession, hasRecentVaultVerification } from "@/lib/sessi
 import { getStorageProvider } from "@/modules/storage";
 import { MAX_ZIP_PHOTOS, ZIP_TIMEOUT_MS, ZipLimitExceeded, planZip, reserveZipExport, streamZip } from "@/modules/photos/zip-export";
 import { contentDispositionAttachment, hasValidSameOrigin } from "@/lib/security";
+import { canDownloadGallery } from "@/modules/projects/delivery-policy";
+import { recordClientDelivery } from "@/modules/photos/delivery-log";
+import { limitClientDelivery } from "@/modules/photos/client-delivery-limit";
 
 export const runtime = "nodejs";
 
@@ -46,9 +49,14 @@ async function downloadZip(request: NextRequest, role: "ADMIN" | "CLIENT") {
 
   if (
     user.role === "CLIENT" &&
-    (project.client.userId !== user.id || project.status !== "DELIVERED")
+    (project.client.userId !== user.id || !canDownloadGallery(project))
   ) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  if (user.role === "CLIENT") {
+    const limited = await limitClientDelivery(user.id, "zip");
+    if (limited) return limited;
   }
 
   const release = reserveZipExport(user.id);
@@ -90,6 +98,7 @@ async function downloadZip(request: NextRequest, role: "ADMIN" | "CLIENT") {
       });
     }
 
+    if (user.role === "CLIENT") await recordClientDelivery(user.id, projectId, "ZIP", "ZIP", null, entries.length);
     const body = streamZip(entries, storage, signal, release, user.role === "CLIENT");
     streaming = true;
     return new NextResponse(body, {

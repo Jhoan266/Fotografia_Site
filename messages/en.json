@@ -17,6 +17,12 @@
     "invalid": "Access could not be verified. Check your password or try again later.",
     "deleteError": "The photo could not be deleted. Check that your access is still verified."
   },
+  "visualRefresh": {
+    "navigation": "Main navigation", "menu": "Open menu", "closeMenu": "Close menu", "previous": "Previous photo", "next": "Next photo", "close": "Close viewer",
+    "privateLabel": "Your private gallery", "privateTitle": "Your story continues after the session.",
+    "privateBody": "A thoughtfully designed space to revisit your photographs, choose your favorites and take your time with the final selection.",
+    "private": "Personal, protected access", "proofing": "Favorites, selections and comments", "delivery": "Digital delivery, your way", "yourStory": "One moment, many stories."
+  },
   "meta": {
     "title": "Vera Solís — Photography",
     "description": "Wedding, session and professional book photography in Barcelona."
@@ -24,7 +30,7 @@
   "nav": {
     "services": "Services",
     "portfolio": "Portfolio",
-    "about": "About",
+    "about": "About me",
     "process": "Process",
     "contact": "Contact",
     "clientArea": "Client area",
@@ -33,8 +39,8 @@
     "logout": "Log out",
     "admin": "Admin",
     "clients": "Clients",
-    "projects": "Projects",
-    "panel": "Photographer panel"
+    "projects": "Sessions",
+    "panel": "Photography studio"
   },
   "hero": {
     "location": "Barcelona · Spain",
@@ -59,7 +65,7 @@
       },
       "book": {
         "title": "Professional book",
-        "body": "Lifestyle and professional books with a discreet, elegant tone."
+        "body": "Lifestyle and professional books with a discreet, elegant and current tone."
       }
     }
   },
@@ -72,7 +78,7 @@
     "book": "Book"
   },
   "about": {
-    "label": "About",
+    "label": "About me",
     "title": "Observe without interrupting",
     "body": "Based in Barcelona with an editorial, close approach. Less noise, more presence. Every delivery lives in a private gallery so you can choose calmly."
   },
@@ -94,7 +100,7 @@
       },
       "4": {
         "title": "Private gallery",
-        "body": "You access online: favorites, comments and download."
+        "body": "Access it online: favorites, comments and downloads."
       }
     }
   },
@@ -106,7 +112,7 @@
   },
   "footer": {
     "rights": "All rights reserved.",
-    "placeholder": "Placeholder content — replace with real details."
+    "placeholder": ""
   },
   "login": {
     "title": "Private access",
@@ -120,6 +126,30 @@
     "errorMissing": "Enter email and password.",
     "errorRate": "Too many attempts. Wait a minute."
   },
+  "previewProtection": {
+    "enable": "Protect previews with automatic watermarks", "text": "Watermark text or photographer name (maximum 60 characters)",
+    "help": "Screen previews stay crisp and carry a repeated watermark with a client code. Originals are unchanged. Enabling downloads lets the client obtain the final version without a watermark. This does not block screenshots or detect recordings.",
+    "code": "Client review code: {code}", "activity": "Delivery activity (20 recent records)",
+    "activityHelp": "Authorized requests grouped by photo, type and hour. They do not prove viewing, completed downloads or screenshots. This log does not store email addresses or IP addresses.",
+    "preview": "Preview", "download": "Download", "zip": "ZIP archive", "requests": "{count} requests", "empty": "No requests from this client yet."
+  },
+  "proofing": {
+    "title": "Final selection", "help": "Select your album photos and confirm when ready (up to 500). Confirmation includes the whole session, not just the visible album or filter.",
+    "confirm": "Confirm selection ({count})", "confirmPrompt": "Submit this selection as final? You will need the photographer to reopen it before changing selected photos.",
+    "confirmed": "Your selection is confirmed. You can still view photos, comment and mark favorites. Ask the photographer to reopen it if you need to change it.", "saving": "Confirming…",
+    "error": "Could not complete the action. Another tab may have changed the selection: reload to review the current state before trying again.",
+    "received": "Confirmed selection received: {count} photos.", "waiting": "The client has not confirmed their final selection yet.",
+    "csv": "Export CSV", "txt": "Export filenames TXT", "viewList": "View confirmed list", "reopen": "Reopen selection",
+    "reopenPrompt": "Allow the client to change their selection? The previous submission will be retained; the client must confirm again.",
+    "exportHelp": "Exports contain confirmed original filenames and identifiers, without storage links. If filenames repeat, use the CSV identifiers to distinguish photos."
+  },
+  "collections": {
+    "title": "Albums and cover", "help": "Organize this session without duplicating files. Photos keep their favorites and comments. Access and expiry apply to the whole session.",
+    "newAlbum": "New album", "create": "Create album", "albumName": "Album name", "photos": "photos", "rename": "Save name",
+    "moveUp": "Move {name} up", "moveDown": "Move {name} down", "delete": "Delete album", "deleteHelp": "Delete this album? Photos will become unassigned. Files, favorites and comments will not be deleted.",
+    "empty": "No albums yet.", "cover": "Cover photo", "automaticCover": "Automatic: first available photo", "organize": "Move photos between albums (up to 500 at a time)",
+    "unassigned": "Unassigned", "destination": "Destination album", "moveSelected": "Move selection ({count})", "saving": "Saving…", "error": "Could not save. Reload to see current settings and try again.", "saved": "Changes saved.", "browse": "Browse album", "all": "All photos"
+  },
   "client": {
     "label": "Your sessions",
     "hello": "Hello, {name}",
@@ -132,6 +162,7 @@
     "filterFavorites": "Favorites",
     "filterAlbum": "Album selection",
     "downloadSelection": "Download selection",
+    "downloadsDisabled": "Review gallery: downloads have been disabled by the photographer.",
     "downloadOne": "Download",
     "favorite": "Favorite",
     "selectAlbum": "Album",
@@ -220,16 +251,16 @@
       "requestSuccess": "Your request has been recorded. No payment has been made.",
       "requestError": "Could not record your request. Please try again.",
       "noCharge": "Records a request without an online payment.",
-      "home": "My dashboard",
+      "home": "My gallery",
       "clientAccount": "Client account"
     }
   },
   "admin": {
     "panel": "Photographer panel",
     "clients": "Clients",
-    "projects": "Projects",
+    "projects": "Sessions",
     "newClient": "New client",
-    "newProject": "New project",
+    "newProject": "New session",
     "name": "Name",
     "email": "Email",
     "phone": "Phone",
@@ -243,6 +274,12 @@
     "packs": "Packs",
     "upload": "Upload photos",
     "publish": "Publish / deliver",
+    "deliverySettings": "Gallery delivery and access",
+    "deliverySettingsHelp": "Configure this session without changing photos or the client's account. Disabling downloads keeps previews available; it cannot prevent screenshots.",
+    "allowDownloads": "Allow the client to download photos and ZIP files",
+    "expiresOn": "Last day of access (optional)",
+    "expiryHelp": "Leave blank for access without expiry. Access ends at the end of that day in UTC. Expiry does not delete photos; change this date to reopen the gallery.",
+    "saveDeliverySettings": "Save delivery settings",
     "status": "Status",
     "draft": "Draft",
     "delivered": "Delivered",
@@ -252,7 +289,7 @@
     "deletePhoto": "Delete",
     "welcome": "Hello, {name}",
     "dashboardDescription": "Your clients, sessions and deliveries in one place.",
-    "recentProjects": "Recent projects",
+    "recentProjects": "Recent collections",
     "viewAll": "View all",
     "emptyProjects": "No projects yet",
     "emptyProjectsDescription": "Create your first session and prepare a private gallery for your client.",
@@ -330,5 +367,221 @@
       "empty": "This folder is empty.",
       "download": "Download original"
     }
+  },
+  "atelier": {
+    "studioLabel": "The studio",
+    "studioIntro": "A place to create, share and care for every story.",
+    "spotlight": "A recent story",
+    "firstStory": "Your next story starts here.",
+    "firstStoryBody": "Create a session and bring it to life with your photographs.",
+    "creativeSpace": "Photography, with intention",
+    "heroTitle": "Your vision. Their memories.",
+    "heroBody": "Every collection deserves a delivery as thoughtful as the images it holds.",
+    "exploreCollections": "Explore collections",
+    "nextChapter": "The next chapter",
+    "inProgress": "On the worktable",
+    "connectionTitle": "Stories that connect.",
+    "collections": "Your collections",
+    "collectionsIntro": "Images, people and stories. Every session in its own space.",
+    "contentStudio": "Design my website"
+  },
+  "accountSecurity": {
+    "label": "Your account, protected",
+    "title": "Change password",
+    "firstTitle": "Create your personal password.",
+    "firstHelp": "Before viewing your photographs, replace the temporary password with one only you know.",
+    "description": "You need your current password. Saving signs out all your sessions; sign in again with the new password.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat new password",
+    "help": "Use at least 12 characters. Avoid very long passwords: accents and emoji take more space.",
+    "temporaryHelp": "The client must change this password before accessing photographs. Use 12–72 plain characters; accents and emoji reduce the limit.",
+    "save": "Save password",
+    "saving": "Saving…",
+    "back": "Back",
+    "success": "Password updated. All sessions have been signed out. Sign in with your new password.",
+    "errors": {
+      "unauthorized": "Your session is no longer valid. Sign in again.",
+      "invalid": "Passwords must match and contain at least 12 characters. Shorten the new password if it is very long.",
+      "current": "The current password is incorrect.",
+      "same": "Choose a different password.",
+      "rate": "Too many attempts. Wait 15 minutes before trying again."
+    }
+  },
+  "accountRecovery": {
+    "label": "Account recovery",
+    "title": "Return to your gallery.",
+    "help": "Ask your photographer for a recovery code through your usual channel. Enter it here and choose a new password. The code expires in 15 minutes and can only be used once. This form is for clients.",
+    "code": "Recovery code",
+    "save": "Reset password",
+    "back": "Back to sign in",
+    "forgot": "Forgot your password?",
+    "invalid": "The code is invalid, expired or already used. Ask your photographer for a new one.",
+    "adminTitle": "Recover client access",
+    "adminHelp": "Verify your identity first. Generating a code invalidates any previous code. Confirm the client’s identity before sharing it through a private channel.",
+    "generate": "Generate recovery code",
+    "generating": "Generating…",
+    "adminError": "The code could not be generated. Verify your password again or wait before retrying.",
+    "share": "Valid for 15 minutes and one use. Share this code privately with this address: {url}. The old password and all sessions will be invalidated when the client uses it."
+  },
+  "workspace": {
+    "adminTitle": "Client galleries",
+    "adminIntro": "Your work, all together. Create collections and prepare your next delivery.",
+    "clientTitle": "Your photographs",
+    "clientIntro": "Hello, {name}. A place to discover, choose and revisit your memories.",
+    "search": "Search sessions or clients",
+    "searchEmpty": "No collections match your search.",
+    "clearSearch": "Clear search",
+    "collections": "Recent collections"
+  },
+  "journey": {
+    "availableGalleries": "Available galleries",
+    "nav": "My session",
+    "eyebrow": "The story of your session",
+    "title": "Every moment, in its own time.",
+    "intro": "Your session, the process and what comes next.",
+    "empty": "Your session journey will appear here when the studio shares it. Your delivered galleries remain available below.",
+    "settingsTitle": "Guide your client through their session",
+    "settingsHelp": "Share a private journey before delivering the photographs. Only this session’s client can see it. Enabling it does not publish photos or allow downloads.",
+    "share": "Share this journey with the client",
+    "phaseLabel": "Stage before delivery",
+    "expectedDate": "Estimated delivery",
+    "dateHelp": "Optional. A studio estimate, not a guaranteed date. You may leave it empty.",
+    "automaticHelp": "Delivering the gallery automatically advances to “Your gallery”. The final stage completes only when the client confirms their selection. Archiving or expiry hides the journey.",
+    "messageLabel": "A personal note from the photographer",
+    "publicTextHelp": "This text will be visible to the client when you share the journey. Do not include internal notes.",
+    "nextLabel": "Your next step",
+    "save": "Save journey",
+    "sessionDate": "Session · {date}",
+    "timeline": "Session stages",
+    "current": "We are here",
+    "completed": "Completed",
+    "fromPhotographer": "A note from your photographer",
+    "dateUpdate": "The estimated date has passed. The studio needs to update the estimate.",
+    "openGallery": "Open my gallery",
+    "steps": {
+      "PREPARATION": "Preparation",
+      "SESSION": "The session",
+      "EDITING": "Editing",
+      "GALLERY": "Your gallery",
+      "CONFIRMED": "Selection confirmed"
+    },
+    "description": {
+      "PREPARATION": "We are preparing the details to create something that feels like you.",
+      "SESSION": "It is time for your session. Your photographer will guide you through every detail.",
+      "EDITING": "Your photographs are being selected and edited. They are not available to view yet.",
+      "GALLERY": "Your photographs are now available in your private gallery.",
+      "CONFIRMED": "Your selection has been confirmed. This does not mean a printed album has been produced or shipped."
+    },
+    "next": {
+      "PREPARATION": "Review the studio’s instructions. Your photographer will explain here if anything needs preparing.",
+      "SESSION": "Follow the arrangements agreed with your photographer for the day of the session.",
+      "EDITING": "For now, take your time. The studio will update this space when there is news.",
+      "GALLERY": "Open your gallery, save your favorites and choose the images for your album.",
+      "CONFIRMED": "You can revisit your photographs. The studio will let you know here if there is another step."
+    }
+  },
+  "preparation": {
+    "title": "Let’s prepare your session",
+    "eyebrow": "Before the session",
+    "intro": "Tell me what you would like to remember. Your answers will help me make this session feel like you.",
+    "sharingHelp": "When you select Share, your answers become available to your photographer. You can update them until editing begins.",
+    "closed": "Your answers are available to read. The questionnaire closes when editing starts or the gallery is delivered.",
+    "start": "Share my ideas",
+    "shared": "Preferences shared",
+    "save": "Share with my photographer",
+    "saving": "Saving…",
+    "saved": "Your preferences have been shared with your photographer.",
+    "previouslyShared": "These are the latest answers you shared.",
+    "enable": "Enable the preparation questionnaire",
+    "enableHelp": "Only appears within a shared journey. Clients can answer during Preparation or The session; afterwards it becomes read-only. Disabling hides it from the client without deleting the studio’s answers.",
+    "reviewTitle": "Client preferences",
+    "updated": "Last updated: {date} · Version {version}",
+    "empty": "The client has not shared their preferences yet.",
+    "notProvided": "Not specified",
+    "fields": {
+      "expectations": "What would you like to express or remember?",
+      "moments": "People, moments or details that must not be missed",
+      "styleNotes": "Styles, colors or ideas that inspire you",
+      "questions": "Questions or instructions to prepare the session"
+    },
+    "errors": {
+      "unauthorized": "You do not have permission to change these answers.",
+      "invalid": "Check your answers: the first is required and each field allows up to 1200 characters.",
+      "closed": "The questionnaire no longer accepts changes. Refresh the page to see its status.",
+      "conflict": "Newer answers are available. Refresh the page before saving again.",
+      "rate": "You have saved too often. Wait a minute and try again."
+    }
+  },
+  "story": {
+    "eyebrow": "A perspective, a story",
+    "editorTitle": "Personal delivery presentation",
+    "editorHelp": "Open the delivery with a personal note and up to eight photographs you have chosen. The full gallery stays accessible. Previews retain their watermarks and access permissions.",
+    "enable": "Show the presentation to the client",
+    "heading": "Presentation title (optional)",
+    "introLabel": "Your dedication or introduction",
+    "choose": "Choose up to {max} images. This list sets the presentation order without changing the gallery order.",
+    "addPhoto": "Add a photograph",
+    "choosePhoto": "Select an image from this session",
+    "caption": "A few words for this image (optional)",
+    "moveUp": "Move {name} earlier",
+    "moveDown": "Move {name} later",
+    "remove": "Remove from presentation",
+    "saving": "Saving…",
+    "save": "Save presentation",
+    "saved": "Presentation saved. It only appears in delivered galleries with available images.",
+    "error": "Could not save. Check the text and that the photos are still available.",
+    "conflict": "A newer version exists. Refresh the page before saving.",
+    "presentation": "Your session presentation",
+    "defaultTitle": "Before discovering it all.",
+    "fromPhotographer": "Through your photographer’s eyes.",
+    "allPhotos": "View the full gallery",
+    "imageNumber": "A moment · {number}",
+    "previous": "Previous presentation photograph",
+    "next": "Next presentation photograph",
+    "position": "{current} of {total}"
+  },
+  "albumProof": {
+    "uploadFirst": "Upload photographs to this session to prepare the proof.",
+    "allPhotos": "All photographs",
+    "openReview": "Review my album",
+    "nav": "Album proof",
+    "eyebrow": "Your memories, in pages",
+    "editorTitle": "Album proposal for your client",
+    "editorHelp": "Prepare up to twenty pages with one or two photos each. Sharing creates a new version; earlier versions and their approvals are retained. The client sees it only when the gallery is delivered.",
+    "notOrder": "Digital review proof. It does not place orders, take payments, print or ship anything, and is not a print-ready file.",
+    "titleLabel": "Proposal title",
+    "page": "Page {number}",
+    "firstPhoto": "First photograph",
+    "secondPhoto": "Second photograph (optional)",
+    "choosePhoto": "Choose an image from this session",
+    "caption": "Page text (optional)",
+    "moveUp": "Move page {number} earlier",
+    "moveDown": "Move page {number} later",
+    "removePage": "Remove page",
+    "addPage": "Add page",
+    "saving": "Saving…",
+    "publish": "Share new version",
+    "published": "New version shared. Any previous approval applies only to its own version.",
+    "error": "Could not save. Check the data, permissions and photo availability.",
+    "conflict": "A newer version exists. Refresh the page before continuing.",
+    "latest": "Current proposal · version {version}",
+    "approved": "Proof approved",
+    "awaiting": "Awaiting review",
+    "noComments": "No comments on this page yet.",
+    "viewerTitle": "Album proof review",
+    "version": "Version {version}",
+    "missing": "A photograph is no longer available. The studio needs to update the proof before approval.",
+    "previous": "Previous proof page",
+    "next": "Next proof page",
+    "position": "Page {current} of {total}",
+    "pageComments": "Let’s talk about this page",
+    "commentLabel": "Would you change anything on this page?",
+    "sendComment": "Send comment",
+    "commentSaved": "Comment sent to your photographer.",
+    "approvalTitle": "Your approval",
+    "approvalHelp": "Review every page. Approval belongs to this version; a new proposal will require another review.",
+    "reviewed": "I have reviewed the pages and want to approve this version of the proof.",
+    "approve": "Approve this version"
   }
 }
