@@ -9,14 +9,14 @@ export default async function Present({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ frame?: string }>;
+  searchParams: Promise<{ frame?: string; design?: string }>;
 }) {
   const { locale } = await params;
   if (!(await requireEditor())) redirect(`/${locale}/login`);
-  const { frame } = await searchParams;
+  const { frame, design } = await searchParams;
   return (
     <>
-      <MarketingPage locale={locale} draft />
+      <MarketingPage locale={locale} draft designMode={frame === "1" && design === "1"} />
       {frame !== "1" && <DemoGallery />}
       <PresentationGuard locale={locale} framed={frame === "1"} />
     </>
