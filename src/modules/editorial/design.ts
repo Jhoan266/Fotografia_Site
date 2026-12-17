@@ -8,7 +8,7 @@ import { fontFaces, fontFamily, isFont, type FontId } from "./fonts";
 export type Device = "desktop" | "tablet" | "mobile";
 export const devices: readonly Device[] = ["desktop", "tablet", "mobile"];
 export const deviceWidth: Record<Device, number> = { desktop: 1440, tablet: 820, mobile: 390 };
-export type ElementKind = "text" | "image";
+export type ElementKind = "text" | "image" | "button";
 export type Section = "hero" | "services" | "portfolio" | "experience" | "about" | "process" | "contact";
 
 export type Rule = Partial<
@@ -17,6 +17,7 @@ export type Rule = Partial<
   font?: FontId;
   weight?: "normal" | "bold";
   color?: string;
+  background?: string;
   fontStyle?: "normal" | "italic";
   align?: "left" | "center" | "right";
   fit?: "cover" | "contain";
@@ -36,12 +37,15 @@ export const limits = {
 
 export type DesignElement = { key: string; kind: ElementKind; section: Section; label: string };
 const text = (section: Section, key: string, label: string): DesignElement => ({ key, kind: "text", section, label });
+const button = (section: Section, key: string, label: string): DesignElement => ({ key, kind: "button", section, label });
 const image = (section: Section, key: string, label: string): DesignElement => ({ key, kind: "image", section, label });
 
 export const designElements: DesignElement[] = [
   text("hero", "hero.eyebrow", "Marca y ubicación"),
   text("hero", "hero.title", "Título principal"),
   text("hero", "hero.description", "Texto de presentación"),
+  button("hero", "hero.cta", "Botón de WhatsApp"),
+  text("hero", "hero.ctaPortfolio", "Enlace Ver portafolio"),
   image("hero", "hero.imageLeft", "Fotografía izquierda"),
   image("hero", "hero.image", "Fotografía principal"),
   image("hero", "hero.imageRight", "Fotografía derecha"),
@@ -59,6 +63,7 @@ export const designElements: DesignElement[] = [
   text("experience", "experience.label", "Etiqueta de Galería privada"),
   text("experience", "experience.title", "Título de Galería privada"),
   text("experience", "experience.body", "Texto de Galería privada"),
+  button("experience", "experience.cta", "Botón de acceso de clientes"),
   image("about", "about.image", "Fotografía de Sobre mí"),
   text("about", "about.label", "Etiqueta de Sobre mí"),
   text("about", "about.title", "Título de Sobre mí"),
@@ -69,6 +74,7 @@ export const designElements: DesignElement[] = [
   text("contact", "contact.title", "Título de Contacto"),
   text("contact", "contact.body", "Texto de Contacto"),
   image("contact", "contact.image", "Fotografía de Contacto"),
+  button("contact", "contact.cta", "Botón de WhatsApp de Contacto"),
   ...["1", "2", "3", "4"].flatMap((step) => [
     text("process", `process.steps.${step}.title`, `Paso ${step} · título`),
     text("process", `process.steps.${step}.body`, `Paso ${step} · descripción`),
@@ -114,6 +120,7 @@ export const sectionLabels: Record<Section, string> = {
 export const maxLayoutLength = 32000;
 const allowed = {
   text: ["width", "x", "y", "fontSize", "lineHeight", "align", "font", "color", "fontStyle", "weight"],
+  button: ["width", "x", "y", "fontSize", "font", "color", "background", "fontStyle", "weight"],
   image: ["width", "height", "x", "y", "fit", "focalX", "focalY"],
 } as const;
 
@@ -133,7 +140,7 @@ export function parseLayout(input: unknown): Layout | null {
       const clean: Record<string, unknown> = {};
       for (const [property, setting] of Object.entries(rule)) {
         if (!(allowed[element.kind] as readonly string[]).includes(property)) return null;
-        if (property === "color") {
+        if (property === "color" || property === "background") {
           if (typeof setting !== "string" || !/^#[0-9a-f]{6}$/i.test(setting)) return null;
         } else if (property === "fontStyle") {
           if (setting !== "normal" && setting !== "italic") return null;
@@ -184,7 +191,8 @@ function declarations(kind: ElementKind, r: Rule): string[] {
   if (r.height !== undefined) d.push(`height:${r.height}px`, "min-height:0");
   if (kind === "image" && r.width !== undefined) d.push(`--design-width:${r.width}px`);
   if (r.x !== undefined || r.y !== undefined) d.push(`translate:${r.x ?? 0}px ${r.y ?? 0}px`);
-  if (kind === "text") {
+  if (kind !== "image") {
+    if (r.background) d.push(`background-color:${r.background}`);
     if (r.fontSize !== undefined) d.push(`font-size:${r.fontSize}px`);
     if (r.lineHeight !== undefined) d.push(`line-height:${r.lineHeight / 100}`);
     if (r.font) d.push(`font-family:${fontFamily(r.font)}`);

@@ -6,6 +6,7 @@ const EDITOR_CSS = `
 html[data-st-mode] #editorial-page *{animation:none!important}
 html[data-st-mode=appearance] #editorial-page [data-design-key]{cursor:move;-webkit-user-select:none;user-select:none}
 html[data-st-mode=appearance] #editorial-page [data-design-key]:hover{outline:1px dashed rgba(75,113,71,.95);outline-offset:3px}
+html[data-st-pan] #editorial-page [data-design-key] img,html[data-st-pan] #editorial-page img[data-design-key]{cursor:grab;touch-action:none}
 html[data-st-mode=text] #editorial-page :is(h1,h2,h3,h4,p,li,figcaption,small,button,a,span,img,strong):hover{outline:1px dashed rgba(75,113,71,.95);outline-offset:2px;cursor:pointer}
 `;
 const sectionAnchors: Record<string, string> = {
@@ -27,6 +28,7 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
   const selected = useRef<string | null>(null);
   const device = useRef<Device>("desktop");
   const mode = useRef<"text" | "appearance">("text");
+  const pan = useRef(false);
 
   useEffect(() => {
     const live = document.getElementById("site-design-live");
@@ -53,6 +55,11 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
         mode.current = data.mode;
         document.documentElement.dataset.stMode = data.mode;
         paint();
+      }
+      if (data.type === "panmode") {
+        pan.current = (data as { on?: unknown }).on === true;
+        if (pan.current) document.documentElement.dataset.stPan = "1";
+        else delete document.documentElement.dataset.stPan;
       }
       if (data.type === "layout" && data.layout && typeof data.layout === "object") {
         if (data.device === "desktop" || data.device === "tablet" || data.device === "mobile") device.current = data.device;
@@ -82,7 +89,7 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
       }
     };
 
-    let drag: { key: string; sx: number; sy: number; bx: number; by: number; moved: boolean } | null = null;
+    let drag: { key: string; sx: number; sy: number; bx: number; by: number; moved: boolean; img?: HTMLImageElement; kx?: number; ky?: number } | null = null;
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       const target = event.target as HTMLElement;
@@ -102,6 +109,21 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
       paint();
       send({ type: "select", key: id });
       const rule = effective(current.current, id, device.current);
+      const picture = el.matches("img") ? (el as HTMLImageElement) : el.querySelector("img");
+      if (pan.current && designByKey.get(id)?.kind === "image" && picture?.naturalWidth) {
+        // Mover la foto dentro del marco: cambia el punto de enfoque, no el marco.
+        const box = picture.getBoundingClientRect();
+        const fit = getComputedStyle(picture).objectFit;
+        const scale = fit === "contain" ? Math.min(box.width / picture.naturalWidth, box.height / picture.naturalHeight) : Math.max(box.width / picture.naturalWidth, box.height / picture.naturalHeight);
+        // Píxeles de recorrido de la foto por cada 100 % de enfoque (con signo).
+        const rx = box.width - picture.naturalWidth * scale;
+        const ry = box.height - picture.naturalHeight * scale;
+        drag = {
+          key: id, sx: event.clientX, sy: event.clientY, bx: rule.focalX ?? 50, by: rule.focalY ?? 50, moved: false, img: picture,
+          kx: Math.abs(rx) > 1 ? 100 / rx : 0, ky: Math.abs(ry) > 1 ? 100 / ry : 0,
+        };
+        return;
+      }
       drag = { key: id, sx: event.clientX, sy: event.clientY, bx: rule.x ?? 0, by: rule.y ?? 0, moved: false };
     };
     const report = (event: PointerEvent, final: boolean) => {
@@ -111,6 +133,10 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
       if (!drag.moved && !final && Math.hypot(dx, dy) < 4) return;
       if (!drag.moved && final) return;
       drag.moved = true;
+      if (drag.img) {
+        send({ type: "focal", key: drag.key, x: drag.bx + dx * (drag.kx ?? 0), y: drag.by + dy * (drag.ky ?? 0), final });
+        return;
+      }
       send({ type: "move", key: drag.key, x: drag.bx + Math.round(dx), y: drag.by + Math.round(dy), final });
     };
     const onMove = (event: PointerEvent) => report(event, false);
@@ -129,7 +155,7 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
       }
     };
     const cancelDrag = () => {
-      if (drag?.moved) send({ type: "move", key: drag.key, x: drag.bx, y: drag.by, final: true });
+      if (drag?.moved) send({ type: drag.img ? "focal" : "move", key: drag.key, x: drag.bx, y: drag.by, final: true });
       drag = null;
     };
 
@@ -148,6 +174,7 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
       window.removeEventListener("pointercancel", cancelDrag);
       document.removeEventListener("click", block, true);
       delete document.documentElement.dataset.stMode;
+      delete document.documentElement.dataset.stPan;
       chrome.remove();
       mark.remove();
     };

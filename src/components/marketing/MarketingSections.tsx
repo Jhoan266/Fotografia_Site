@@ -21,7 +21,7 @@ export function GalleryExperience(){
  return <section className="public-experience"><div className="public-section public-experience-inner">
   <div className="public-experience-copy"><p className="public-eyebrow" data-design-key="experience.label">{t("privateLabel")}</p><h2 data-design-key="experience.title">{t("privateTitle")}</h2><p data-design-key="experience.body">{t("privateBody")}</p>
    <ul>{["private","proofing","delivery"].map((key,i)=><li key={key}><span aria-hidden>0{i+1}</span>{t(key)}</li>)}</ul>
-   <Link className="public-button" href={`/${locale}/login`}>{nav("clientArea")}<span aria-hidden>↗</span></Link>
+   <Link className="public-button" data-design-key="experience.cta" href={`/${locale}/login`}>{nav("clientArea")}<span aria-hidden>↗</span></Link>
   </div>
   <div className="public-gallery-illustration" aria-hidden="true">
    <div className="public-gallery-browser"><span/><span/><span/><small>{t("privateLabel")}</small><span>⌁</span></div>
@@ -61,7 +61,7 @@ export function ContactSection(){
   {/* eslint-disable-next-line @next/next/no-img-element */}
   <img data-design-key="contact.image" className="public-contact-image" src={photoValue(media,"contact","Image")||media.heroImage} alt="" loading="lazy"/><div className="public-contact-shade"/>
   <div className="public-section public-contact-inner"><p className="public-eyebrow" data-design-key="contact.label">{t("label")}</p><h2 data-design-key="contact.title">{t("title")}</h2><p data-design-key="contact.body">{t("body")}</p>
-   {contactEnabled&&<div className="public-actions"><a className="public-button" href={wa} target="_blank" rel="noreferrer">{t("cta")}<span aria-hidden>↗</span></a><a className="public-contact-email" href={`mailto:${channels.email}`}>{channels.email}</a></div>}
+   {contactEnabled&&<div className="public-actions"><a className="public-button" data-design-key="contact.cta" href={wa} target="_blank" rel="noreferrer">{t("cta")}<span aria-hidden>↗</span></a><a className="public-contact-email" href={`mailto:${channels.email}`}>{channels.email}</a></div>}
   </div>
  </section>;
 }

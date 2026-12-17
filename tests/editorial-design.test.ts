@@ -115,3 +115,17 @@ test("portfolio photographs can be resized, and uploaded font references cannot 
   assert.match(css, /width:280px!important;max-width:100%!important;height:190px!important/);
   assert.equal(parseLayout({ "portfolio.title": { desktop: { font: "asset-a);color:red" } } }), null);
 });
+
+test("el botón de WhatsApp admite fondo y texto; la foto admite enfoque dentro del marco", () => {
+  const layout = parseLayout({
+    "hero.cta": { desktop: { background: "#112233", color: "#ffffff", fontSize: 14, x: 10, y: -4 } },
+    "hero.image": { desktop: { focalX: 20, focalY: 80 } },
+  });
+  assert.ok(layout);
+  const css = designCSS(layout);
+  assert.match(css, /\[data-design-key="hero\.cta"\]\{[^}]*background-color:#112233!important/);
+  assert.match(css, /object-position:20% 80%!important/);
+  assert.equal(parseLayout({ "hero.cta": { desktop: { background: "red" } } }), null);
+  assert.equal(parseLayout({ "hero.cta": { desktop: { focalX: 10 } } }), null);
+  assert.equal(parseLayout({ "hero.text": { desktop: { background: "#112233" } } }), null);
+});

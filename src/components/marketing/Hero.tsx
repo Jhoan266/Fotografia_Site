@@ -12,8 +12,8 @@ export function Hero() {
    <h1 id="public-hero-title" data-design-key="hero.title">{t("tagline")}</h1>
    <p className="public-hero-description" data-design-key="hero.description">{t("subtitle")}</p>
    <div className="public-actions">
-    {contactEnabled&&<a className="public-button" href={wa} target="_blank" rel="noreferrer">{t("ctaWhatsapp")}<span aria-hidden>↗</span></a>}
-    <a className="public-text-link" href="#portafolio">{t("ctaPortfolio")}<span aria-hidden>↓</span></a>
+    {contactEnabled&&<a className="public-button" data-design-key="hero.cta" href={wa} target="_blank" rel="noreferrer">{t("ctaWhatsapp")}<span aria-hidden>↗</span></a>}
+    <a className="public-text-link" data-design-key="hero.ctaPortfolio" href="#portafolio">{t("ctaPortfolio")}<span aria-hidden>↓</span></a>
    </div>
   </div>
   <div className="public-hero-gallery">

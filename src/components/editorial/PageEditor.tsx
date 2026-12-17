@@ -37,6 +37,9 @@ function textField(key: string, values: Values) {
     "hero.eyebrow": "brand",
     "hero.title": "tagline",
     "hero.description": "subtitle",
+    "hero.cta": "ctaWhatsapp",
+    "hero.ctaPortfolio": "ctaPortfolio",
+    "experience.cta": "clientArea",
     "services.item1": "items.weddings.title",
     "services.item2": "items.sessions.title",
     "services.item3": "items.book.title",
@@ -96,6 +99,7 @@ export function PageEditor(props: {
   const [future, setFuture] = useState<Layout[]>([]);
   const [device, setDevice] = useState<Device>("desktop");
   const [selected, setSelected] = useState<string | null>(null);
+  const [pan, setPan] = useState(false);
   const [activeField, setActiveField] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
@@ -187,6 +191,18 @@ export function PageEditor(props: {
         }
         setLayout(next);
       }
+      if (data.type === "focal" && item && item.kind === "image" && typeof data.x === "number" && Number.isFinite(data.x) && typeof data.y === "number" && Number.isFinite(data.y)) {
+        const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+        if (!dragBase.current) dragBase.current = layoutRef.current;
+        const next = withRule(layoutRef.current, item.key, deviceRef.current, { focalX: clamp(data.x), focalY: clamp(data.y) });
+        if (data.final) {
+          const base = dragBase.current;
+          dragBase.current = null;
+          setPast((p) => [...p.slice(-99), base]);
+          setFuture([]);
+        }
+        setLayout(next);
+      }
       if (data.type === "pick") {
         const current = valuesRef.current;
         const needle = typeof data.src === "string" && data.src ? data.src : typeof data.text === "string" ? data.text.trim() : "";
@@ -216,6 +232,9 @@ export function PageEditor(props: {
   useEffect(() => {
     if (ready) post({ type: "mode", mode: tab === "appearance" ? "appearance" : "text" });
   }, [tab, ready, post]);
+  useEffect(() => {
+    if (ready) post({ type: "panmode", on: pan && tab === "appearance" });
+  }, [pan, tab, ready, post]);
   useEffect(() => {
     if (ready) post({ type: "layout", layout, device });
   }, [layout, device, ready, post]);
@@ -499,6 +518,8 @@ export function PageEditor(props: {
                     element={element}
                     layout={layout}
                     device={device}
+                    pan={pan}
+                    onPan={setPan}
                     onRule={(patch) => commit(withRule(layoutRef.current, element.key, device, patch), `${element.key}:${device}:${Object.keys(patch).join()}`)}
                     onReset={() => {
                       const next = { ...layout };

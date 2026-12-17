@@ -84,6 +84,8 @@ export function DesignInspector({
   children,
   assets,
   onUpload,
+  pan,
+  onPan,
 }: {
   element: DesignElement;
   layout: Layout;
@@ -93,6 +95,8 @@ export function DesignInspector({
   children?: ReactNode;
   assets: Asset[];
   onUpload: (asset: Asset) => void;
+  pan: boolean;
+  onPan: (on: boolean) => void;
 }) {
   const own = layout[element.key]?.[device] ?? {};
   const inherited = effective({ [element.key]: { ...layout[element.key], [device]: {} } }, element.key, device);
@@ -105,7 +109,8 @@ export function DesignInspector({
       onChange={(value) => onRule({ [prop]: value })}
     />
   );
-  const isText = element.kind === "text";
+  const isText = element.kind !== "image";
+  const isButton = element.kind === "button";
   const pressed = "!border-sand !text-sand";
   return (
     <div className="grid gap-4" aria-label="Propiedades del elemento">
@@ -121,9 +126,9 @@ export function DesignInspector({
         <>
           <div className="grid grid-cols-2 gap-3">
             {num("fontSize", "Tamaño (px)")}
-            {num("lineHeight", "Interlineado (%)")}
+            {!isButton && num("lineHeight", "Interlineado (%)")}
           </div>
-          <fieldset className="grid gap-1 text-xs text-sand">
+          {!isButton && <fieldset className="grid gap-1 text-xs text-sand">
             <legend>Alineación</legend>
             <div className="flex gap-2">
               {(
@@ -144,7 +149,7 @@ export function DesignInspector({
                 </button>
               ))}
             </div>
-          </fieldset>
+          </fieldset>}
           <FontPicker label="Fuente" value={own.font ?? ""} assets={assets} onUpload={onUpload} onChange={(font) => onRule({ font })} />
           <div className="flex flex-wrap items-end gap-3">
             <label className="grid gap-1 text-xs text-sand">
@@ -159,6 +164,22 @@ export function DesignInspector({
             <button type="button" className="btn-ghost !px-3 !py-2 text-xs" disabled={!own.color} onClick={() => onRule({ color: undefined })}>
               Quitar color
             </button>
+            {isButton && (
+              <>
+                <label className="grid gap-1 text-xs text-sand">
+                  <span>Fondo del botón</span>
+                  <input
+                    className="h-10 w-16 cursor-pointer border border-white/20 bg-transparent"
+                    type="color"
+                    value={own.background ?? "#234639"}
+                    onChange={(event) => onRule({ background: event.target.value })}
+                  />
+                </label>
+                <button type="button" className="btn-ghost !px-3 !py-2 text-xs" disabled={!own.background} onClick={() => onRule({ background: undefined })}>
+                  Quitar fondo
+                </button>
+              </>
+            )}
             <button
               type="button"
               aria-pressed={own.fontStyle === "italic"}
@@ -194,6 +215,29 @@ export function DesignInspector({
               </option>
             </select>
           </label>
+          <div className="grid gap-2 border border-white/15 p-3">
+            <p className="text-xs text-sand">Mover la foto dentro de su marco</p>
+            <button
+              type="button"
+              aria-pressed={pan}
+              className={`btn-ghost !py-2 text-xs ${pan ? pressed : ""}`}
+              onClick={() => onPan(!pan)}
+            >
+              {pan ? "Arrastra la foto en la vista previa" : "Activar arrastre de la foto"}
+            </button>
+            <p className="text-xs text-white/50">El marco no se mueve; solo cambia qué parte de la foto se ve. También puedes usar las barras.</p>
+            <label className="grid gap-1 text-xs text-sand">
+              <span>Izquierda ↔ derecha ({own.focalX ?? inherited.focalX ?? 50} %)</span>
+              <input type="range" min={0} max={100} step={1} value={own.focalX ?? inherited.focalX ?? 50} onChange={(event) => onRule({ focalX: Number(event.target.value) })} />
+            </label>
+            <label className="grid gap-1 text-xs text-sand">
+              <span>Arriba ↔ abajo ({own.focalY ?? inherited.focalY ?? 50} %)</span>
+              <input type="range" min={0} max={100} step={1} value={own.focalY ?? inherited.focalY ?? 50} onChange={(event) => onRule({ focalY: Number(event.target.value) })} />
+            </label>
+            <button type="button" className="btn-ghost !py-2 text-xs" disabled={own.focalX === undefined && own.focalY === undefined} onClick={() => onRule({ focalX: undefined, focalY: undefined })}>
+              Centrar la foto
+            </button>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             {num("focalX", "Enfoque horizontal (%)")}
             {num("focalY", "Enfoque vertical (%)")}
