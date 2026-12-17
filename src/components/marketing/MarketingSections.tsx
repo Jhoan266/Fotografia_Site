@@ -66,9 +66,12 @@ export function ContactSection(){
  </section>;
 }
 export function SiteFooter(){
- const t=useTranslations("footer"),nav=useTranslations("nav"),hero=useTranslations("hero"),locale=useLocale();
+ const t=useTranslations("footer"),nav=useTranslations("nav"),hero=useTranslations("hero"),locale=useLocale(),{media}=useEditorial();
  return <footer className="public-footer"><div className="public-section">
-  <div className="public-footer-top"><Link className="public-brand" href={`/${locale}`}><span>{hero("brand")}</span><small>{hero("specialty")}</small></Link><nav aria-label={hero("brand")}><a href="#portafolio">{nav("portfolio")}</a><a href="#contacto">{nav("contact")}</a><Link href={`/${locale}/login`}>{nav("clientArea")} ↗</Link></nav></div>
+  <div className="public-footer-top"><Link className="public-brand" href={`/${locale}`}>{media.logoImage?(
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className="public-brand-logo" data-design-key="header.logo" src={media.logoImage} alt={media.logoAlt||hero("brand")}/>
+   ):<><span>{hero("brand")}</span><small>{hero("specialty")}</small></>}</Link><nav aria-label={hero("brand")}><a href="#portafolio">{nav("portfolio")}</a><a href="#contacto">{nav("contact")}</a><Link href={`/${locale}/login`}>{nav("clientArea")} ↗</Link></nav></div>
   <div className="public-footer-bottom"><p>© {new Date().getFullYear()} {hero("brand")}. {t("rights")}</p><p>{t("placeholder")}</p></div>
  </div></footer>;
 }

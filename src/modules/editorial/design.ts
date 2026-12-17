@@ -44,6 +44,7 @@ export const designElements: DesignElement[] = [
   text("hero", "hero.eyebrow", "Marca y ubicación"),
   text("hero", "hero.title", "Título principal"),
   text("hero", "hero.description", "Texto de presentación"),
+  image("hero", "header.logo", "Logo (encabezado y pie)"),
   button("hero", "hero.cta", "Botón de WhatsApp"),
   text("hero", "hero.ctaPortfolio", "Enlace Ver portafolio"),
   image("hero", "hero.imageLeft", "Fotografía izquierda"),
@@ -90,6 +91,7 @@ export const independentPhotos = {
 } as const;
 
 export const imageFields: Readonly<Record<string, string>> = {
+  "header.logo": "logo",
   "hero.imageLeft": "heroLeft",
   "hero.image": "hero",
   "hero.imageRight": "heroRight",

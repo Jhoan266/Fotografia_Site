@@ -37,7 +37,7 @@ export const portfolioTemplates = [
 export const photoShapes = [["normal", "Normal"], ["tall", "Alta"], ["wide", "Ancha"]] as const;
 export type Values = Record<string, string>;
 const inheritedPhotoDefaults = Object.fromEntries(
-  Object.keys(independentPhotos).flatMap((key) => [[key + "Image", ""], [key + "Alt", ""]]),
+  [...Object.keys(independentPhotos), "logo"].flatMap((key) => [[key + "Image", ""], [key + "Alt", ""]]),
 );
 
 function flatten(value: unknown, prefix = ""): Values {
@@ -207,6 +207,8 @@ const fieldNames: Record<string, string> = {
   description: "Descripción para buscadores",
   email: "Correo de contacto",
   whatsappMessage: "Mensaje inicial de WhatsApp",
+  logoImage: "Logo",
+  logoAlt: "Texto alternativo del logo",
   heroImage: "Imagen de portada",
   template: "Disposición de las fotos",
   heroAlt: "Texto alternativo de portada",

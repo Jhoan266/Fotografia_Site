@@ -37,6 +37,7 @@ export function PhotoFields({ photo, values, assets, onChange, onUpload, showSha
         <span>Texto alternativo</span>
         <input type="text" value={values[alt] ?? ""} placeholder={photoValue(values, photo, "Alt")} onChange={(event) => onChange(alt, event.target.value)} />
       </label>
+      {photo === "logo" && values[image] && <button className="st-btn ghost small" type="button" onClick={() => onChange(image, "")}>Quitar logo y usar el nombre en texto</button>}
       {canInherit && values[image] && <button className="st-btn ghost small" type="button" onClick={() => onChange(image, "")}>Usar foto original</button>}
       {showShape && Object.hasOwn(values, span) && (
         <label>

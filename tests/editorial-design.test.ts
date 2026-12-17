@@ -129,3 +129,14 @@ test("el botón de WhatsApp admite fondo y texto; la foto admite enfoque dentro 
   assert.equal(parseLayout({ "hero.cta": { desktop: { focalX: 10 } } }), null);
   assert.equal(parseLayout({ "hero.text": { desktop: { background: "#112233" } } }), null);
 });
+
+test("el logo es opcional, se puede elegir en el diseño y los medios antiguos se actualizan", () => {
+  const media = defaults("es", "media");
+  assert.equal(media.logoImage, "");
+  assert.ok(designElements.some((e) => e.key === "header.logo" && e.kind === "image"));
+  const old = Object.fromEntries(Object.entries(media).filter(([k]) => !k.startsWith("logo")));
+  const upgraded = normalizeValues("media", old) as Record<string, string>;
+  assert.equal(upgraded.logoImage, "");
+  assert.equal(validateValues("es", "media", { ...upgraded, logoImage: "/api/editorial/assets/abc-123" }), true);
+  assert.equal(validateValues("es", "media", upgraded), true);
+});

@@ -14,6 +14,7 @@
 .public-header { position:sticky; top:0; z-index:45; background:var(--c-faf9f5f5,#faf9f5f5); backdrop-filter:blur(18px); border-bottom:1px solid var(--public-line); }
 .public-header-inner { max-width:1400px; margin:auto; min-height:88px; padding:16px 40px; display:flex; align-items:center; justify-content:space-between; gap:30px; }
 .public-brand { flex-shrink:0; display:block; color:var(--public-ink); }
+.public-brand-logo { display:block; width:auto; height:44px; max-width:220px; object-fit:contain; }
 .public-brand > span { display:block; max-width:250px; font-family:var(--font-outfit),sans-serif; font-size:23px; font-weight:400; letter-spacing:3px; text-transform:uppercase; overflow-wrap:anywhere; }
 .public-brand small { display:block; margin-top:5px; font-size:8px; text-transform:uppercase; letter-spacing:3.5px; color:var(--c-79847d,#79847d); }
 .public-desktop-nav { display:flex; align-items:center; gap:27px; }
@@ -299,3 +300,4 @@
   .public-portfolio-grid[data-template="wall"] { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(38vw,auto); }
   .public-portfolio-grid[data-template="feature"] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 }
+@media (max-width:760px) { .public-brand-logo { height:36px; max-width:170px; } }
