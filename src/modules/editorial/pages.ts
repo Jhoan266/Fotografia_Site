@@ -13,7 +13,8 @@ export type StudioEntry = {
 };
 
 export const studioEntries: StudioEntry[] = [
-  { key: "hero", label: "Inicio", group: "pages", description: "Portada, presentación y fotografías principales.", appearance: ["hero", "experience"] },
+  { key: "hero", label: "Inicio", group: "pages", description: "Portada, presentación y fotografías principales.", appearance: ["hero"] },
+  { key: "experience", label: "Galería privada", group: "pages", description: "Sección de la galería privada de clientes.", appearance: ["experience"] },
   { key: "services", label: "Servicios", group: "pages", description: "Las formas de trabajar juntas.", appearance: ["services"] },
   { key: "portfolio", label: "Portafolio", group: "pages", description: "Título y filtros del portafolio.", appearance: ["portfolio"] },
   { key: "about", label: "Sobre mí", group: "pages", description: "Tu historia y tu fotografía.", appearance: ["about"] },

@@ -13,6 +13,7 @@ const sectionAnchors: Record<string, string> = {
   hero: "public-hero-title",
   services: "servicios",
   portfolio: "portafolio",
+  experience: "galeria-privada",
   about: "sobre-mi",
   process: "proceso",
   contact: "contacto",

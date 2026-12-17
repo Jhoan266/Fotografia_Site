@@ -17,8 +17,8 @@ export function ServicesSection(){
  </section>;
 }
 export function GalleryExperience(){
- const t=useTranslations("visualRefresh"),nav=useTranslations("nav"),locale=useLocale(),{media}=useEditorial();
- return <section className="public-experience"><div className="public-section public-experience-inner">
+ const t=useTranslations("experience"),nav=useTranslations("nav"),locale=useLocale(),{media}=useEditorial();
+ return <section id="galeria-privada" className="public-experience"><div className="public-section public-experience-inner">
   <div className="public-experience-copy"><p className="public-eyebrow" data-design-key="experience.label">{t("privateLabel")}</p><h2 data-design-key="experience.title">{t("privateTitle")}</h2><p data-design-key="experience.body">{t("privateBody")}</p>
    <ul>{["private","proofing","delivery"].map((key,i)=><li key={key}><span aria-hidden>0{i+1}</span>{t(key)}</li>)}</ul>
    <Link className="public-button" data-design-key="experience.cta" href={`/${locale}/login`}>{nav("clientArea")}<span aria-hidden>↗</span></Link>

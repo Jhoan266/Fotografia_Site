@@ -140,3 +140,15 @@ test("el logo es opcional, se puede elegir en el diseño y los medios antiguos s
   assert.equal(validateValues("es", "media", { ...upgraded, logoImage: "/api/editorial/assets/abc-123" }), true);
   assert.equal(validateValues("es", "media", upgraded), true);
 });
+
+test("la galería privada tiene textos editables en los tres idiomas", () => {
+  for (const locale of ["es", "en", "fr"]) {
+    const values = defaults(locale, "experience");
+    assert.equal(Object.keys(values).length, 7);
+    assert.ok(Object.values(values).every((value) => typeof value === "string" && value.trim()));
+    assert.equal(validateValues(locale, "experience", values), true);
+  }
+  assert.equal(isModule("experience"), true);
+  const source = readFileSync(new URL("../src/components/marketing/MarketingSections.tsx", import.meta.url), "utf8");
+  assert.match(source, /useTranslations\("experience"\)/);
+});

@@ -14,6 +14,7 @@ export const modules = [
   ["portfolio", "Portafolio"],
   ["about", "Sobre mí"],
   ["process", "Proceso"],
+  ["experience", "Galería privada"],
   ["contact", "Contacto"],
   ["nav", "Navegación"],
   ["footer", "Pie de página"],
@@ -34,6 +35,7 @@ export const portfolioTemplates = [
   ["feature", "Destacada", "Una portada ancha y debajo las miniaturas."],
   ["strip", "Cinta", "Una fila que se desliza horizontalmente."],
 ] as const;
+export const experienceFields = ["privateLabel", "privateTitle", "privateBody", "yourStory", "private", "proofing", "delivery"] as const;
 export const photoShapes = [["normal", "Normal"], ["tall", "Alta"], ["wide", "Ancha"]] as const;
 export type Values = Record<string, string>;
 const inheritedPhotoDefaults = Object.fromEntries(
@@ -86,6 +88,8 @@ export function defaults(locale: string, module: ModuleKey): Values {
     ["services", "portfolio", "about", "process", "contact", "clientArea", "whatsapp"].map(key =>
       [key, messages.nav[key as keyof typeof messages.nav]]));
   if (module === "portfolio") return { ...flatten(messages.portfolio), template: "masonry" };
+  if (module === "experience") return Object.fromEntries(
+    experienceFields.map(key => [key, messages.visualRefresh[key as keyof typeof messages.visualRefresh]]));
   return flatten(messages[module]);
 }
 
@@ -207,6 +211,13 @@ const fieldNames: Record<string, string> = {
   description: "Descripción para buscadores",
   email: "Correo de contacto",
   whatsappMessage: "Mensaje inicial de WhatsApp",
+  privateLabel: "Etiqueta de la sección",
+  privateTitle: "Título de la sección",
+  privateBody: "Descripción de la sección",
+  yourStory: "Frase sobre la foto",
+  private: "Punto 1 (también en la nota de la galería)",
+  proofing: "Punto 2",
+  delivery: "Punto 3",
   logoImage: "Logo",
   logoAlt: "Texto alternativo del logo",
   heroImage: "Imagen de portada",
