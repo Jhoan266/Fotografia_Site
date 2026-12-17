@@ -3,6 +3,7 @@ import { layoutFromValue } from "./design";
 import { paletteCSS } from "../palette/palette";
 import type { PaletteValues } from "../palette/palette";
 import {
+  dataLocale,
   defaults,
   expand,
   modules,
@@ -17,6 +18,7 @@ export async function readEditorialModule(
   module: ModuleKey,
   draft = false,
 ) {
+  locale = dataLocale(locale, module);
   const fallback = defaults(locale, module);
   let row;
   try {

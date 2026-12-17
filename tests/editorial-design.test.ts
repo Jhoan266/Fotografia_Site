@@ -8,7 +8,7 @@ import {
   layoutFromValue,
   parseLayout,
 } from "../src/modules/editorial/design";
-import { defaults, isModule, normalizeValues, portfolioTemplates, validateValues } from "../src/modules/editorial/schema";
+import { dataLocale, defaults, globalModules, isModule, normalizeValues, portfolioTemplates, validateValues } from "../src/modules/editorial/schema";
 
 test("accepts a valid layout and drops empty rules", () => {
   const parsed = parseLayout({
@@ -151,4 +151,12 @@ test("la galería privada tiene textos editables en los tres idiomas", () => {
   assert.equal(isModule("experience"), true);
   const source = readFileSync(new URL("../src/components/marketing/MarketingSections.tsx", import.meta.url), "utf8");
   assert.match(source, /useTranslations\("experience"\)/);
+});
+
+test("fotos, logo, diseño y tipografía son comunes a los tres idiomas; los textos no", () => {
+  for (const locale of ["es", "en", "fr"]) {
+    for (const module of ["media", "layout", "design", "palette"] as const) assert.equal(dataLocale(locale, module), "es");
+    for (const module of ["hero", "services", "nav", "footer", "experience", "channels", "launch"] as const) assert.equal(dataLocale(locale, module), locale);
+  }
+  assert.deepEqual([...globalModules].sort(), ["design", "layout", "media", "palette"]);
 });

@@ -112,6 +112,13 @@ export function normalizeValues(module: ModuleKey, input: unknown, previous?: un
   return input;
 }
 
+/** Fotos, logo, diseño visual, tipografía y paleta son iguales en todos los idiomas: se guardan bajo "es". */
+export const globalModules: readonly ModuleKey[] = ["media", "layout", "design", "palette"];
+export const globalLocale = "es";
+export function dataLocale(locale: string, module: ModuleKey): string {
+  return globalModules.includes(module) ? globalLocale : locale;
+}
+
 export function isModule(value: string): value is ModuleKey {
   return modules.some(([key]) => key === value);
 }

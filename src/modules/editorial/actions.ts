@@ -3,7 +3,7 @@
 import { rateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { requireEditor } from "./access";
-import { defaults, isModule, locales, normalizeValues, validateValues, type ModuleKey, type Values } from "./schema";
+import { dataLocale, defaults, isModule, locales, normalizeValues, validateValues, type ModuleKey, type Values } from "./schema";
 import { designElements, imageFields, layoutFromValue, sectionsOf } from "./design";
 import { entryByKey } from "./pages";
 
@@ -61,10 +61,11 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
     return { ok: false, error: "Espera un minuto antes de volver a guardar." };
   }
 
-  const changes: (Change & { module: ModuleKey; id: string })[] = [];
+  const changes: (Change & { module: ModuleKey; id: string; loc: string })[] = [];
   for (const item of input.changes) {
     const moduleKey = item.module as ModuleKey;
-    const id = input.locale + "/" + moduleKey;
+    const loc = dataLocale(input.locale, moduleKey);
+    const id = loc + "/" + moduleKey;
     let values = item.values;
     if (input.action === "restore") {
       if (typeof item.historyId !== "string" || !item.historyId || item.historyId.length > 128) {
@@ -73,10 +74,10 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
       const historical = await prisma.editorialRevision.findFirst({ where: { id: item.historyId, moduleId: id } });
       values = normalizeValues(moduleKey, historical?.content);
     }
-    if (input.action !== "publish" && !validateValues(input.locale, moduleKey, normalizeValues(moduleKey, values))) {
+    if (input.action !== "publish" && !validateValues(loc, moduleKey, normalizeValues(moduleKey, values))) {
       return { ok: false, error: "Revisa los campos, las direcciones y los tamaños permitidos." };
     }
-    changes.push({ ...item, module: moduleKey, id, values });
+    changes.push({ ...item, module: moduleKey, id, loc, values });
   }
 
   try {
@@ -90,11 +91,11 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
         let content = input.action === "publish"
           ? normalizeValues(item.module, row.draft)
           : normalizeValues(item.module, item.values, input.action === "save" ? row.draft : undefined);
-        if (!validateValues(input.locale, item.module, content)) throw new RevisionConflict();
+        if (!validateValues(item.loc, item.module, content)) throw new RevisionConflict();
         if (input.action === "publish" && input.scope) {
           const old = normalizeValues(item.module, row.published);
-          content = scopedPublish(item.module, content, validateValues(input.locale, item.module, old) ? old : defaults(input.locale, item.module), input.scope);
-          if (!validateValues(input.locale, item.module, content)) throw new RevisionConflict();
+          content = scopedPublish(item.module, content, validateValues(item.loc, item.module, old) ? old : defaults(item.loc, item.module), input.scope);
+          if (!validateValues(item.loc, item.module, content)) throw new RevisionConflict();
         }
         const update = await tx.editorialModule.updateMany({
           where: { id: item.id, revision: item.revision },

@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireEditor } from "@/modules/editorial/access";
-import { isModule } from "@/modules/editorial/schema";
+import { dataLocale, globalLocale, globalModules, isModule } from "@/modules/editorial/schema";
 import { entryByKey, studioEntries } from "@/modules/editorial/pages";
-import { paletteLocale, readEditorialModule } from "@/modules/editorial/queries";
+import { readEditorialModule } from "@/modules/editorial/queries";
 import { prisma } from "@/lib/prisma";
 import { PageEditor } from "@/components/editorial/PageEditor";
 import { setDesignerAccess } from "@/modules/editorial/team";
 
 async function historyOf(locale: string, module: string) {
   const rows = await prisma.editorialRevision.findMany({
-    where: { moduleId: locale + "/" + module },
+    where: { moduleId: (isModule(module) ? dataLocale(locale, module) : locale) + "/" + module },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: { id: true, revision: true, action: true, createdAt: true },
@@ -33,14 +33,20 @@ export default async function Studio({
 
   if (!moduleKey) {
     const rows = await prisma.editorialModule.findMany({
-      where: { id: { startsWith: locale + "/" } },
+      where: { OR: [{ id: { startsWith: locale + "/" } }, ...globalModules.map((key) => ({ id: globalLocale + "/" + key }))] },
       select: { id: true, revision: true, published: true },
     });
-    const state = new Map(rows.map((r) => [r.id.split("/")[1], r]));
+    const state = new Map(
+      rows.flatMap((r) => {
+        const [rowLocale, key] = r.id.split("/");
+        const own = isModule(key) && dataLocale(locale, key) === rowLocale;
+        return own ? [[key, r] as const] : [];
+      }),
+    );
     return (
       <>
         <div className="st-banner">
-          <span>Estudio de contenido · cada idioma guarda su propio borrador</span>
+          <span>Estudio de contenido · los textos son por idioma; fotos, logo, diseño y tipografía son comunes</span>
         </div>
         <div className="st-content">
           <p className="st-eyebrow">Estudio</p>
@@ -92,14 +98,14 @@ export default async function Studio({
   const entry = entryByKey.get(moduleKey);
   if (!entry) notFound();
   const hasAppearance = Boolean(entry.appearance?.length);
-  const dataLocale = entry.global ? paletteLocale : locale;
+  const textLocale = dataLocale(locale, moduleKey);
   const [row, layoutRow, mediaRow, liveLayout, liveMedia, textHistory, layoutHistory, mediaHistory, assets] = await Promise.all([
-    readEditorialModule(dataLocale, moduleKey, true),
+    readEditorialModule(textLocale, moduleKey, true),
     hasAppearance ? readEditorialModule(locale, "layout", true) : null,
     hasAppearance ? readEditorialModule(locale, "media", true) : null,
     hasAppearance ? readEditorialModule(locale, "layout") : null,
     hasAppearance ? readEditorialModule(locale, "media") : null,
-    historyOf(dataLocale, moduleKey),
+    historyOf(textLocale, moduleKey),
     hasAppearance ? historyOf(locale, "layout") : [],
     hasAppearance ? historyOf(locale, "media") : [],
     hasAppearance || moduleKey === "media" || moduleKey === "design"
