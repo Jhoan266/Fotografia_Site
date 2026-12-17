@@ -80,7 +80,7 @@
   "about": {
     "label": "À propos",
     "title": "Observer sans interrompre",
-    "body": "Basée à Barcelone, approche éditoriale et proche. Moins de bruit, plus de présence. Chaque livraison vit dans une galerie privée pour choisir tranquillement."
+    "body": "Basée à Barcelone, j’ai une approche éditoriale, proche des personnes. Moins de bruit, plus de présence. Chaque livraison vit dans une galerie privée pour choisir tranquillement."
   },
   "process": {
     "label": "Processus",
@@ -107,12 +107,12 @@
   "contact": {
     "label": "Contact",
     "title": "Réservez votre séance",
-    "body": "Indiquez la date et le type de séance. Je réponds sur WhatsApp ou par email.",
+    "body": "Indiquez la date et le type de séance. Je réponds sur WhatsApp ou par e-mail.",
     "cta": "Ouvrir WhatsApp"
   },
   "footer": {
     "rights": "Tous droits réservés.",
-    "placeholder": "Contenu placeholder — à remplacer par les vraies infos."
+    "placeholder": ""
   },
   "login": {
     "title": "Accès privé",

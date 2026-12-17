@@ -36,6 +36,11 @@ export const portfolioTemplates = [
   ["strip", "Cinta", "Una fila que se desliza horizontalmente."],
 ] as const;
 export const experienceFields = ["privateLabel", "privateTitle", "privateBody", "yourStory", "private", "proofing", "delivery"] as const;
+export const whatsappMessages = {
+  es: brand.whatsappMessage,
+  en: "Hello Vera, I would like to book a session.",
+  fr: "Bonjour Vera, j'aimerais réserver une séance.",
+} as const;
 export const photoShapes = [["normal", "Normal"], ["tall", "Alta"], ["wide", "Ancha"]] as const;
 export type Values = Record<string, string>;
 const inheritedPhotoBase = Object.fromEntries(
@@ -81,7 +86,7 @@ export function defaults(locale: string, module: ModuleKey): Values {
     return {
       email: brand.email,
       whatsapp: brand.whatsapp,
-      whatsappMessage: brand.whatsappMessage,
+      whatsappMessage: whatsappMessages[locale as keyof typeof whatsappMessages] ?? brand.whatsappMessage,
     };
   if (module === "design")
     return { displayFont: "inherit", bodyFont: "inherit" };
@@ -139,6 +144,7 @@ export function validateValues(
   return expected.every((key) => {
     const value = values[key];
     if (module === "media" && Object.hasOwn(inheritedPhotoDefaults, key) && value === "") return true;
+    if (module === "footer" && key === "placeholder" && typeof value === "string" && value.length <= 4000) return true;
     if (
       typeof value !== "string" ||
       !value.trim() ||

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { test } from "node:test";
 import {
   designCSS,
@@ -9,6 +10,7 @@ import {
   localizeMedia,
   parseLayout,
 } from "../src/modules/editorial/design";
+import { normalizeEditorialImage } from "../src/modules/editorial/image";
 import { dataLocale, defaults, globalModules, isModule, normalizeValues, portfolioTemplates, validateValues } from "../src/modules/editorial/schema";
 
 test("accepts a valid layout and drops empty rules", () => {
@@ -177,4 +179,30 @@ test("los textos alternativos se traducen por idioma sin duplicar las fotos", ()
   assert.equal(upgraded.g1AltFr, "");
   assert.equal(validateValues("es", "media", upgraded), true);
   assert.equal(validateValues("es", "media", { ...upgraded, g1AltFr: "Couple" }), true);
+});
+
+test("las imágenes se limitan a 2400 px, se guardan como WebP y conservan la transparencia", async () => {
+  const big = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: "#808080" } }).jpeg().toBuffer();
+  const out = await sharp(await normalizeEditorialImage(big)).metadata();
+  assert.equal(out.format, "webp");
+  assert.equal(out.width, 2400);
+  assert.equal(out.height, 1800);
+  const small = await sharp({ create: { width: 600, height: 300, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer();
+  const logo = await sharp(await normalizeEditorialImage(small)).metadata();
+  assert.equal(logo.width, 600);
+  assert.equal(logo.hasAlpha, true);
+  await assert.rejects(() => normalizeEditorialImage(Buffer.from("no es una imagen")));
+});
+
+test("el pie puede quedar sin nota, el WhatsApp parte en el idioma de cada versión y el francés está corregido", () => {
+  const footer = { ...defaults("fr", "footer") };
+  assert.equal(footer.placeholder, "");
+  assert.equal(validateValues("fr", "footer", footer), true);
+  assert.equal(validateValues("fr", "footer", { ...footer, rights: "" }), false);
+  assert.match(defaults("es", "channels").whatsappMessage, /^Hola/);
+  assert.match(defaults("en", "channels").whatsappMessage, /^Hello/);
+  assert.match(defaults("fr", "channels").whatsappMessage, /^Bonjour/);
+  const fr = readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8");
+  assert.doesNotMatch(fr, /par email|vraies infos|Contenu placeholder/);
+  assert.match(fr, /j’ai une approche éditoriale, proche des personnes/);
 });

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
+import { normalizeEditorialImage } from "@/modules/editorial/image";
 import { requireEditor } from "@/modules/editorial/access";
 import { readUploadForm } from "@/modules/photos/upload-body";
 import { hasValidSameOrigin, sanitizeFilename } from "@/lib/security";
@@ -36,15 +36,7 @@ export async function POST(request: NextRequest) {
       data = bytes;
     } else {
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Invalid image");
-      const image = sharp(bytes, { limitInputPixels: 64_000_000, failOn: "error" });
-      const { format } = await image.metadata();
-      if (!format || !["jpeg", "png", "webp"].includes(format)) throw new Error("Invalid format");
-      data = await image
-        .rotate()
-        .resize({ width: 3000, withoutEnlargement: true })
-        .webp({ quality: 90 })
-        .timeout({ seconds: 20 })
-        .toBuffer();
+      data = await normalizeEditorialImage(bytes);
     }
     key = "editorial/" + randomUUID() + (font ? ".woff2" : ".webp");
     await storage.put(key, data);

@@ -72,6 +72,6 @@ export function SiteFooter(){
     // eslint-disable-next-line @next/next/no-img-element
     <img className="public-brand-logo" data-design-key="header.logo" src={media.logoImage} alt={media.logoAlt||hero("brand")}/>
    ):<><span>{hero("brand")}</span><small>{hero("specialty")}</small></>}</Link><nav aria-label={hero("brand")}><a href="#portafolio">{nav("portfolio")}</a><a href="#contacto">{nav("contact")}</a><Link href={`/${locale}/login`}>{nav("clientArea")} ↗</Link></nav></div>
-  <div className="public-footer-bottom"><p>© {new Date().getFullYear()} {hero("brand")}. {t("rights")}</p><p>{t("placeholder")}</p></div>
+  <div className="public-footer-bottom"><p>© {new Date().getFullYear()} {hero("brand")}. {t("rights")}</p>{t("placeholder")&&<p>{t("placeholder")}</p>}</div>
  </div></footer>;
 }
