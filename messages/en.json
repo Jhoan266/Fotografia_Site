@@ -30,7 +30,7 @@
   "nav": {
     "services": "Services",
     "portfolio": "Portfolio",
-    "about": "About",
+    "about": "About me",
     "process": "Process",
     "contact": "Contact",
     "clientArea": "Client area",
@@ -65,7 +65,7 @@
       },
       "book": {
         "title": "Professional book",
-        "body": "Lifestyle and professional books with a discreet, elegant tone."
+        "body": "Lifestyle and professional books with a discreet, elegant and current tone."
       }
     }
   },
@@ -78,7 +78,7 @@
     "book": "Book"
   },
   "about": {
-    "label": "About",
+    "label": "About me",
     "title": "Observe without interrupting",
     "body": "Based in Barcelona with an editorial, close approach. Less noise, more presence. Every delivery lives in a private gallery so you can choose calmly."
   },
@@ -100,7 +100,7 @@
       },
       "4": {
         "title": "Private gallery",
-        "body": "You access online: favorites, comments and download."
+        "body": "Access it online: favorites, comments and downloads."
       }
     }
   },

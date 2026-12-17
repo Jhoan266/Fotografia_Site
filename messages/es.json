@@ -33,7 +33,7 @@
     "about": "Sobre mí",
     "process": "Proceso",
     "contact": "Contacto",
-    "clientArea": "Área cliente",
+    "clientArea": "Área de clientes",
     "whatsapp": "WhatsApp",
     "sessions": "Mis sesiones",
     "logout": "Salir",
@@ -56,7 +56,7 @@
     "title": "Tres formas de trabajar juntas",
     "items": {
       "weddings": {
-        "title": "Matrimonios",
+        "title": "Bodas",
         "body": "Cobertura íntima o completa: la emoción real, sin poses forzadas."
       },
       "sessions": {
@@ -106,8 +106,8 @@
   },
   "contact": {
     "label": "Contacto",
-    "title": "Reserve su sesión",
-    "body": "Cuéntame la fecha y el tipo de sesión. Respondo por WhatsApp o email.",
+    "title": "Reserva tu sesión",
+    "body": "Cuéntame la fecha y el tipo de sesión. Respondo por WhatsApp o por correo.",
     "cta": "Abrir WhatsApp"
   },
   "footer": {
