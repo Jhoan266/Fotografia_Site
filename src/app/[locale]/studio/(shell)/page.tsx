@@ -93,13 +93,19 @@ export default async function Studio({
   if (!entry) notFound();
   const hasAppearance = Boolean(entry.appearance?.length);
   const dataLocale = entry.global ? paletteLocale : locale;
-  const row = await readEditorialModule(dataLocale, moduleKey, true);
-  const layoutRow = hasAppearance ? await readEditorialModule(locale, "layout", true) : null;
-  const [textHistory, layoutHistory] = await Promise.all([historyOf(dataLocale, moduleKey), hasAppearance ? historyOf(locale, "layout") : Promise.resolve([])]);
-  const assets =
-    moduleKey === "media"
-      ? await prisma.editorialAsset.findMany({ orderBy: { createdAt: "desc" }, take: 50, select: { id: true, filename: true } })
-      : [];
+  const [row, layoutRow, mediaRow, liveLayout, liveMedia, textHistory, layoutHistory, mediaHistory, assets] = await Promise.all([
+    readEditorialModule(dataLocale, moduleKey, true),
+    hasAppearance ? readEditorialModule(locale, "layout", true) : null,
+    hasAppearance ? readEditorialModule(locale, "media", true) : null,
+    hasAppearance ? readEditorialModule(locale, "layout") : null,
+    hasAppearance ? readEditorialModule(locale, "media") : null,
+    historyOf(dataLocale, moduleKey),
+    hasAppearance ? historyOf(locale, "layout") : [],
+    hasAppearance ? historyOf(locale, "media") : [],
+    hasAppearance || moduleKey === "media" || moduleKey === "design"
+      ? prisma.editorialAsset.findMany({ orderBy: { createdAt: "desc" }, take: 100, select: { id: true, filename: true, mime: true } })
+      : [],
+  ]);
   return (
     <>
       <div className="st-banner">
@@ -115,7 +121,10 @@ export default async function Studio({
         layoutValue={layoutRow ? (layoutRow.values.layout ?? "{}") : null}
         layoutRevision={layoutRow?.revision ?? 0}
         owner={owner}
-        history={{ text: textHistory, layout: layoutHistory }}
+        history={{ text: textHistory, layout: layoutHistory, media: mediaHistory }}
+        media={mediaRow}
+        publishedMedia={liveMedia?.values}
+        publishedLayout={liveLayout?.values.layout}
         assets={assets}
         initialTab={tab === "appearance" || tab === "history" ? tab : "text"}
       />

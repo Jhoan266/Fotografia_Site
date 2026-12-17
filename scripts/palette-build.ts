@@ -40,7 +40,7 @@ function transform(value: string): string {
     .join("");
 }
 
-for (const file of readdirSync(dir).filter((f) => f.endsWith(".css"))) {
+for (const file of readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith(".css")).map((entry) => entry.name)) {
   const path = `${dir}/${file}`;
   const source = readFileSync(path, "utf8");
   const root = postcss.parse(source);

@@ -3,10 +3,12 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import type {CSSProperties} from "react";
 import {useTranslations} from "next-intl";
 import {gallery,GalleryItem} from "@/lib/content";
+import {portfolioTemplates, photoShapes} from "@/modules/editorial/schema";
 import {useEditorial} from "./EditorialContext";
 export function PortfolioMosaic(){
  const {media}=useEditorial(),t=useTranslations("portfolio"),ui=useTranslations("visualRefresh");
- const editableGallery=useMemo(()=>gallery.map(item=>({...item,src:media[item.id+"Image"]??item.src,alt:media[item.id+"Alt"]??item.alt})),[media]);
+ const template=portfolioTemplates.find(([id])=>id===t("template"))?.[0]??"masonry";
+ const editableGallery=useMemo(()=>gallery.map(item=>({...item,src:media[item.id+"Image"]??item.src,alt:media[item.id+"Alt"]??item.alt,span:photoShapes.find(([id])=>id===media[item.id+"Span"])?.[0]??item.span})),[media]);
  const [filter,setFilter]=useState<"all"|GalleryItem["category"]>("all"),[active,setActive]=useState<GalleryItem|null>(null);
  const dialog=useRef<HTMLDialogElement>(null),closeButton=useRef<HTMLButtonElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
  const open=Boolean(active),items=useMemo(()=>filter==="all"?editableGallery:editableGallery.filter(g=>g.category===filter),[filter,editableGallery]);
@@ -23,7 +25,7 @@ export function PortfolioMosaic(){
   <div className="public-portfolio-heading"><div className="public-section-heading"><p className="public-eyebrow" data-design-key="portfolio.label">{t("label")}</p><h2 data-design-key="portfolio.title">{t("title")}</h2></div>
    <div className="public-portfolio-filters" role="group" aria-label={t("label")}>{filters.map(f=><button key={f.id} type="button" aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}</div>
   </div>
-  <div className="public-portfolio-grid" style={{"--portfolio-columns":Math.min(3,items.length)} as CSSProperties}>{items.map(item=><button key={item.id} type="button" className={`public-portfolio-photo ${item.span==="tall"?"mosaic-tall":""} ${item.span==="wide"?"mosaic-wide":""}`} onClick={e=>{trigger.current=e.currentTarget;setActive(item);}} aria-label={item.alt}>
+  <div className="public-portfolio-grid" data-template={template} style={{"--portfolio-columns":Math.min(3,items.length)} as CSSProperties}>{items.map(item=><button key={item.id} data-design-key={`portfolio.${item.id}`} type="button" className={`public-portfolio-photo ${item.span==="tall"?"mosaic-tall":""} ${item.span==="wide"?"mosaic-wide":""}`} onClick={e=>{trigger.current=e.currentTarget;setActive(item);}} aria-label={item.alt}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={item.src} alt={item.alt} loading="lazy"/><span><b>{item.alt}</b><b aria-hidden>↗</b></span>
   </button>)}</div>

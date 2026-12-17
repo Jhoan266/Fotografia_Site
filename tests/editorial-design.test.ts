@@ -8,7 +8,7 @@ import {
   layoutFromValue,
   parseLayout,
 } from "../src/modules/editorial/design";
-import { defaults, isModule, validateValues } from "../src/modules/editorial/schema";
+import { defaults, isModule, normalizeValues, portfolioTemplates, validateValues } from "../src/modules/editorial/schema";
 
 test("accepts a valid layout and drops empty rules", () => {
   const parsed = parseLayout({
@@ -76,7 +76,42 @@ test("every design element is present in the public markup", () => {
     .join("\n");
   for (const { key } of designElements) {
     const indexed = key.match(/^(services\.(?:image|item))\d$/);
-    const expected = indexed ? `data-design-key={\`${indexed[1]}\${i+1}\`}` : `data-design-key="${key}"`;
+    const step = key.match(/^process\.steps\.\d\.(title|body)$/);
+    const expected = indexed ? `data-design-key={\`${indexed[1]}\${i+1}\`}`
+      : step ? `data-design-key={\`process.steps.\${step}.${step[1]}\`}`
+      : /^portfolio\.g\d+$/.test(key) ? 'data-design-key={`portfolio.${item.id}`}'
+      : `data-design-key="${key}"`;
     assert.ok(source.includes(expected), key);
   }
+});
+
+test("old media and portfolio documents retain saved values and inherit only newly introduced fields", () => {
+  const oldPortfolio = defaults("fr", "portfolio");
+  delete oldPortfolio.template;
+  oldPortfolio.title = "Photographies du studio";
+  const updated = normalizeValues("portfolio", oldPortfolio);
+  assert.deepEqual(updated, { ...oldPortfolio, template: "masonry" });
+  for (const [template] of portfolioTemplates) assert.equal(validateValues("fr", "portfolio", { ...oldPortfolio, template }), true);
+  assert.equal(validateValues("fr", "portfolio", { ...oldPortfolio, template: "unknown" }), false);
+  assert.equal(validateValues("fr", "portfolio", normalizeValues("portfolio", {})), false);
+
+  const oldMedia = Object.fromEntries(Object.entries(defaults("es", "media")).filter(([k, value]) => value && !k.endsWith("Span")));
+  oldMedia.g1Image = "/api/editorial/assets/saved-photo";
+  const media = normalizeValues("media", oldMedia);
+  assert.equal(validateValues("es", "media", media), true);
+  assert.equal((media as Record<string, string>).g1Image, oldMedia.g1Image);
+  assert.equal((media as Record<string, string>).g1Span, "wide");
+});
+
+test("portfolio photographs can be resized, and uploaded font references cannot inject CSS", () => {
+  const layout = parseLayout({
+    "portfolio.g1": { mobile: { width: 280, height: 190, fit: "contain" } },
+    "portfolio.title": { desktop: { font: "asset-a123", weight: "bold", color: "#aabbcc" } },
+  });
+  assert.ok(layout);
+  const css = designCSS(layout);
+  assert.match(css, /@font-face\{font-family:studio-font-a123;src:url\("\/api\/editorial\/assets\/a123"\)/);
+  assert.match(css, /font-weight:bold!important/);
+  assert.match(css, /width:280px!important;max-width:100%!important;height:190px!important/);
+  assert.equal(parseLayout({ "portfolio.title": { desktop: { font: "asset-a);color:red" } } }), null);
 });

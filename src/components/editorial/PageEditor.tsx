@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { changeEditorial } from "@/modules/editorial/actions";
-import { fieldLabel, type Values } from "@/modules/editorial/schema";
+import { changeEditorial, changeEditorialBatch } from "@/modules/editorial/actions";
+import { fieldLabel, photoShapes, portfolioTemplates, type Values } from "@/modules/editorial/schema";
 import {
   designByKey,
   designElements,
+  imageFields,
   layoutFromValue,
   sectionLabels,
   sectionsOf,
@@ -17,6 +18,8 @@ import {
 import { DesignInspector } from "./DesignInspector";
 import { LivePreview } from "./LivePreview";
 import { MediaLibrary } from "./MediaLibrary";
+import { FontPicker, type Asset } from "./AssetPicker";
+import { PhotoFields } from "./PhotoFields";
 import { PaletteForm } from "./PaletteForm";
 import { isPalette, paletteCSS } from "@/modules/palette/palette";
 
@@ -25,10 +28,22 @@ type Tab = "text" | "appearance" | "history";
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const actionLabel: Record<string, string> = { save: "Guardado", publish: "Publicación", restore: "Recuperación" };
 const options: Record<string, [string, string][]> = {
-  design: [["inherit", "Heredar diseño"], ["Georgia", "Georgia"], ["Arial", "Arial"], ["Verdana", "Verdana"]],
   publicMode: [["live", "Web completa"], ["coming-soon", "Próximamente"]],
   contactEnabled: [["true", "Habilitado"], ["false", "Deshabilitado"]],
 };
+
+function textField(key: string, values: Values) {
+  const aliases: Record<string, string> = {
+    "hero.eyebrow": "brand",
+    "hero.title": "tagline",
+    "hero.description": "subtitle",
+    "services.item1": "items.weddings.title",
+    "services.item2": "items.sessions.title",
+    "services.item3": "items.book.title",
+  };
+  const path = aliases[key] ?? key.slice(key.indexOf(".") + 1);
+  return Object.hasOwn(values, path) ? path : undefined;
+}
 
 function withRule(layout: Layout, key: string, device: Device, patch: Partial<Record<keyof Rule, unknown>>): Layout {
   const rule: Record<string, unknown> = { ...layout[key]?.[device] };
@@ -53,8 +68,11 @@ export function PageEditor(props: {
   layoutValue: string | null;
   layoutRevision: number;
   owner: boolean;
-  history: { text: History[]; layout: History[] };
-  assets: { id: string; filename: string }[];
+  history: { text: History[]; layout: History[]; media: History[] };
+  media: { values: Values; revision: number } | null;
+  publishedMedia?: Values;
+  publishedLayout?: string;
+  assets: Asset[];
   initialTab: Tab;
 }) {
   const router = useRouter();
@@ -66,6 +84,10 @@ export function PageEditor(props: {
   const [values, setValues] = useState<Values>(props.values);
   const [savedValues, setSavedValues] = useState<Values>(props.values);
   const [baseValues] = useState<Values>(props.values);
+  const [media, setMedia] = useState<Values>(props.media?.values ?? {});
+  const [savedMedia, setSavedMedia] = useState(media);
+  const [mediaRevision, setMediaRevision] = useState(props.media?.revision ?? 0);
+  const [assets, setAssets] = useState(props.assets);
   const [revision, setRevision] = useState(props.revision);
   const [layout, setLayout] = useState<Layout>(startLayout);
   const [savedLayout, setSavedLayout] = useState<Layout>(startLayout);
@@ -93,8 +115,20 @@ export function PageEditor(props: {
 
   const dirtyText = !same(values, savedValues);
   const dirtyLayout = !same(layout, savedLayout);
-  const dirty = dirtyText || dirtyLayout;
+  const dirtyMedia = !same(media, savedMedia);
+  const dirty = dirtyText || dirtyLayout || dirtyMedia;
   const elements = useMemo(() => sectionsOf(designElements, entry.appearance ?? []), [entry.appearance]);
+
+  const publishedLayout = useMemo(() => layoutFromValue(props.publishedLayout ?? "{}") ?? {}, [props.publishedLayout]);
+  const pendingDesign = elements.some(({ key }) => !same(layout[key], publishedLayout[key]));
+  const pendingPhotos = elements.some(({ key }) => {
+    const photo = imageFields[key];
+    return photo && ["Image", "Alt", "Span"].some((suffix) => {
+      const field = photo + suffix;
+      return media[field] !== props.publishedMedia?.[field];
+    });
+  });
+  const registerAsset = (asset: Asset) => setAssets((current) => [asset, ...current.filter(({ id }) => id !== asset.id)]);
 
   const say = (text: string, tone: "ok" | "error" = "ok") => setStatus({ text, tone });
 
@@ -132,14 +166,19 @@ export function PageEditor(props: {
       const data = event.data as { source?: string; type?: string; key?: unknown; x?: unknown; y?: unknown; final?: unknown; text?: unknown; src?: unknown };
       if (data?.source !== "site-design") return;
       if (data.type === "ready") setReady(true);
-      if (data.type === "select" && typeof data.key === "string" && designByKey.has(data.key)) {
-        if (elements.some((e) => e.key === data.key)) setSelected(data.key);
-        else say("Ese elemento se ajusta desde otra página.", "error");
+      const item = typeof data.key === "string" ? elements.find(({ key }) => key === data.key) : undefined;
+      if (item && (data.type === "select" || (data.type === "pick" && item.kind === "image"))) {
+        setQuery("");
+        setSelected(item.key);
+        if (item.kind === "image") setTab("appearance");
+        window.requestAnimationFrame(() => document.getElementById("st-inspector")?.scrollIntoView({ block: "nearest" }));
+        return;
       }
-      if (data.type === "move" && typeof data.key === "string" && designByKey.has(data.key) && typeof data.x === "number" && typeof data.y === "number") {
+      if (data.type === "select" && !item) say("Ese elemento se ajusta desde otra página.", "error");
+      if (data.type === "move" && item && typeof data.x === "number" && Number.isFinite(data.x) && typeof data.y === "number" && Number.isFinite(data.y)) {
         const clamp = (n: number) => Math.max(-1600, Math.min(1600, Math.round(n)));
         if (!dragBase.current) dragBase.current = layoutRef.current;
-        const next = withRule(layoutRef.current, data.key, deviceRef.current, { x: clamp(data.x), y: clamp(data.y) });
+        const next = withRule(layoutRef.current, item.key, deviceRef.current, { x: clamp(data.x), y: clamp(data.y) });
         if (data.final) {
           const base = dragBase.current;
           dragBase.current = null;
@@ -151,8 +190,9 @@ export function PageEditor(props: {
       if (data.type === "pick") {
         const current = valuesRef.current;
         const needle = typeof data.src === "string" && data.src ? data.src : typeof data.text === "string" ? data.text.trim() : "";
-        if (!needle) return;
+        if (!needle && !item) return;
         const hit =
+          (item ? textField(item.key, current) : undefined) ??
           Object.keys(current).find((k) => baseValues[k] === needle || current[k] === needle) ??
           Object.keys(current).find((k) => baseValues[k] && needle.includes(baseValues[k]) && baseValues[k].length > 3);
         if (hit) {
@@ -183,10 +223,14 @@ export function PageEditor(props: {
     if (ready) post({ type: "select", key: selected });
   }, [selected, ready, post]);
   useEffect(() => {
-    if (!ready) return;
-    const pairs = Object.keys(values).filter((k) => values[k] !== baseValues[k] && baseValues[k]).map((k) => [baseValues[k], values[k]]);
-    post({ type: "text", pairs });
-  }, [values, baseValues, ready, post]);
+    if (ready) post({ type: "content", module: entry.key, values });
+  }, [values, entry.key, ready, post]);
+  useEffect(() => {
+    if (ready && props.media) post({ type: "content", module: "media", values: media });
+  }, [media, props.media, ready, post]);
+  useEffect(() => {
+    if (ready) post({ type: "section", section: entry.appearance?.[0] });
+  }, [ready, entry.appearance, post]);
 
   // Paleta: se aplica al instante a este panel y a la vista previa.
   useEffect(() => {
@@ -219,25 +263,32 @@ export function PageEditor(props: {
     return changeEditorial({ locale: entry.global ? "es" : locale, module, revision: rev, action, values: payload, historyId });
   }
 
-  /** Guarda lo pendiente y devuelve las revisiones resultantes (o null si algo falló). */
-  async function save(): Promise<{ rev: number; layRev: number } | null> {
-    let rev = revision;
-    let layRev = layoutRevision;
+  async function save() {
+    const changes = [
+      ...(dirtyText ? [{ module: entry.key, revision, values }] : []),
+      ...(dirtyLayout ? [{ module: "layout", revision: layoutRevision, values: { layout: JSON.stringify(layout) } }] : []),
+      ...(dirtyMedia ? [{ module: "media", revision: mediaRevision, values: media }] : []),
+    ];
+    const next = { rev: revision, layRev: layoutRevision, mediaRev: mediaRevision };
+    if (!changes.length) return next;
+    const result = await changeEditorialBatch({ locale: entry.global ? "es" : locale, action: "save", changes });
+    if (!result.ok) { say(result.error, "error"); return null; }
     if (dirtyText) {
-      const r = await call(entry.key, "save", rev, values);
-      if (!r.ok) { say(r.error ?? "No se pudo guardar.", "error"); return null; }
-      rev = r.revision!;
-      setRevision(rev);
+      next.rev = result.revisions[entry.key];
+      setRevision(next.rev);
       setSavedValues(values);
     }
     if (dirtyLayout) {
-      const r = await call("layout", "save", layRev, { layout: JSON.stringify(layout) });
-      if (!r.ok) { say(r.error ?? "No se pudo guardar el diseño.", "error"); return null; }
-      layRev = r.revision!;
-      setLayoutRevision(layRev);
+      next.layRev = result.revisions.layout;
+      setLayoutRevision(next.layRev);
       setSavedLayout(layout);
     }
-    return { rev, layRev };
+    if (dirtyMedia) {
+      next.mediaRev = result.revisions.media;
+      setMediaRevision(next.mediaRev);
+      setSavedMedia(media);
+    }
+    return next;
   }
 
   async function publish() {
@@ -246,18 +297,17 @@ export function PageEditor(props: {
     try {
       const saved = await save();
       if (!saved) return;
-      let { rev, layRev } = saved;
-      if (rev > 0) {
-        const r = await call(entry.key, "publish", rev);
-        if (!r.ok) { say(r.error ?? "No se pudo publicar.", "error"); return; }
-        rev = r.revision!;
-        setRevision(rev);
-      }
-      if (hasAppearance && layRev > 0) {
-        const r = await call("layout", "publish", layRev);
-        if (!r.ok) { say(r.error ?? "No se pudo publicar el diseño.", "error"); return; }
-        layRev = r.revision!;
-        setLayoutRevision(layRev);
+      const changes = [
+        ...(saved.rev > 0 ? [{ module: entry.key, revision: saved.rev }] : []),
+        ...(pendingDesign ? [{ module: "layout", revision: saved.layRev }] : []),
+        ...(pendingPhotos ? [{ module: "media", revision: saved.mediaRev }] : []),
+      ];
+      if (changes.length) {
+        const r = await changeEditorialBatch({ locale: entry.global ? "es" : locale, action: "publish", scope: hasAppearance ? entry.key : undefined, changes });
+        if (!r.ok) { say(r.error, "error"); return; }
+        setRevision(r.revisions[entry.key] ?? saved.rev);
+        setLayoutRevision(r.revisions.layout ?? saved.layRev);
+        setMediaRevision(r.revisions.media ?? saved.mediaRev);
       }
       say("Página publicada.");
       router.refresh();
@@ -295,7 +345,7 @@ export function PageEditor(props: {
   }
 
   function download() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ locale, module: entry.key, revision, values, layout }, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ locale, module: entry.key, revision, values, layout, ...(props.media ? { media, mediaRevision } : {}) }, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = entry.key + "-borrador.json";
@@ -312,6 +362,8 @@ export function PageEditor(props: {
     })).filter((g) => g.items.length);
   }, [elements, entry.appearance, query]);
   const element = selected ? designByKey.get(selected) : undefined;
+  const selectedPhoto = element && imageFields[element.key];
+  const selectedText = element?.kind === "text" ? textField(element.key, values) : undefined;
   const hint = tab === "appearance" ? "Pulsa un elemento para ajustarlo y arrástralo para moverlo" : "Pulsa un texto o una foto para editarlo";
   const tabs: [Tab, string][] = [["text", entry.key === "media" ? "Imágenes" : entry.key === "palette" ? "Colores" : "Textos e imágenes"], ...(hasAppearance ? ([["appearance", "Apariencia"]] as [Tab, string][]) : []), ["history", "Historial"]];
   const revisionText = `Revisión ${revision}${hasAppearance ? ` · Apariencia ${layoutRevision}` : ""}`;
@@ -362,7 +414,7 @@ export function PageEditor(props: {
       {tab === "history" ? (
         <div className="st-split" style={{ gridTemplateColumns: "1fr" }}>
           <div className="st-panel st-panel-pad st-history">
-            {([["Textos e imágenes", entry.key, revision, props.history.text], ...(hasAppearance ? [["Apariencia", "layout", layoutRevision, props.history.layout]] : [])] as [string, string, number, History[]][]).map(([title, module, rev, rows]) => (
+            {([["Textos e imágenes", entry.key, revision, props.history.text], ...(hasAppearance ? [["Apariencia", "layout", layoutRevision, props.history.layout], ["Fotografías", "media", mediaRevision, props.history.media]] : [])] as [string, string, number, History[]][]).map(([title, module, rev, rows]) => (
               <section key={module}>
                 <h2 className="st-section-h" style={{ marginTop: 0 }}>{title}</h2>
                 {!rows.length && <p>Aún no hay revisiones.</p>}
@@ -391,7 +443,10 @@ export function PageEditor(props: {
                   <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar…" />
                 </label>
                 {shown.map((key) => {
-                  const select = entry.key === "design" ? options.design : entry.key === "launch" && key === "publicMode" ? options.publicMode : entry.key === "launch" && key === "contactEnabled" ? options.contactEnabled : null;
+                  if (entry.key === "design") {
+                    return <FontPicker key={key} label={fieldLabel(key)} value={values[key]} assets={assets} onUpload={registerAsset} onChange={(font) => setValues((current) => ({ ...current, [key]: font ?? "inherit" }))} />;
+                  }
+                  const select = entry.key === "launch" ? options[key] : key === "template" ? portfolioTemplates : key.endsWith("Span") && entry.key === "media" ? photoShapes : null;
                   return (
                     <label key={key} data-active={activeField === key}>
                       <span>{fieldLabel(key)}</span>
@@ -413,6 +468,15 @@ export function PageEditor(props: {
                   <p className="st-eyebrow">Apariencia</p>
                   <h2>Ajusta cada elemento</h2>
                 </div>
+                {entry.key === "portfolio" && (
+                  <label>
+                    <span>Plantilla del portafolio</span>
+                    <select value={values.template} onChange={(event) => setValues((current) => ({ ...current, template: event.target.value }))}>
+                      {portfolioTemplates.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                    </select>
+                    <small>{portfolioTemplates.find(([id]) => id === values.template)?.[2]}</small>
+                  </label>
+                )}
                 <input type="search" aria-label="Buscar elemento" placeholder="Buscar elemento…" value={query} onChange={(e) => setQuery(e.target.value)} />
                 <div className="st-elements">
                   {groups.map((g) => (
@@ -427,18 +491,35 @@ export function PageEditor(props: {
                   ))}
                 </div>
                 {element ? (
+                  <div id="st-inspector">
                   <DesignInspector
+                    key={element.key + device}
+                    assets={assets}
+                    onUpload={registerAsset}
                     element={element}
                     layout={layout}
                     device={device}
-                    locale={locale}
-                    onRule={(patch) => commit(withRule(layout, element.key, device, patch), `${element.key}:${device}:${Object.keys(patch).join()}`)}
+                    onRule={(patch) => commit(withRule(layoutRef.current, element.key, device, patch), `${element.key}:${device}:${Object.keys(patch).join()}`)}
                     onReset={() => {
                       const next = { ...layout };
                       delete next[element.key];
                       commit(next);
                     }}
-                  />
+                  >
+                    {selectedText && <label>
+                      <span>{fieldLabel(selectedText)}</span>
+                      <textarea maxLength={4000} value={values[selectedText]} onChange={(event) => {
+                        const value = event.target.value;
+                        setValues((current) => ({ ...current, [selectedText]: value }));
+                      }} />
+                    </label>}
+                    {selectedPhoto && (
+                      <PhotoFields photo={selectedPhoto} values={media} assets={assets} onUpload={registerAsset}
+                        showShape={element.section === "portfolio"}
+                        onChange={(field, value) => setMedia((current) => ({ ...current, [field]: value }))} />
+                    )}
+                  </DesignInspector>
+                  </div>
                 ) : (
                   <p style={{ color: "var(--st-muted)", fontSize: 14 }}>Selecciona un elemento en la vista previa o en la lista.</p>
                 )}
@@ -449,7 +530,7 @@ export function PageEditor(props: {
         </div>
       )}
 
-      {entry.key === "media" && tab === "text" && <MediaLibrary assets={props.assets} onStatus={(t) => say(t)} />}
+      {entry.key === "media" && tab === "text" && <MediaLibrary assets={assets.filter(({ mime }) => mime.startsWith("image/"))} onStatus={(t) => say(t)} />}
 
       <div className="st-bar" role="region" aria-label="Guardar y publicar">
         <div>
@@ -458,7 +539,7 @@ export function PageEditor(props: {
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button type="button" className="st-btn ghost" disabled={busy || !dirty} onClick={() => void saveClick()}>Guardar borrador</button>
-          {owner && <button type="button" className="st-btn" disabled={busy || (!dirty && revision === 0 && layoutRevision === 0)} onClick={() => void publish()}>Publicar</button>}
+          {owner && <button type="button" className="st-btn" disabled={busy || (!dirty && revision === 0 && !pendingDesign && !pendingPhotos)} onClick={() => void publish()}>Publicar</button>}
         </div>
       </div>
     </div>

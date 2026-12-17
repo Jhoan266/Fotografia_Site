@@ -98,3 +98,13 @@
   .st-side { position: static; height: auto; }
   .st-bar { left: 0; }
 }
+
+.st-photo-controls {
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid var(--st-line);
+  border-radius: 6px;
+}
+.st-photo-controls legend { padding-inline: 5px; font-size: 13px; font-weight: 600; }
+.st-photo-controls input, .st-photo-controls select { min-width: 0; max-width: 100%; }
+.st-photo-controls button { margin-top: 12px; }

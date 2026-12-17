@@ -1,16 +1,17 @@
 "use client";
 import Link from "next/link";
 import {useLocale,useTranslations} from "next-intl";
+import { photoValue } from "@/modules/editorial/design";
 import {useEditorial} from "./EditorialContext";
 export function ServicesSection(){
  const t=useTranslations("services"),{media}=useEditorial();
- const items=[["weddings","g1"],["sessions","g3"],["book","g5"]] as const;
+ const items=["weddings","sessions","book"] as const;
  return <section id="servicios" className="public-section public-services">
   <div className="public-section-heading"><p className="public-eyebrow" data-design-key="services.label">{t("label")}</p><h2 data-design-key="services.title">{t("title")}</h2></div>
-  <div className="public-service-grid">{items.map(([key,image],i)=><a href="#contacto" className="public-service" key={key}>
+  <div className="public-service-grid">{items.map((key,i)=><a href="#contacto" className="public-service" key={key}>
    <div className="public-service-image" data-design-key={`services.image${i+1}`}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media[image+"Image"]} alt={media[image+"Alt"]} loading="lazy"/><span className="public-service-index">0{i+1}</span>
+    <img src={photoValue(media,`service${i+1}`,"Image")} alt={photoValue(media,`service${i+1}`,"Alt")} loading="lazy"/><span className="public-service-index">0{i+1}</span>
    </div><div className="public-service-copy"><h3 data-design-key={`services.item${i+1}`}>{t(`items.${key}.title`)}</h3><span aria-hidden>↗</span><p>{t(`items.${key}.body`)}</p></div>
   </a>)}</div>
  </section>;
@@ -50,7 +51,7 @@ export function AboutSection(){
 export function ProcessSection(){
  const t=useTranslations("process");
  return <section id="proceso" className="public-section public-process"><div className="public-section-heading"><p className="public-eyebrow" data-design-key="process.label">{t("label")}</p><h2 data-design-key="process.title">{t("title")}</h2></div>
-  <ol className="public-process-grid">{["1","2","3","4"].map(step=><li key={step}><span className="public-process-number">{step.padStart(2,"0")}</span><h3>{t(`steps.${step}.title`)}</h3><p>{t(`steps.${step}.body`)}</p></li>)}</ol>
+  <ol className="public-process-grid">{["1","2","3","4"].map(step=><li key={step}><span className="public-process-number">{step.padStart(2,"0")}</span><h3 data-design-key={`process.steps.${step}.title`}>{t(`steps.${step}.title`)}</h3><p data-design-key={`process.steps.${step}.body`}>{t(`steps.${step}.body`)}</p></li>)}</ol>
  </section>;
 }
 export function ContactSection(){
@@ -58,7 +59,7 @@ export function ContactSection(){
  const wa=`https://wa.me/${channels.whatsapp}?text=${encodeURIComponent(channels.whatsappMessage)}`;
  return <section id="contacto" className="public-contact">
   {/* eslint-disable-next-line @next/next/no-img-element */}
-  <img className="public-contact-image" src={media.g4Image||media.heroImage} alt="" loading="lazy"/><div className="public-contact-shade"/>
+  <img data-design-key="contact.image" className="public-contact-image" src={photoValue(media,"contact","Image")||media.heroImage} alt="" loading="lazy"/><div className="public-contact-shade"/>
   <div className="public-section public-contact-inner"><p className="public-eyebrow" data-design-key="contact.label">{t("label")}</p><h2 data-design-key="contact.title">{t("title")}</h2><p data-design-key="contact.body">{t("body")}</p>
    {contactEnabled&&<div className="public-actions"><a className="public-button" href={wa} target="_blank" rel="noreferrer">{t("cta")}<span aria-hidden>↗</span></a><a className="public-contact-email" href={`mailto:${channels.email}`}>{channels.email}</a></div>}
   </div>

@@ -270,3 +270,32 @@
 @media (prefers-reduced-motion:reduce) {
   .marketing-site *, .studio-shell *, .portal-dark * { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
 }
+
+/* Plantillas de mosaico del portafolio (se elige en el estudio). */
+.public-portfolio-grid:not([data-template="masonry"]) { column-count:auto; display:grid; gap:14px; }
+.public-portfolio-grid:not([data-template="masonry"]) .public-portfolio-photo { margin:0; min-height:0; min-width:0; }
+.public-portfolio-grid[data-template] .public-portfolio-photo { aspect-ratio:var(--photo-ratio,1.18); }
+.public-portfolio-grid[data-template] .mosaic-wide { --photo-ratio:1.55; }
+.public-portfolio-grid[data-template] .mosaic-tall { --photo-ratio:.86; }
+.public-portfolio-grid:is([data-template="editorial"],[data-template="wall"]) .public-portfolio-photo { aspect-ratio:auto; }
+.public-portfolio-grid[data-template="grid"] { grid-template-columns:repeat(var(--portfolio-columns,3),minmax(0,1fr)); }
+.public-portfolio-grid[data-template="grid"] .public-portfolio-photo { aspect-ratio:1; }
+.public-portfolio-grid[data-template="editorial"] { grid-template-columns:repeat(6,minmax(0,1fr)); grid-auto-rows:minmax(clamp(130px,17vw,230px),auto); }
+.public-portfolio-grid[data-template="editorial"] .public-portfolio-photo { grid-column:span 2; }
+.public-portfolio-grid[data-template="editorial"] .public-portfolio-photo:nth-child(3n+1) { grid-column:span 4; grid-row:span 2; }
+.public-portfolio-grid[data-template="wall"] { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:minmax(clamp(120px,14vw,190px),auto); gap:10px; }
+.public-portfolio-grid[data-template="wall"] .public-portfolio-photo.mosaic-tall { grid-row:span 2; }
+.public-portfolio-grid[data-template="wall"] .public-portfolio-photo.mosaic-wide { grid-column:span 2; }
+.public-portfolio-grid[data-template="feature"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.public-portfolio-grid[data-template="feature"] .public-portfolio-photo { aspect-ratio:1; }
+.public-portfolio-grid[data-template="feature"] .public-portfolio-photo:first-child { grid-column:1/-1; aspect-ratio:2.3; }
+.public-portfolio-grid[data-template="strip"] { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; }
+.public-portfolio-grid[data-template="strip"] .public-portfolio-photo { flex:0 0 min(var(--design-width,420px),78vw); aspect-ratio:.82; scroll-snap-align:start; }
+@media (max-width:700px) {
+  .public-portfolio-grid[data-template="grid"] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .public-portfolio-grid[data-template="editorial"] { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(42vw,auto); }
+  .public-portfolio-grid[data-template="editorial"] .public-portfolio-photo, .public-portfolio-grid[data-template="editorial"] .public-portfolio-photo:nth-child(3n+1) { grid-column:span 1; grid-row:auto; }
+  .public-portfolio-grid[data-template="editorial"] .public-portfolio-photo:nth-child(3n+1) { grid-column:1/-1; grid-row:span 2; }
+  .public-portfolio-grid[data-template="wall"] { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(38vw,auto); }
+  .public-portfolio-grid[data-template="feature"] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}

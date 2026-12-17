@@ -1,4 +1,4 @@
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { SiteHeader } from "./SiteHeader";
 import { Hero } from "./Hero";
@@ -11,10 +11,11 @@ import {
   SiteFooter,
   GalleryExperience,
 } from "./MarketingSections";
-import { EditorialProvider } from "./EditorialContext";
+import { EditorialPreview } from "@/components/editorial/EditorialPreview";
 import { readEditorialPage } from "@/modules/editorial/queries";
+import { EditorialProvider } from "./EditorialContext";
+import { fontFamily, globalTypographyCSS } from "@/modules/editorial/fonts";
 import { designCSS } from "@/modules/editorial/design";
-import { DesignBridge } from "@/components/editorial/DesignBridge";
 
 export async function MarketingPage({
   locale,
@@ -34,28 +35,36 @@ export async function MarketingPage({
       </main>
     );
   }
+  const messages = { ...content.messages, visualRefresh: baseMessages.visualRefresh } as AbstractIntlMessages;
+  const contactEnabled = content.launch.contactEnabled === "true";
+  const page = (
+    <div id="editorial-page">
+      <style id="site-design-live" dangerouslySetInnerHTML={{ __html: designCSS(content.layout) }} />
+      <SiteHeader locale={locale} />
+      <Hero />
+      <ServicesSection />
+      <PortfolioMosaic />
+      <GalleryExperience />
+      <AboutSection />
+      <ProcessSection />
+      <ContactSection />
+      <SiteFooter />
+    </div>
+  );
+  if (designMode) {
+    return (
+      <EditorialPreview locale={locale} messages={messages} media={content.media} channels={content.channels}
+        contactEnabled={contactEnabled} design={content.design} layout={content.layout}>
+        {page}
+      </EditorialPreview>
+    );
+  }
   return (
-    <NextIntlClientProvider messages={{ ...content.messages, visualRefresh: baseMessages.visualRefresh }}>
-      <EditorialProvider
-        media={content.media}
-        channels={content.channels}
-        contactEnabled={content.launch.contactEnabled === "true"}
-      >
-        <main className="marketing-site" style={{ fontFamily: content.design.bodyFont }}>
-          {content.design.displayFont !== "inherit" && <style>{`#editorial-page h1, #editorial-page h2, #editorial-page h3 { font-family: ${content.design.displayFont}; }`}</style>}
-          <div id="editorial-page">
-            <style id="site-design-live" dangerouslySetInnerHTML={{ __html: designCSS(content.layout) }} />
-            <SiteHeader locale={locale} />
-            <Hero />
-            <ServicesSection />
-            <PortfolioMosaic />
-            <GalleryExperience />
-            <AboutSection />
-            <ProcessSection />
-            <ContactSection />
-            <SiteFooter />
-            {designMode && <DesignBridge layout={content.layout} />}
-          </div>
+    <NextIntlClientProvider messages={messages}>
+      <EditorialProvider media={content.media} channels={content.channels} contactEnabled={contactEnabled}>
+        <main className="marketing-site" style={{ fontFamily: fontFamily(content.design.bodyFont) }}>
+          <style>{globalTypographyCSS(content.design)}</style>
+          {page}
         </main>
       </EditorialProvider>
     </NextIntlClientProvider>

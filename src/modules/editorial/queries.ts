@@ -7,6 +7,7 @@ import {
   expand,
   modules,
   type ModuleKey,
+  normalizeValues,
   type Values,
   validateValues,
 } from "./schema";
@@ -27,7 +28,7 @@ export async function readEditorialModule(
     console.error("Published editorial content unavailable");
     return { values: fallback, revision: 0 };
   }
-  const content = draft ? row?.draft : row?.published;
+  const content = normalizeValues(module, draft ? row?.draft : row?.published);
   return {
     values: validateValues(locale, module, content) ? content : fallback,
     revision: row?.revision ?? 0,

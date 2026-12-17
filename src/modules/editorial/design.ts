@@ -1,3 +1,6 @@
+import { gallery } from "@/lib/content";
+import { fontFaces, fontFamily, isFont, type FontId } from "./fonts";
+
 /**
  * Diseño visual por elemento. El diseño es un campo estructurado más del estudio
  * (módulo "layout"): sin CSS, HTML ni selectores libres. Solo claves declaradas aquí.
@@ -12,20 +15,13 @@ export type Rule = Partial<
   Record<"fontSize" | "lineHeight" | "width" | "height" | "x" | "y" | "focalX" | "focalY", number>
 > & {
   font?: FontId;
+  weight?: "normal" | "bold";
   color?: string;
   fontStyle?: "normal" | "italic";
   align?: "left" | "center" | "right";
   fit?: "cover" | "contain";
 };
 export type Layout = Record<string, Partial<Record<Device, Rule>>>;
-
-export const fonts = {
-  sans: "var(--font-outfit),sans-serif",
-  serif: "var(--font-instrument),Georgia,serif",
-  georgia: "Georgia,serif",
-  arial: "Arial,sans-serif",
-} as const;
-export type FontId = keyof typeof fonts;
 
 export const limits = {
   fontSize: [10, 160],
@@ -59,6 +55,7 @@ export const designElements: DesignElement[] = [
   text("services", "services.item3", "Servicio 3 · título"),
   text("portfolio", "portfolio.label", "Etiqueta de Portafolio"),
   text("portfolio", "portfolio.title", "Título de Portafolio"),
+  ...gallery.map((item, index) => image("portfolio", `portfolio.${item.id}`, `Foto ${index + 1} del Portafolio`)),
   text("experience", "experience.label", "Etiqueta de Galería privada"),
   text("experience", "experience.title", "Título de Galería privada"),
   text("experience", "experience.body", "Texto de Galería privada"),
@@ -71,7 +68,38 @@ export const designElements: DesignElement[] = [
   text("contact", "contact.label", "Etiqueta de Contacto"),
   text("contact", "contact.title", "Título de Contacto"),
   text("contact", "contact.body", "Texto de Contacto"),
+  image("contact", "contact.image", "Fotografía de Contacto"),
+  ...["1", "2", "3", "4"].flatMap((step) => [
+    text("process", `process.steps.${step}.title`, `Paso ${step} · título`),
+    text("process", `process.steps.${step}.body`, `Paso ${step} · descripción`),
+  ]),
 ];
+export const independentPhotos = {
+  heroLeft: "g1",
+  heroRight: "g5",
+  service1: "g1",
+  service2: "g3",
+  service3: "g5",
+  contact: "g4",
+} as const;
+
+export const imageFields: Readonly<Record<string, string>> = {
+  "hero.imageLeft": "heroLeft",
+  "hero.image": "hero",
+  "hero.imageRight": "heroRight",
+  "services.image1": "service1",
+  "services.image2": "service2",
+  "services.image3": "service3",
+  "about.image": "about",
+  "contact.image": "contact",
+  ...Object.fromEntries(gallery.map(({ id }) => [`portfolio.${id}`, id])),
+};
+
+export function photoValue(media: Record<string, string>, photo: string, field: "Image" | "Alt") {
+  const fallback = independentPhotos[photo as keyof typeof independentPhotos];
+  return media[photo + field] || (fallback ? media[fallback + field] : "");
+}
+
 export const designByKey: ReadonlyMap<string, DesignElement> = new Map(designElements.map((e) => [e.key, e]));
 export const sectionLabels: Record<Section, string> = {
   hero: "Inicio",
@@ -85,7 +113,7 @@ export const sectionLabels: Record<Section, string> = {
 
 export const maxLayoutLength = 32000;
 const allowed = {
-  text: ["width", "x", "y", "fontSize", "lineHeight", "align", "font", "color", "fontStyle"],
+  text: ["width", "x", "y", "fontSize", "lineHeight", "align", "font", "color", "fontStyle", "weight"],
   image: ["width", "height", "x", "y", "fit", "focalX", "focalY"],
 } as const;
 
@@ -109,8 +137,10 @@ export function parseLayout(input: unknown): Layout | null {
           if (typeof setting !== "string" || !/^#[0-9a-f]{6}$/i.test(setting)) return null;
         } else if (property === "fontStyle") {
           if (setting !== "normal" && setting !== "italic") return null;
+        } else if (property === "weight") {
+          if (setting !== "normal" && setting !== "bold") return null;
         } else if (property === "font") {
-          if (typeof setting !== "string" || !Object.hasOwn(fonts, setting)) return null;
+          if (!isFont(setting)) return null;
         } else if (property === "fit") {
           if (setting !== "cover" && setting !== "contain") return null;
         } else if (property === "align") {
@@ -152,11 +182,13 @@ function declarations(kind: ElementKind, r: Rule): string[] {
   const d: string[] = [];
   if (r.width !== undefined) d.push(`width:${r.width}px`, "max-width:100%");
   if (r.height !== undefined) d.push(`height:${r.height}px`, "min-height:0");
+  if (kind === "image" && r.width !== undefined) d.push(`--design-width:${r.width}px`);
   if (r.x !== undefined || r.y !== undefined) d.push(`translate:${r.x ?? 0}px ${r.y ?? 0}px`);
   if (kind === "text") {
     if (r.fontSize !== undefined) d.push(`font-size:${r.fontSize}px`);
     if (r.lineHeight !== undefined) d.push(`line-height:${r.lineHeight / 100}`);
-    if (r.font) d.push(`font-family:${fonts[r.font]}`);
+    if (r.font) d.push(`font-family:${fontFamily(r.font)}`);
+    if (r.weight) d.push(`font-weight:${r.weight}`);
     if (r.color) d.push(`color:${r.color}`);
     if (r.fontStyle) d.push(`font-style:${r.fontStyle}`);
     if (r.align) d.push(`text-align:${r.align}`);
@@ -178,7 +210,7 @@ export function designCSS(layout: Layout): string {
       if (list.length) chunks[device].push(`${selector}{${list.map((x) => `${x}!important`).join(";")}}`);
       if (element.kind === "image" && (rule.fit || rule.focalX !== undefined || rule.focalY !== undefined))
         chunks[device].push(
-          `${selector} img{${rule.fit ? `object-fit:${rule.fit}!important;` : ""}${
+          `${selector}:is(img),${selector} img{${rule.fit ? `object-fit:${rule.fit}!important;` : ""}${
             rule.focalX !== undefined || rule.focalY !== undefined
               ? `object-position:${rule.focalX ?? 50}% ${rule.focalY ?? 50}%!important;`
               : ""
@@ -186,8 +218,9 @@ export function designCSS(layout: Layout): string {
         );
     }
   }
+  const faces = fontFaces(Object.values(layout).flatMap((rules) => Object.values(rules).map((rule) => rule.font ?? "")));
   return (
-    chunks.desktop.join("") +
+    faces + chunks.desktop.join("") +
     `@media(max-width:1100px){${chunks.tablet.join("")}}@media(max-width:700px){${chunks.mobile.join("")}}`
   );
 }

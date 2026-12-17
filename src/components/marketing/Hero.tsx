@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { photoValue } from "@/modules/editorial/design";
 import { useEditorial } from "./EditorialContext";
 export function Hero() {
  const t=useTranslations("hero"), s=useTranslations("services");
@@ -18,7 +19,7 @@ export function Hero() {
   <div className="public-hero-gallery">
    <figure className="public-hero-side" data-design-key="hero.imageLeft">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media.g1Image||media.heroImage} alt={media.g1Alt||media.heroAlt}/>
+    <img src={photoValue(media,"heroLeft","Image")||media.heroImage} alt={photoValue(media,"heroLeft","Alt")||media.heroAlt}/>
     <figcaption><span>01</span>{s("items.weddings.title")}</figcaption>
    </figure>
    <figure className="public-hero-main" data-design-key="hero.image">
@@ -28,7 +29,7 @@ export function Hero() {
    </figure>
    <figure className="public-hero-side public-hero-last" data-design-key="hero.imageRight">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media.g5Image||media.aboutImage} alt={media.g5Alt||media.aboutAlt}/>
+    <img src={photoValue(media,"heroRight","Image")||media.aboutImage} alt={photoValue(media,"heroRight","Alt")||media.aboutAlt}/>
     <figcaption><span>02</span>{s("items.book.title")}</figcaption>
    </figure>
   </div>

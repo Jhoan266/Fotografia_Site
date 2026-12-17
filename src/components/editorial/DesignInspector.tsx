@@ -1,16 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   effective,
   limits,
   sectionLabels,
   type Device,
   type DesignElement,
-  type FontId,
   type Layout,
   type Rule,
 } from "@/modules/editorial/design";
+
+import { FontPicker, type Asset } from "./AssetPicker";
 
 type NumericProp = keyof typeof limits;
 const deviceHint: Record<Device, string> = {
@@ -75,29 +75,24 @@ function NumberField({
   );
 }
 
-const editModule: Record<string, string> = {
-  hero: "hero",
-  services: "services",
-  portfolio: "portfolio",
-  about: "about",
-  process: "process",
-  contact: "contact",
-};
-
 export function DesignInspector({
   element,
   layout,
   device,
-  locale,
   onRule,
   onReset,
+  children,
+  assets,
+  onUpload,
 }: {
   element: DesignElement;
   layout: Layout;
   device: Device;
-  locale: string;
   onRule: (patch: Partial<Record<keyof Rule, Rule[keyof Rule] | undefined>>) => void;
   onReset: () => void;
+  children?: ReactNode;
+  assets: Asset[];
+  onUpload: (asset: Asset) => void;
 }) {
   const own = layout[element.key]?.[device] ?? {};
   const inherited = effective({ [element.key]: { ...layout[element.key], [device]: {} } }, element.key, device);
@@ -111,7 +106,6 @@ export function DesignInspector({
     />
   );
   const isText = element.kind === "text";
-  const target = isText ? editModule[element.section] : "media";
   const pressed = "!border-sand !text-sand";
   return (
     <div className="grid gap-4" aria-label="Propiedades del elemento">
@@ -119,13 +113,10 @@ export function DesignInspector({
         <p className="text-xs uppercase tracking-widest text-sand">{sectionLabels[element.section]}</p>
         <h3 className="mt-1 text-base">{element.label}</h3>
         <p className="mt-1 text-xs text-white/60">{deviceHint[device]}</p>
-        {target && (
-          <Link className="mt-1 inline-block text-xs text-sand underline" href={`/${locale}/studio?module=${target}`}>
-            {isText ? "Editar el texto" : "Cambiar la fotografía"}
-          </Link>
-        )}
+
       </div>
 
+      {children}
       {isText && (
         <>
           <div className="grid grid-cols-2 gap-3">
@@ -154,30 +145,7 @@ export function DesignInspector({
               ))}
             </div>
           </fieldset>
-          <label className="grid gap-1 text-xs text-sand">
-            <span>Fuente</span>
-            <select
-              className="input-field !py-2"
-              value={own.font ?? ""}
-              onChange={(event) => onRule({ font: (event.target.value || undefined) as FontId | undefined })}
-            >
-              <option className="bg-ink" value="">
-                Original
-              </option>
-              {(
-                [
-                  ["sans", "Outfit (texto)"],
-                  ["serif", "Instrument (cursiva)"],
-                  ["georgia", "Georgia"],
-                  ["arial", "Arial"],
-                ] as const
-              ).map(([id, label]) => (
-                <option className="bg-ink" key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FontPicker label="Fuente" value={own.font ?? ""} assets={assets} onUpload={onUpload} onChange={(font) => onRule({ font })} />
           <div className="flex flex-wrap items-end gap-3">
             <label className="grid gap-1 text-xs text-sand">
               <span>Color</span>
@@ -198,6 +166,9 @@ export function DesignInspector({
               onClick={() => onRule({ fontStyle: own.fontStyle === "italic" ? undefined : "italic" })}
             >
               Cursiva
+            </button>
+            <button type="button" aria-pressed={own.weight === "bold"} className="btn-ghost !px-3 !py-2 text-xs" onClick={() => onRule({ weight: own.weight === "bold" ? undefined : "bold" })}>
+              Negrita
             </button>
           </div>
         </>

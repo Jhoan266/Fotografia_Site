@@ -2,7 +2,8 @@ import es from "../../../messages/es.json";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import { brand, heroImage, aboutImage, gallery } from "@/lib/content";
-import { layoutFromValue, maxLayoutLength } from "./design";
+import { independentPhotos, layoutFromValue, maxLayoutLength } from "./design";
+import { isGlobalFont } from "./fonts";
 import { isPalette, paletteIssues } from "../palette/palette";
 import { roleDefaults } from "../palette/roles";
 
@@ -25,7 +26,19 @@ export const modules = [
   ["launch", "Publicación del sitio"],
 ] as const;
 export type ModuleKey = (typeof modules)[number][0];
+export const portfolioTemplates = [
+  ["masonry", "Mosaico clásico", "Columnas con fotos de distinta altura."],
+  ["grid", "Cuadrícula", "Todas las fotos del mismo tamaño."],
+  ["editorial", "Editorial", "Una foto grande y dos pequeñas, en repetición."],
+  ["wall", "Muro compacto", "Composición compacta con fotos altas y anchas."],
+  ["feature", "Destacada", "Una portada ancha y debajo las miniaturas."],
+  ["strip", "Cinta", "Una fila que se desliza horizontalmente."],
+] as const;
+export const photoShapes = [["normal", "Normal"], ["tall", "Alta"], ["wide", "Ancha"]] as const;
 export type Values = Record<string, string>;
+const inheritedPhotoDefaults = Object.fromEntries(
+  Object.keys(independentPhotos).flatMap((key) => [[key + "Image", ""], [key + "Alt", ""]]),
+);
 
 function flatten(value: unknown, prefix = ""): Values {
   if (typeof value === "string") return { [prefix]: value };
@@ -45,6 +58,7 @@ export function defaults(locale: string, module: ModuleKey): Values {
     };
   if (module === "media")
     return {
+      ...inheritedPhotoDefaults,
       heroImage,
       heroAlt: "Fotografía de portada",
       aboutImage,
@@ -53,6 +67,7 @@ export function defaults(locale: string, module: ModuleKey): Values {
         gallery.flatMap((item) => [
           [item.id + "Image", item.src],
           [item.id + "Alt", item.alt],
+          [item.id + "Span", item.span],
         ]),
       ),
     };
@@ -70,7 +85,27 @@ export function defaults(locale: string, module: ModuleKey): Values {
   if (module === "nav") return Object.fromEntries(
     ["services", "portfolio", "about", "process", "contact", "clientArea", "whatsapp"].map(key =>
       [key, messages.nav[key as keyof typeof messages.nav]]));
+  if (module === "portfolio") return { ...flatten(messages.portfolio), template: "masonry" };
   return flatten(messages[module]);
+}
+
+/** Completa con valores originales los campos añadidos después de guardar un documento. */
+export function normalizeValues(module: ModuleKey, input: unknown, previous?: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+  const values = input as Values;
+  const existing = previous && typeof previous === "object" && !Array.isArray(previous) ? previous as Values : {};
+  if (module === "portfolio" && !Object.hasOwn(values, "template")) {
+    return { ...values, template: existing.template ?? "masonry" };
+  }
+  if (module === "media") {
+    const defaultsByPhoto = Object.fromEntries(gallery.map((item) => [item.id + "Span", item.span]));
+    const additions = { ...inheritedPhotoDefaults, ...defaultsByPhoto };
+    for (const key of Object.keys(additions)) {
+      if (Object.hasOwn(existing, key)) additions[key] = existing[key];
+    }
+    return { ...additions, ...values };
+  }
+  return input;
 }
 
 export function isModule(value: string): value is ModuleKey {
@@ -88,6 +123,7 @@ export function validateValues(
   if (Object.keys(values).length !== expected.length) return false;
   return expected.every((key) => {
     const value = values[key];
+    if (module === "media" && Object.hasOwn(inheritedPhotoDefaults, key) && value === "") return true;
     if (
       typeof value !== "string" ||
       !value.trim() ||
@@ -101,8 +137,11 @@ export function validateValues(
       return ["live", "coming-soon"].includes(value);
     if (module === "launch" && key === "contactEnabled")
       return ["true", "false"].includes(value);
-    if (module === "design")
-      return ["inherit", "Georgia", "Arial", "Verdana"].includes(value);
+    if (module === "design") return isGlobalFont(value);
+    if (module === "portfolio" && key === "template")
+      return portfolioTemplates.some(([id]) => id === value);
+    if (module === "media" && /^g[0-9]+Span$/.test(key))
+      return photoShapes.some(([id]) => id === value);
     if (module === "media" && key.endsWith("Image")) {
       if (/^\/api\/editorial\/assets\/[a-z0-9-]+$/i.test(value)) return true;
       try {
@@ -169,6 +208,7 @@ const fieldNames: Record<string, string> = {
   email: "Correo de contacto",
   whatsappMessage: "Mensaje inicial de WhatsApp",
   heroImage: "Imagen de portada",
+  template: "Disposición de las fotos",
   heroAlt: "Texto alternativo de portada",
   aboutImage: "Imagen de Sobre mí",
   aboutAlt: "Texto alternativo de Sobre mí",
@@ -184,7 +224,9 @@ export function fieldLabel(key: string) {
     .map(
       (part) =>
         fieldNames[part] ??
-        (/^g[0-9]+Image$/.test(part)
+        (/^g[0-9]+Span$/.test(part)
+          ? "Forma de la foto " + part.match(/[0-9]+/)?.[0]
+          : /^g[0-9]+Image$/.test(part)
           ? "Imagen " + part.match(/[0-9]+/)?.[0]
           : /^g[0-9]+Alt$/.test(part)
             ? "Texto alternativo " + part.match(/[0-9]+/)?.[0]

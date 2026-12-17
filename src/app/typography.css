@@ -128,3 +128,10 @@ input,textarea,select,button { font:inherit; letter-spacing:normal; }
   .atelier-shell.portal-shell .studio-navigation .studio-nav-link { font-size:11px; line-height:1.6; gap:9px; padding-block:13px; }
   .atelier-shell .studio-topbar { min-height:62px; }
 }
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/NotoSans.ttf") format("truetype");
+  font-display: swap;
+  font-weight: 100 900;
+}

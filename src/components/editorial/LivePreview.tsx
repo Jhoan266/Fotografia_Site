@@ -20,7 +20,7 @@ export const LivePreview = forwardRef<
     measure();
     return () => observer.disconnect();
   }, []);
-  const scale = fit ? Math.min(1, (size.width - 2) / deviceWidth[device]) : 1;
+  const scale = fit ? Math.min(1, Math.max(1, size.width - 2) / deviceWidth[device]) : 1;
   const height = Math.max(420, size.height) / scale;
   return (
     <div className="st-panel st-preview">
