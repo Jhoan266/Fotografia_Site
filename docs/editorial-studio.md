@@ -57,24 +57,38 @@ actuales. Se necesitan las credenciales ficticias y Docker aislado descritos en
 README.md. El documento CASALTO se adapta a las secciones de esta web, usando
 PostgreSQL como almacen editorial.
 
-## Diseño visual por elemento
+## Estructura del estudio (estilo panel de Casalto)
 
-El módulo Diseño visual (`/es/studio?module=layout`) permite ajustar cada elemento
-de la portada sin cambiar sus textos ni fotografías, que se siguen editando en
-sus módulos. Por elemento se pueden definir tamaño, interlineado, alineación,
-fuente, color, cursiva, ancho, posición (X/Y, también arrastrando sobre la vista
-previa) y, en fotografías, alto, ajuste (`cover`/`contain`) y punto de enfoque.
-Los valores se definen por dispositivo (1440, 820 y 390 px): tablet hereda del
-computador y móvil de tablet. Hay deshacer, rehacer, restablecer elemento y
-ver al 100 % / encajar. El archivo original de cada fotografía no se modifica.
+`/es/studio` abre una vista general con las páginas y los ajustes. Cada página
+(Inicio, Servicios, Portafolio, Sobre mí, Proceso, Contacto) y cada ajuste se
+edita a pantalla dividida: formulario a la izquierda y **vista previa en
+directo** a la derecha (Ordenador 1440, Tablet 820, Móvil 390; ver al 100 % o
+encajar). Pulsar un texto o una foto en la vista previa abre su campo, y lo que
+se escribe se ve al instante sin guardar. Pestañas por página: **Textos e
+imágenes**, **Apariencia** e **Historial**. Una barra fija permite **Guardar
+borrador** y, al propietario, **Publicar**. Las cuentas de diseñador se habilitan
+desde la vista general.
 
-Es un módulo más del estudio: guarda un borrador por idioma, solo el propietario
-publica, y el historial de 50 revisiones y los conflictos de revisión funcionan
-como en el resto. El valor es un campo estructurado (`layout`, JSON) validado en
-servidor: sin CSS, HTML ni selectores libres; solo claves declaradas en
-`src/modules/editorial/design.ts` y rangos fijos. La portada pública genera el
+Los colores del estudio salen de variables CSS (`.st-root` en
+`src/app/studio.css`) con la paleta verde y crema de la web.
+
+## Apariencia (diseño visual por elemento)
+
+La pestaña Apariencia de cada página permite ajustar cada elemento de la portada
+sin cambiar sus textos ni fotografías, que se siguen editando en la pestaña de
+textos. Por elemento: tamaño, interlineado, alineación, fuente, color, cursiva,
+ancho, posición (X/Y, también arrastrando sobre la vista previa) y, en
+fotografías, alto, ajuste (`cover`/`contain`) y punto de enfoque. Los valores se
+definen por dispositivo (tablet hereda del computador y móvil de tablet). Hay
+deshacer, rehacer y restablecer elemento. El archivo original de cada fotografía
+no se modifica.
+
+Se guarda en un módulo propio (`layout`, JSON validado en servidor: sin CSS, HTML
+ni selectores libres; solo claves declaradas en `src/modules/editorial/design.ts`
+y rangos fijos). Tiene su propio borrador, publicación e historial, y «Publicar»
+en una página publica sus textos y su apariencia. La portada pública genera el
 CSS únicamente para esas claves. La vista previa solo acepta mensajes del mismo
-origen y de la ventana que la contiene, y no guarda ni publica nada por sí sola.
+origen y de la ventana que la contiene y no guarda ni publica nada por sí sola.
 
 Para añadir un elemento: marcarlo con `data-design-key` en la portada y
 declararlo en `designElements`. `tests/editorial-design.test.ts` comprueba que

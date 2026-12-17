@@ -191,3 +191,7 @@ export function designCSS(layout: Layout): string {
     `@media(max-width:1100px){${chunks.tablet.join("")}}@media(max-width:700px){${chunks.mobile.join("")}}`
   );
 }
+
+export function sectionsOf(elements: readonly DesignElement[], sections: readonly Section[]): DesignElement[] {
+  return elements.filter((e) => sections.includes(e.section));
+}
