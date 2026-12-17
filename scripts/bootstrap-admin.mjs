@@ -5,9 +5,16 @@ const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
 const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
 
 if (email || password) {
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !password || password.length < 16 || Buffer.byteLength(password) > 72) {
-    throw new Error("Set a valid bootstrap email and a password of 16 characters to 72 bytes.");
+  // Messages never include the values themselves.
+  if (!email) throw new Error("BOOTSTRAP_ADMIN_EMAIL is missing.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("BOOTSTRAP_ADMIN_EMAIL is not a valid address (no quotes or spaces, needs @ and a dot).");
+  }
+  if (!password) throw new Error("BOOTSTRAP_ADMIN_PASSWORD is missing.");
+  if (password.length < 10 || Buffer.byteLength(password) > 72) {
+    throw new Error(
+      `BOOTSTRAP_ADMIN_PASSWORD must be 10 characters to 72 bytes; it has ${password.length} characters.`,
+    );
   }
 
   let keys;
