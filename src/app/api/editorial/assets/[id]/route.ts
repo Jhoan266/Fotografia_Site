@@ -32,7 +32,7 @@ export async function GET(
     return new NextResponse(new Uint8Array(data), {
       headers: {
         "Content-Type": asset.mime,
-        "Cache-Control": "private, no-store",
+        "Cache-Control": visible ? "public, max-age=86400" : "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy": "default-src 'none'; sandbox",
       },

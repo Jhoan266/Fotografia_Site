@@ -34,7 +34,9 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/api/:path*",
+        // Todo /api es privado y sin caché, salvo las imágenes y fuentes del estudio (/api/editorial/assets/<id>):
+        // su ruta decide si son públicas (publicadas) o privadas (borrador).
+        source: "/api/:path((?!editorial/assets/).*)",
         headers: [{ key: "Cache-Control", value: "private, no-store, no-transform" }],
       },
       { source: "/:locale/studio/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
