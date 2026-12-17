@@ -129,7 +129,7 @@ export function PageEditor(props: {
   const pendingDesign = elements.some(({ key }) => !same(layout[key], publishedLayout[key]));
   const pendingPhotos = elements.some(({ key }) => {
     const photo = imageFields[key];
-    return photo && ["Image", "Alt", "Span"].some((suffix) => {
+    return photo && ["Image", "Alt", "AltEn", "AltFr", "Span"].some((suffix) => {
       const field = photo + suffix;
       return media[field] !== props.publishedMedia?.[field];
     });

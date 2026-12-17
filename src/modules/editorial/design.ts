@@ -108,6 +108,35 @@ export function photoValue(media: Record<string, string>, photo: string, field: 
   return media[photo + field] || (fallback ? media[fallback + field] : "");
 }
 
+/** Traducciones de los textos alternativos originales; solo se usan si el texto en español no se ha cambiado. */
+export const altTranslations: Readonly<Record<string, { en: string; fr: string }>> = {
+  "Pareja en boda al atardecer": { en: "Couple at a wedding at sunset", fr: "Couple lors d'un mariage au coucher du soleil" },
+  "Retrato editorial en estudio": { en: "Editorial portrait in the studio", fr: "Portrait éditorial en studio" },
+  "Sesión de pareja en la ciudad": { en: "Couple session in the city", fr: "Séance de couple en ville" },
+  "Detalle de anillos": { en: "Detail of wedding rings", fr: "Détail des alliances" },
+  "Book profesional lifestyle": { en: "Professional lifestyle portfolio", fr: "Book professionnel lifestyle" },
+  "Sesión outdoor con luz natural": { en: "Outdoor session in natural light", fr: "Séance en extérieur à la lumière naturelle" },
+  "Novios bailando": { en: "Newlyweds dancing", fr: "Jeunes mariés qui dansent" },
+  "Retrato lifestyle": { en: "Lifestyle portrait", fr: "Portrait lifestyle" },
+  "Fotografía de portada": { en: "Cover photograph", fr: "Photographie de couverture" },
+  "Retrato de la fotógrafa": { en: "Portrait of the photographer", fr: "Portrait de la photographe" },
+};
+
+/** Cada foto tiene un texto alternativo base (español) y variantes opcionales en inglés (…AltEn) y francés (…AltFr). */
+export function localizeMedia(media: Record<string, string>, locale: string): Record<string, string> {
+  const suffix = locale === "en" ? "En" : locale === "fr" ? "Fr" : "";
+  if (!suffix) return media;
+  const out = { ...media };
+  for (const key of Object.keys(media)) {
+    if (!key.endsWith("Alt")) continue;
+    const own = media[key + suffix];
+    const builtIn = altTranslations[media[key]];
+    if (own) out[key] = own;
+    else if (builtIn) out[key] = locale === "en" ? builtIn.en : builtIn.fr;
+  }
+  return out;
+}
+
 export const designByKey: ReadonlyMap<string, DesignElement> = new Map(designElements.map((e) => [e.key, e]));
 export const sectionLabels: Record<Section, string> = {
   hero: "Inicio",

@@ -1,5 +1,7 @@
 "use client";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
+import { useLocale } from "next-intl";
+import { localizeMedia } from "@/modules/editorial/design";
 import { brand, heroImage, aboutImage, gallery } from "@/lib/content";
 
 export const EditorialContext = createContext({
@@ -34,8 +36,10 @@ export function EditorialProvider({
   media: Record<string, string>;
   channels: Record<string, string>;
 }) {
+  const locale = useLocale();
+  const localized = useMemo(() => localizeMedia(media, locale), [media, locale]);
   return (
-    <EditorialContext.Provider value={{ media, channels, contactEnabled }}>
+    <EditorialContext.Provider value={{ media: localized, channels, contactEnabled }}>
       {children}
     </EditorialContext.Provider>
   );

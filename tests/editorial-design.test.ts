@@ -6,6 +6,7 @@ import {
   designElements,
   effective,
   layoutFromValue,
+  localizeMedia,
   parseLayout,
 } from "../src/modules/editorial/design";
 import { dataLocale, defaults, globalModules, isModule, normalizeValues, portfolioTemplates, validateValues } from "../src/modules/editorial/schema";
@@ -155,8 +156,25 @@ test("la galería privada tiene textos editables en los tres idiomas", () => {
 
 test("fotos, logo, diseño y tipografía son comunes a los tres idiomas; los textos no", () => {
   for (const locale of ["es", "en", "fr"]) {
-    for (const module of ["media", "layout", "design", "palette"] as const) assert.equal(dataLocale(locale, module), "es");
-    for (const module of ["hero", "services", "nav", "footer", "experience", "channels", "launch"] as const) assert.equal(dataLocale(locale, module), locale);
+    for (const name of ["media", "layout", "design", "palette"] as const) assert.equal(dataLocale(locale, name), "es");
+    for (const name of ["hero", "services", "nav", "footer", "experience", "channels", "launch"] as const) assert.equal(dataLocale(locale, name), locale);
   }
   assert.deepEqual([...globalModules].sort(), ["design", "layout", "media", "palette"]);
+});
+
+test("los textos alternativos se traducen por idioma sin duplicar las fotos", () => {
+  const media = defaults("es", "media");
+  assert.equal(media.g1AltEn, "");
+  assert.equal(localizeMedia(media, "es").g1Alt, "Pareja en boda al atardecer");
+  assert.equal(localizeMedia(media, "en").g1Alt, "Couple at a wedding at sunset");
+  assert.equal(localizeMedia(media, "fr").heroAlt, "Photographie de couverture");
+  // Una variante escrita por la dueña gana; un texto en español personalizado no se pisa con la traducción original.
+  assert.equal(localizeMedia({ ...media, g1AltFr: "Couple au crépuscule" }, "fr").g1Alt, "Couple au crépuscule");
+  assert.equal(localizeMedia({ ...media, g2Alt: "Mi retrato" }, "fr").g2Alt, "Mi retrato");
+  // Los medios guardados antes de existir las variantes se completan y siguen siendo válidos.
+  const old = Object.fromEntries(Object.entries(media).filter(([k]) => !/Alt(En|Fr)$/.test(k)));
+  const upgraded = normalizeValues("media", old) as Record<string, string>;
+  assert.equal(upgraded.g1AltFr, "");
+  assert.equal(validateValues("es", "media", upgraded), true);
+  assert.equal(validateValues("es", "media", { ...upgraded, g1AltFr: "Couple" }), true);
 });

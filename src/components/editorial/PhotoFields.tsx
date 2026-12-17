@@ -34,9 +34,15 @@ export function PhotoFields({ photo, values, assets, onChange, onUpload, showSha
         <input type="text" value={values[image] ?? ""} placeholder={photoValue(values, photo, "Image")} onChange={(event) => onChange(image, event.target.value)} />
       </label>
       <label>
-        <span>Texto alternativo</span>
+        <span>Texto alternativo (español)</span>
         <input type="text" value={values[alt] ?? ""} placeholder={photoValue(values, photo, "Alt")} onChange={(event) => onChange(alt, event.target.value)} />
       </label>
+      {(["En", "Fr"] as const).map((suffix) => (
+        <label key={suffix}>
+          <span>Texto alternativo ({suffix === "En" ? "English" : "Français"})</span>
+          <input type="text" value={values[alt + suffix] ?? ""} placeholder="Vacío: se usa la traducción original o el español" onChange={(event) => onChange(alt + suffix, event.target.value)} />
+        </label>
+      ))}
       {photo === "logo" && values[image] && <button className="st-btn ghost small" type="button" onClick={() => onChange(image, "")}>Quitar logo y usar el nombre en texto</button>}
       {canInherit && values[image] && <button className="st-btn ghost small" type="button" onClick={() => onChange(image, "")}>Usar foto original</button>}
       {showShape && Object.hasOwn(values, span) && (

@@ -33,7 +33,7 @@ function scopedPublish(module: ModuleKey, draft: Values, published: Values, page
     for (const { key } of elements) {
       const photo = imageFields[key];
       if (!photo) continue;
-      for (const suffix of ["Image", "Alt", "Span"]) {
+      for (const suffix of ["Image", "Alt", "AltEn", "AltFr", "Span"]) {
         const field = photo + suffix;
         if (Object.hasOwn(draft, field)) next[field] = draft[field];
       }

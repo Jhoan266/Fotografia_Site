@@ -38,9 +38,13 @@ export const portfolioTemplates = [
 export const experienceFields = ["privateLabel", "privateTitle", "privateBody", "yourStory", "private", "proofing", "delivery"] as const;
 export const photoShapes = [["normal", "Normal"], ["tall", "Alta"], ["wide", "Ancha"]] as const;
 export type Values = Record<string, string>;
-const inheritedPhotoDefaults = Object.fromEntries(
+const inheritedPhotoBase = Object.fromEntries(
   [...Object.keys(independentPhotos), "logo"].flatMap((key) => [[key + "Image", ""], [key + "Alt", ""]]),
 );
+const altVariants = Object.fromEntries(
+  [...Object.keys(independentPhotos), "logo", "hero", "about", ...gallery.map(({ id }) => id)].flatMap((key) => [[key + "AltEn", ""], [key + "AltFr", ""]]),
+);
+const inheritedPhotoDefaults: Record<string, string> = { ...inheritedPhotoBase, ...altVariants };
 
 function flatten(value: unknown, prefix = ""): Values {
   if (typeof value === "string") return { [prefix]: value };
