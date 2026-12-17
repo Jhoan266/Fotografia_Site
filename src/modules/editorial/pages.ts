@@ -8,6 +8,8 @@ export type StudioEntry = {
   group: "pages" | "settings";
   /** Secciones de la portada que se pueden ajustar visualmente desde esta página. */
   appearance?: Section[];
+  /** Ajuste global: se guarda una sola vez (idioma "es") y vale para todos los idiomas. */
+  global?: boolean;
 };
 
 export const studioEntries: StudioEntry[] = [
@@ -17,6 +19,7 @@ export const studioEntries: StudioEntry[] = [
   { key: "about", label: "Sobre mí", group: "pages", description: "Tu historia y tu fotografía.", appearance: ["about"] },
   { key: "process", label: "Proceso", group: "pages", description: "De la reserva a la entrega.", appearance: ["process"] },
   { key: "contact", label: "Contacto", group: "pages", description: "Cómo reservar una sesión.", appearance: ["contact"] },
+  { key: "palette", label: "Paleta de colores", group: "settings", global: true, description: "Colores de toda la web y de los paneles." },
   { key: "media", label: "Imágenes", group: "settings", description: "Fotografías de la web y biblioteca de cargas." },
   { key: "nav", label: "Menú", group: "settings", description: "Nombres de los enlaces del menú." },
   { key: "footer", label: "Pie de página", group: "settings", description: "Textos del cierre de la web." },

@@ -93,3 +93,29 @@ origen y de la ventana que la contiene y no guarda ni publica nada por sí sola.
 Para añadir un elemento: marcarlo con `data-design-key` en la portada y
 declararlo en `designElements`. `tests/editorial-design.test.ts` comprueba que
 todos los elementos declarados existen en el marcado. No requiere migración.
+
+## Paleta de colores (web y paneles)
+
+`/es/studio?module=palette` permite cambiar los colores de **toda la web y de los
+paneles** (estudio, administración y galerías de clientes) desde seis roles: fondo
+claro, color principal, color secundario, acento, texto secundario y líneas, y fondo
+oscuro de paneles. Hay paletas listas y «Original» por rol. El cambio se ve al
+instante en el propio estudio y en la vista previa, y solo llega a la web pública al
+publicar. Es un ajuste global: se guarda una sola vez (idioma `es`) y vale para
+todos los idiomas, con su propio borrador, historial y publicación.
+
+Cómo funciona: cada color de las hojas de estilo es `var(--c-<hex>, <hex>)` (con el
+valor original como respaldo) y `src/modules/palette/catalog.json` asigna cada color
+a un rol. Al cambiar un rol, cada color de su familia se desplaza en OKLab lo mismo
+que se movió el rol, conservando sus matices y contrastes. La paleta publicada se
+sirve en `/palette.css` (vacío si no se personalizó) y el borrador solo se aplica
+dentro del estudio y la vista previa. Los rojos de errores y avisos no cambian. Los
+colores de marca de Tailwind (`sand`, `ink`, `mist`, `paper`) siguen la misma paleta.
+
+Seguridad y legibilidad: el servidor solo acepta seis valores `#rrggbb` y rechaza
+paletas ilegibles (contraste mínimo 4,5:1 entre fondo claro y principal/oscuro, 3:1
+del acento sobre el fondo oscuro); otros avisos no impiden guardar.
+
+Al escribir CSS nuevo con colores, ejecutar `npx tsx scripts/palette-build.ts`
+(idempotente) para que sigan la paleta; `tests/palette.test.ts` falla si queda algún
+color sin envolver.

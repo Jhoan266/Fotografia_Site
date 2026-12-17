@@ -76,7 +76,7 @@ export function DesignBridge({ layout }: { layout: Layout }) {
 
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
-      const data = event.data as { source?: string; type?: string; layout?: unknown; key?: unknown; device?: unknown; mode?: unknown; pairs?: unknown };
+      const data = event.data as { source?: string; type?: string; layout?: unknown; key?: unknown; device?: unknown; mode?: unknown; pairs?: unknown; css?: unknown };
       if (data?.source !== "site-design") return;
       if (data.type === "mode" && (data.mode === "text" || data.mode === "appearance")) {
         mode.current = data.mode;
@@ -87,6 +87,10 @@ export function DesignBridge({ layout }: { layout: Layout }) {
         if (data.device === "desktop" || data.device === "tablet" || data.device === "mobile") device.current = data.device;
         current.current = data.layout as Layout;
         if (live) live.textContent = designCSS(current.current);
+      }
+      if (data.type === "palette" && typeof data.css === "string" && data.css.length < 200000 && /^[\w\s:;#.,()-]*$/.test(data.css.replace(/[{}]/g, ""))) {
+        const el = document.getElementById("palette-draft");
+        if (el) el.textContent = data.css;
       }
       if (data.type === "text" && Array.isArray(data.pairs)) {
         const pairs = (data.pairs as unknown[])

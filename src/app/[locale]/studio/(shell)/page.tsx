@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireEditor } from "@/modules/editorial/access";
 import { isModule } from "@/modules/editorial/schema";
 import { entryByKey, studioEntries } from "@/modules/editorial/pages";
-import { readEditorialModule } from "@/modules/editorial/queries";
+import { paletteLocale, readEditorialModule } from "@/modules/editorial/queries";
 import { prisma } from "@/lib/prisma";
 import { PageEditor } from "@/components/editorial/PageEditor";
 import { setDesignerAccess } from "@/modules/editorial/team";
@@ -92,9 +92,10 @@ export default async function Studio({
   const entry = entryByKey.get(moduleKey);
   if (!entry) notFound();
   const hasAppearance = Boolean(entry.appearance?.length);
-  const row = await readEditorialModule(locale, moduleKey, true);
+  const dataLocale = entry.global ? paletteLocale : locale;
+  const row = await readEditorialModule(dataLocale, moduleKey, true);
   const layoutRow = hasAppearance ? await readEditorialModule(locale, "layout", true) : null;
-  const [textHistory, layoutHistory] = await Promise.all([historyOf(locale, moduleKey), hasAppearance ? historyOf(locale, "layout") : Promise.resolve([])]);
+  const [textHistory, layoutHistory] = await Promise.all([historyOf(dataLocale, moduleKey), hasAppearance ? historyOf(locale, "layout") : Promise.resolve([])]);
   const assets =
     moduleKey === "media"
       ? await prisma.editorialAsset.findMany({ orderBy: { createdAt: "desc" }, take: 50, select: { id: true, filename: true } })
@@ -108,7 +109,7 @@ export default async function Studio({
       <PageEditor
         key={locale + moduleKey}
         locale={locale}
-        entry={{ key: entry.key, label: entry.label, description: entry.description, appearance: entry.appearance }}
+        entry={{ key: entry.key, label: entry.label, description: entry.description, appearance: entry.appearance, global: entry.global }}
         values={row.values}
         revision={row.revision}
         layoutValue={layoutRow ? (layoutRow.values.layout ?? "{}") : null}
