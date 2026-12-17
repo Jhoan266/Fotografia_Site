@@ -34,6 +34,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${bodyFont.variable} ${headingFont.variable}`}>
+      <head>
+        {/* Paleta publicada (vacía si no se personalizó): archivo propio con revalidación, no una hoja de estilos del paquete. */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/palette.css" />
+      </head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

@@ -17,6 +17,8 @@ import {
 import { DesignInspector } from "./DesignInspector";
 import { LivePreview } from "./LivePreview";
 import { MediaLibrary } from "./MediaLibrary";
+import { PaletteForm } from "./PaletteForm";
+import { isPalette, paletteCSS } from "@/modules/palette/palette";
 
 type History = { id: string; revision: number; action: string; date: string };
 type Tab = "text" | "appearance" | "history";
@@ -45,7 +47,7 @@ function withRule(layout: Layout, key: string, device: Device, patch: Partial<Re
 
 export function PageEditor(props: {
   locale: string;
-  entry: { key: string; label: string; description: string; appearance?: Section[] };
+  entry: { key: string; label: string; description: string; appearance?: Section[]; global?: boolean };
   values: Values;
   revision: number;
   layoutValue: string | null;
@@ -186,6 +188,15 @@ export function PageEditor(props: {
     post({ type: "text", pairs });
   }, [values, baseValues, ready, post]);
 
+  // Paleta: se aplica al instante a este panel y a la vista previa.
+  useEffect(() => {
+    if (entry.key !== "palette" || !isPalette(values)) return;
+    const css = paletteCSS(values);
+    const own = document.getElementById("palette-draft");
+    if (own) own.textContent = css;
+    if (ready) post({ type: "palette", css });
+  }, [values, entry.key, ready, post]);
+
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -205,7 +216,7 @@ export function PageEditor(props: {
   }, [dirty]);
 
   async function call(module: string, action: "save" | "publish" | "restore", rev: number, payload?: Values, historyId?: string) {
-    return changeEditorial({ locale, module, revision: rev, action, values: payload, historyId });
+    return changeEditorial({ locale: entry.global ? "es" : locale, module, revision: rev, action, values: payload, historyId });
   }
 
   /** Guarda lo pendiente y devuelve las revisiones resultantes (o null si algo falló). */
@@ -302,7 +313,7 @@ export function PageEditor(props: {
   }, [elements, entry.appearance, query]);
   const element = selected ? designByKey.get(selected) : undefined;
   const hint = tab === "appearance" ? "Pulsa un elemento para ajustarlo y arrástralo para moverlo" : "Pulsa un texto o una foto para editarlo";
-  const tabs: [Tab, string][] = [["text", entry.key === "media" ? "Imágenes" : "Textos e imágenes"], ...(hasAppearance ? ([["appearance", "Apariencia"]] as [Tab, string][]) : []), ["history", "Historial"]];
+  const tabs: [Tab, string][] = [["text", entry.key === "media" ? "Imágenes" : entry.key === "palette" ? "Colores" : "Textos e imágenes"], ...(hasAppearance ? ([["appearance", "Apariencia"]] as [Tab, string][]) : []), ["history", "Historial"]];
   const revisionText = `Revisión ${revision}${hasAppearance ? ` · Apariencia ${layoutRevision}` : ""}`;
 
   return (
@@ -368,7 +379,9 @@ export function PageEditor(props: {
       ) : (
         <div className="st-split">
           <div className="st-panel st-form st-panel-pad">
-            {tab === "text" ? (
+            {entry.key === "palette" ? (
+              <PaletteForm values={values} onChange={setValues} />
+            ) : tab === "text" ? (
               <>
                 <p className="st-eyebrow">Dale tu voz</p>
                 <h2>¿Qué quieres cambiar?</h2>

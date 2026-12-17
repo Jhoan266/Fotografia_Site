@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { requireEditor } from "@/modules/editorial/access";
 import { studioEntries } from "@/modules/editorial/pages";
 import { StudioNav } from "@/components/editorial/StudioNav";
+import { readPaletteCSS } from "@/modules/editorial/queries";
 export const dynamic = "force-dynamic";
 export default async function StudioLayout({
   children,
@@ -14,8 +15,10 @@ export default async function StudioLayout({
   const { locale } = await params;
   const user = await requireEditor();
   if (!user) redirect(`/${locale}/login`);
+  const palette = await readPaletteCSS(true);
   return (
     <div className="st-root">
+      <style id="palette-draft" dangerouslySetInnerHTML={{ __html: palette }} />
       <a className="st-skip" href="#st-main">
         Saltar al contenido
       </a>

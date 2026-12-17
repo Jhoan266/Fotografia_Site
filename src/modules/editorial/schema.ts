@@ -3,6 +3,8 @@ import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import { brand, heroImage, aboutImage, gallery } from "@/lib/content";
 import { layoutFromValue, maxLayoutLength } from "./design";
+import { isPalette, paletteIssues } from "../palette/palette";
+import { roleDefaults } from "../palette/roles";
 
 export const locales = ["es", "en", "fr"] as const;
 export const modules = [
@@ -19,6 +21,7 @@ export const modules = [
   ["channels", "Canales"],
   ["design", "Tipografía"],
   ["layout", "Diseño visual"],
+  ["palette", "Paleta de colores"],
   ["launch", "Publicación del sitio"],
 ] as const;
 export type ModuleKey = (typeof modules)[number][0];
@@ -62,6 +65,7 @@ export function defaults(locale: string, module: ModuleKey): Values {
   if (module === "design")
     return { displayFont: "inherit", bodyFont: "inherit" };
   if (module === "layout") return { layout: "{}" };
+  if (module === "palette") return { ...roleDefaults };
   const messages = locale === "en" ? en : locale === "fr" ? fr : es;
   if (module === "nav") return Object.fromEntries(
     ["services", "portfolio", "about", "process", "contact", "clientArea", "whatsapp"].map(key =>
@@ -91,6 +95,8 @@ export function validateValues(
     )
       return false;
     if (module === "layout") return layoutFromValue(value) !== null;
+    if (module === "palette")
+      return isPalette(values) && !paletteIssues(values as never).some((i) => i.blocking);
     if (module === "launch" && key === "publicMode")
       return ["live", "coming-soon"].includes(value);
     if (module === "launch" && key === "contactEnabled")
