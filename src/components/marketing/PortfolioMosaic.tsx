@@ -23,16 +23,9 @@ export function PortfolioMosaic() {
 
   return (
     <section id="portafolio" className="mx-auto max-w-7xl px-5 py-24 md:px-8">
-      <p className="section-label" data-design-key="portfolio.label">
-        {t("label")}
-      </p>
+      <p className="section-label">{t("label")}</p>
       <div className="mt-3 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h2
-          className="font-display text-3xl font-semibold md:text-5xl"
-          data-design-key="portfolio.title"
-        >
-          {t("title")}
-        </h2>
+        <h2 className="font-display text-3xl font-semibold md:text-5xl">{t("title")}</h2>
         <div className="flex flex-wrap gap-2">
           {filters.map((f) => (
             <button
