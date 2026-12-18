@@ -12,7 +12,7 @@ export function ServicesSection(){
    <div className="public-service-image" data-design-key={`services.image${i+1}`}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={photoValue(media,`service${i+1}`,"Image")} alt={photoValue(media,`service${i+1}`,"Alt")} loading="lazy"/><span className="public-service-index">0{i+1}</span>
-   </div><div className="public-service-copy"><h3 data-design-key={`services.item${i+1}`}>{t(`items.${key}.title`)}</h3><span aria-hidden>↗</span><p>{t(`items.${key}.body`)}</p></div>
+   </div><div className="public-service-copy"><h3 data-design-key={`services.item${i+1}`}>{t(`items.${key}.title`)}</h3><span aria-hidden>↗</span><p data-content-key={`services.items.${key}.body`}>{t(`items.${key}.body`)}</p></div>
   </a>)}</div>
  </section>;
 }
@@ -20,20 +20,20 @@ export function GalleryExperience(){
  const t=useTranslations("experience"),nav=useTranslations("nav"),locale=useLocale(),{media}=useEditorial();
  return <section id="galeria-privada" className="public-experience"><div className="public-section public-experience-inner">
   <div className="public-experience-copy"><p className="public-eyebrow" data-design-key="experience.label">{t("privateLabel")}</p><h2 data-design-key="experience.title">{t("privateTitle")}</h2><p data-design-key="experience.body">{t("privateBody")}</p>
-   <ul>{["private","proofing","delivery"].map((key,i)=><li key={key}><span aria-hidden>0{i+1}</span>{t(key)}</li>)}</ul>
+   <ul>{["private","proofing","delivery"].map((key,i)=><li key={key} data-content-key={`experience.${key}`}><span aria-hidden>0{i+1}</span>{t(key)}</li>)}</ul>
    <Link className="public-button" data-design-key="experience.cta" href={`/${locale}/login`}>{nav("clientArea")}<span aria-hidden>↗</span></Link>
   </div>
   <div className="public-gallery-illustration" aria-hidden="true">
-   <div className="public-gallery-browser"><span/><span/><span/><small>{t("privateLabel")}</small><span>⌁</span></div>
+   <div className="public-gallery-browser"><span/><span/><span/><small data-content-key="experience.privateLabel">{t("privateLabel")}</small><span>⌁</span></div>
    <div className="public-gallery-illustration-cover">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media.g1Image||media.heroImage} alt="" loading="lazy"/><div><span>{t("privateLabel")}</span><strong>{t("yourStory")}</strong></div>
+    <img data-content-key="media.g1Image" src={media.g1Image||media.heroImage} alt="" loading="lazy"/><div><span data-content-key="experience.privateLabel">{t("privateLabel")}</span><strong data-content-key="experience.yourStory">{t("yourStory")}</strong></div>
    </div>
    <div className="public-gallery-illustration-grid">{["g3","g5","g4"].map((id,i)=><div key={id}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media[id+"Image"]||media.heroImage} alt="" loading="lazy"/><span>{i===1?"♥":"♡"}</span>
+    <img data-content-key={`media.${id}Image`} src={media[id+"Image"]||media.heroImage} alt="" loading="lazy"/><span>{i===1?"♥":"♡"}</span>
    </div>)}</div>
-   <div className="public-gallery-note"><span>✓</span>{t("private")}</div>
+   <div className="public-gallery-note" data-content-key="experience.private"><span>✓</span>{t("private")}</div>
   </div>
  </div></section>;
 }
@@ -61,7 +61,7 @@ export function ContactSection(){
   {/* eslint-disable-next-line @next/next/no-img-element */}
   <img data-design-key="contact.image" className="public-contact-image" src={photoValue(media,"contact","Image")||media.heroImage} alt="" loading="lazy"/><div className="public-contact-shade"/>
   <div className="public-section public-contact-inner"><p className="public-eyebrow" data-design-key="contact.label">{t("label")}</p><h2 data-design-key="contact.title">{t("title")}</h2><p data-design-key="contact.body">{t("body")}</p>
-   {contactEnabled&&<div className="public-actions"><a className="public-button" data-design-key="contact.cta" href={wa} target="_blank" rel="noreferrer">{t("cta")}<span aria-hidden>↗</span></a><a className="public-contact-email" href={`mailto:${channels.email}`}>{channels.email}</a></div>}
+   {contactEnabled&&<div className="public-actions"><a className="public-button" data-design-key="contact.cta" href={wa} target="_blank" rel="noreferrer">{t("cta")}<span aria-hidden>↗</span></a><a className="public-contact-email" data-content-key="channels.email" href={`mailto:${channels.email}`}>{channels.email}</a></div>}
   </div>
  </section>;
 }
@@ -71,7 +71,7 @@ export function SiteFooter(){
   <div className="public-footer-top"><Link className="public-brand" href={`/${locale}`}>{media.logoImage?(
     // eslint-disable-next-line @next/next/no-img-element
     <img className="public-brand-logo" data-design-key="footer.logo" src={media.logoImage} alt={media.logoAlt||hero("brand")}/>
-   ):<><span>{hero("brand")}</span><small>{hero("specialty")}</small></>}</Link><nav aria-label={hero("brand")}><a href="#portafolio">{nav("portfolio")}</a><a href="#contacto">{nav("contact")}</a><Link href={`/${locale}/login`}>{nav("clientArea")} ↗</Link></nav></div>
+   ):<><span data-content-key="hero.brand">{hero("brand")}</span><small data-content-key="hero.specialty">{hero("specialty")}</small></>}</Link><nav aria-label={hero("brand")}><a data-content-key="nav.portfolio" href="#portafolio">{nav("portfolio")}</a><a data-content-key="nav.contact" href="#contacto">{nav("contact")}</a><Link data-content-key="nav.clientArea" href={`/${locale}/login`}>{nav("clientArea")} ↗</Link></nav></div>
   <div className="public-footer-bottom"><p data-design-key="footer.rights">© {new Date().getFullYear()} {hero("brand")}. {t("rights")}</p>{t("placeholder")&&<p data-design-key="footer.note">{t("placeholder")}</p>}</div>
  </div></footer>;
 }

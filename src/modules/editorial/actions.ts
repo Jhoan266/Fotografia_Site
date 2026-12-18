@@ -3,7 +3,7 @@
 import { rateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { requireEditor } from "./access";
-import { dataLocale, defaults, isModule, locales, normalizeValues, validateValues, type ModuleKey, type Values } from "./schema";
+import { dataLocale, defaults, isModule, locales, modules, normalizeValues, validateValues, type ModuleKey, type Values } from "./schema";
 import { designElements, imageFields, layoutFromValue, sectionsOf } from "./design";
 import { entryByKey } from "./pages";
 
@@ -49,7 +49,7 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
   if (
     !input || !locales.includes(input.locale as (typeof locales)[number]) ||
     !["save", "publish", "restore"].includes(input.action) ||
-    !Array.isArray(input.changes) || input.changes.length < 1 || input.changes.length > 3 ||
+    !Array.isArray(input.changes) || input.changes.length < 1 || input.changes.length > (input.action === "save" ? modules.length : 3) ||
     new Set(input.changes.map((item) => item?.module)).size !== input.changes.length ||
     input.changes.some((item) => !item || !isModule(item.module) || !Number.isSafeInteger(item.revision) || item.revision < 0) ||
     (input.scope !== undefined && !entryByKey.get(input.scope)?.appearance?.length)

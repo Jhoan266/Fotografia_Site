@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   effective,
   limits,
-  sectionLabels,
   type Device,
   type DesignElement,
   type Layout,
@@ -114,14 +113,8 @@ export function DesignInspector({
   const pressed = "!border-sand !text-sand";
   return (
     <div className="grid gap-4" aria-label="Propiedades del elemento">
-      <div>
-        <p className="text-xs uppercase tracking-widest text-sand">{sectionLabels[element.section]}</p>
-        <h3 className="mt-1 text-base">{element.label}</h3>
-        <p className="mt-1 text-xs text-white/60">{deviceHint[device]}</p>
-
-      </div>
-
       {children}
+      <p className="mt-1 text-xs text-white/60">{deviceHint[device]}</p>
       {isText && (
         <>
           <div className="grid grid-cols-2 gap-3">

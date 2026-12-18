@@ -1,64 +1,27 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { changeEditorial, changeEditorialBatch } from "@/modules/editorial/actions";
-import { fieldLabel, photoShapes, portfolioTemplates, type Values } from "@/modules/editorial/schema";
-import {
-  designByKey,
-  designElements,
-  imageFields,
-  layoutFromValue,
-  sectionLabels,
-  sectionsOf,
-  type Device,
-  type Layout,
-  type Rule,
-  type Section,
-} from "@/modules/editorial/design";
-import { DesignInspector } from "./DesignInspector";
-import { LivePreview } from "./LivePreview";
-import { MediaLibrary } from "./MediaLibrary";
-import { FontPicker, type Asset } from "./AssetPicker";
-import { PhotoFields } from "./PhotoFields";
-import { PaletteForm } from "./PaletteForm";
+import { canvasSelection, selectionId, selectionPath, type CanvasSelection } from "@/modules/editorial/canvas";
+import { designByKey, designElements, imageFields, layoutFromValue, limits, sectionsOf, type Device, type Layout, type Rule } from "@/modules/editorial/design";
+import { entryByKey } from "@/modules/editorial/pages";
+import type { ModuleKey, Values } from "@/modules/editorial/schema";
 import { isPalette, paletteCSS } from "@/modules/palette/palette";
+import { LivePreview } from "./LivePreview";
+import { StudioInspector, type History, type InspectorTab } from "./StudioInspector";
+import { StudioNav } from "./StudioNav";
+import type { Asset } from "./AssetPicker";
 
-type History = { id: string; revision: number; action: string; date: string };
-type Tab = "text" | "appearance" | "history";
+type DraftRow = { values: Values; revision: number };
+type DraftRows = Record<string, DraftRow>;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const actionLabel: Record<string, string> = { save: "Guardado", publish: "Publicación", restore: "Recuperación" };
-const options: Record<string, [string, string][]> = {
-  publicMode: [["live", "Web completa"], ["coming-soon", "Próximamente"]],
-  contactEnabled: [["true", "Habilitado"], ["false", "Deshabilitado"]],
-};
-
-function textField(key: string, values: Values) {
-  const aliases: Record<string, string> = {
-    "hero.eyebrow": "brand",
-    "hero.title": "tagline",
-    "hero.description": "subtitle",
-    "footer.note": "placeholder",
-    "hero.cta": "ctaWhatsapp",
-    "hero.ctaPortfolio": "ctaPortfolio",
-    "experience.label": "privateLabel",
-    "experience.title": "privateTitle",
-    "experience.body": "privateBody",
-    "services.item1": "items.weddings.title",
-    "services.item2": "items.sessions.title",
-    "services.item3": "items.book.title",
-  };
-  const path = aliases[key] ?? key.slice(key.indexOf(".") + 1);
-  return Object.hasOwn(values, path) ? path : undefined;
-}
+const emptyLayout: Layout = {};
 
 function withRule(layout: Layout, key: string, device: Device, patch: Partial<Record<keyof Rule, unknown>>): Layout {
-  const rule: Record<string, unknown> = { ...layout[key]?.[device] };
-  for (const [prop, value] of Object.entries(patch)) {
-    if (value === undefined) delete rule[prop];
-    else rule[prop] = value;
-  }
+  const rule = { ...layout[key]?.[device], ...patch };
+  const clean = Object.fromEntries(Object.entries(rule).filter(([, value]) => value !== undefined)) as Rule;
   const byDevice = { ...layout[key] };
-  if (Object.keys(rule).length) byDevice[device] = rule as Rule;
+  if (Object.keys(clean).length) byDevice[device] = clean;
   else delete byDevice[device];
   const next = { ...layout };
   if (Object.keys(byDevice).length) next[key] = byDevice;
@@ -68,200 +31,227 @@ function withRule(layout: Layout, key: string, device: Device, patch: Partial<Re
 
 export function PageEditor(props: {
   locale: string;
-  entry: { key: string; label: string; description: string; appearance?: Section[]; global?: boolean };
-  values: Values;
-  revision: number;
-  layoutValue: string | null;
-  layoutRevision: number;
   owner: boolean;
-  history: { text: History[]; layout: History[]; media: History[] };
-  media: { values: Values; revision: number } | null;
-  publishedMedia?: Values;
-  publishedLayout?: string;
+  initialModule: ModuleKey;
+  initialTab: InspectorTab;
+  rows: DraftRows;
+  history: Record<string, History[]>;
+  publishedMedia: Values;
+  publishedLayout: string;
   assets: Asset[];
-  initialTab: Tab;
+  team: ReactNode;
 }) {
   const router = useRouter();
-  const { locale, entry, owner } = props;
-  const hasAppearance = Boolean(entry.appearance?.length);
-  const startLayout = useMemo(() => layoutFromValue(props.layoutValue ?? "{}") ?? {}, [props.layoutValue]);
-
-  const [tab, setTab] = useState<Tab>(props.initialTab === "appearance" && !hasAppearance ? "text" : props.initialTab);
-  const [values, setValues] = useState<Values>(props.values);
-  const [savedValues, setSavedValues] = useState<Values>(props.values);
-  const [baseValues] = useState<Values>(props.values);
-  const [media, setMedia] = useState<Values>(props.media?.values ?? {});
-  const [savedMedia, setSavedMedia] = useState(media);
-  const [mediaRevision, setMediaRevision] = useState(props.media?.revision ?? 0);
-  const [assets, setAssets] = useState(props.assets);
-  const [revision, setRevision] = useState(props.revision);
-  const [layout, setLayout] = useState<Layout>(startLayout);
-  const [savedLayout, setSavedLayout] = useState<Layout>(startLayout);
-  const [layoutRevision, setLayoutRevision] = useState(props.layoutRevision);
+  const { locale, owner } = props;
+  const [saved, setSaved] = useState(props.rows);
+  const [values, setValues] = useState(() => Object.fromEntries(Object.entries(props.rows).map(([key, row]) => [key, row.values])));
+  const [layout, setLayout] = useState(() => layoutFromValue(props.rows.layout.values.layout) ?? emptyLayout);
   const [past, setPast] = useState<Layout[]>([]);
   const [future, setFuture] = useState<Layout[]>([]);
+  const [assets, setAssets] = useState(props.assets);
   const [device, setDevice] = useState<Device>("desktop");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selection, setSelection] = useState<CanvasSelection>(() => (
+    props.initialTab === "appearance"
+      ? canvasSelection(locale, designElements.find((item) => item.section === props.initialModule)?.key, undefined)
+      : undefined
+  ) ?? { module: props.initialModule });
+  const [mode, setMode] = useState<"edit" | "preview">("edit");
+  const [quiet, setQuiet] = useState(false);
+  const [nav, setNav] = useState<"closed" | "hover" | "open">("closed");
+  const [pinned, setPinned] = useState(false);
+  const [inspector, setInspector] = useState(() => props.initialModule !== "hero" || props.initialTab !== "content");
   const [pan, setPan] = useState(false);
-  const [activeField, setActiveField] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState<{ text: string; tone: "ok" | "error" }>({ text: "", tone: "ok" });
+  const [ready, setReady] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [status, setStatus] = useState({ text: "", error: false });
 
   const frame = useRef<HTMLIFrameElement>(null);
-  const fields = useRef<Record<string, HTMLElement | null>>({});
+  const navButton = useRef<HTMLButtonElement>(null);
+  const inspectorButton = useRef<HTMLButtonElement>(null);
   const layoutRef = useRef(layout);
-  layoutRef.current = layout;
-  const deviceRef = useRef(device);
-  deviceRef.current = device;
-  const valuesRef = useRef(values);
-  valuesRef.current = values;
+  const running = useRef(false);
   const coalesce = useRef<{ tag: string; at: number } | null>(null);
   const dragBase = useRef<Layout | null>(null);
+  const lastSent = useRef<{ incarnation: number; values: Record<string, Values> } | null>(null);
+  const pendingReveal = useRef<CanvasSelection | null>(props.initialModule === "hero" ? null : selection);
+  const panels = mode === "edit" && !quiet;
 
-  const dirtyText = !same(values, savedValues);
-  const dirtyLayout = !same(layout, savedLayout);
-  const dirtyMedia = !same(media, savedMedia);
-  const dirty = dirtyText || dirtyLayout || dirtyMedia;
-  const elements = useMemo(() => sectionsOf(designElements, entry.appearance ?? []), [entry.appearance]);
-
-  const publishedLayout = useMemo(() => layoutFromValue(props.publishedLayout ?? "{}") ?? {}, [props.publishedLayout]);
-  const pendingDesign = elements.some(({ key }) => !same(layout[key], publishedLayout[key]));
-  const pendingPhotos = elements.some(({ key }) => {
-    const photo = imageFields[key];
-    return photo && ["Image", "Alt", "AltEn", "AltFr", "Span"].some((suffix) => {
-      const field = photo + suffix;
-      return media[field] !== props.publishedMedia?.[field];
-    });
-  });
+  const layoutValue = JSON.stringify(layout);
+  const savedLayout = layoutFromValue(saved.layout.values.layout) ?? emptyLayout;
+  const changed = Object.keys(values).filter((key) => key === "layout" ? !same(layout, savedLayout) : !same(values[key], saved[key].values));
+  const dirty = changed.length > 0;
+  const say = (text: string, error = false) => setStatus({ text, error });
   const registerAsset = (asset: Asset) => setAssets((current) => [asset, ...current.filter(({ id }) => id !== asset.id)]);
-
-  const say = (text: string, tone: "ok" | "error" = "ok") => setStatus({ text, tone });
-
-  const commit = useCallback((next: Layout, tag?: string) => {
-    const now = Date.now();
-    const merge = Boolean(tag && coalesce.current?.tag === tag && now - coalesce.current.at < 900);
-    coalesce.current = tag ? { tag, at: now } : null;
-    if (!merge) {
-      setPast((p) => [...p.slice(-99), layoutRef.current]);
-      setFuture([]);
-    }
-    setLayout(next);
-  }, []);
-  const undo = () => {
-    const previous = past[past.length - 1];
-    if (!previous) return;
-    setPast(past.slice(0, -1));
-    setFuture([layout, ...future]);
-    setLayout(previous);
-    coalesce.current = null;
-  };
-  const redo = () => {
-    const next = future[0];
-    if (!next) return;
-    setFuture(future.slice(1));
-    setPast([...past, layout]);
-    setLayout(next);
-    coalesce.current = null;
-  };
-
-  // Mensajes de la vista previa: solo de nuestro iframe y mismo origen.
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
-      const data = event.data as { source?: string; type?: string; key?: unknown; x?: unknown; y?: unknown; final?: unknown; text?: unknown; src?: unknown };
-      if (data?.source !== "site-design") return;
-      if (data.type === "ready") setReady(true);
-      const item = typeof data.key === "string" ? elements.find(({ key }) => key === data.key) : undefined;
-      if (item && (data.type === "select" || (data.type === "pick" && item.kind === "image"))) {
-        setQuery("");
-        setSelected(item.key);
-        if (item.kind === "image") setTab("appearance");
-        window.requestAnimationFrame(() => document.getElementById("st-inspector")?.scrollIntoView({ block: "nearest" }));
-        return;
-      }
-      if (data.type === "select" && !item) say("Ese elemento se ajusta desde otra página.", "error");
-      if (data.type === "move" && item && typeof data.x === "number" && Number.isFinite(data.x) && typeof data.y === "number" && Number.isFinite(data.y)) {
-        const clamp = (n: number) => Math.max(-1600, Math.min(1600, Math.round(n)));
-        if (!dragBase.current) dragBase.current = layoutRef.current;
-        const next = withRule(layoutRef.current, item.key, deviceRef.current, { x: clamp(data.x), y: clamp(data.y) });
-        if (data.final) {
-          const base = dragBase.current;
-          dragBase.current = null;
-          setPast((p) => [...p.slice(-99), base]);
-          setFuture([]);
-        }
-        setLayout(next);
-      }
-      if (data.type === "focal" && item && item.kind === "image" && typeof data.x === "number" && Number.isFinite(data.x) && typeof data.y === "number" && Number.isFinite(data.y)) {
-        const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-        if (!dragBase.current) dragBase.current = layoutRef.current;
-        const next = withRule(layoutRef.current, item.key, deviceRef.current, { focalX: clamp(data.x), focalY: clamp(data.y) });
-        if (data.final) {
-          const base = dragBase.current;
-          dragBase.current = null;
-          setPast((p) => [...p.slice(-99), base]);
-          setFuture([]);
-        }
-        setLayout(next);
-      }
-      if (data.type === "pick") {
-        const current = valuesRef.current;
-        const needle = typeof data.src === "string" && data.src ? data.src : typeof data.text === "string" ? data.text.trim() : "";
-        if (!needle && !item) return;
-        const hit =
-          (item ? textField(item.key, current) : undefined) ??
-          Object.keys(current).find((k) => baseValues[k] === needle || current[k] === needle) ??
-          Object.keys(current).find((k) => baseValues[k] && needle.includes(baseValues[k]) && baseValues[k].length > 3);
-        if (hit) {
-          setActiveField(hit);
-          setQuery("");
-          window.setTimeout(() => {
-            const el = fields.current[hit];
-            el?.scrollIntoView({ block: "center", behavior: "smooth" });
-            el?.focus({ preventScroll: true });
-          }, 50);
-        } else say("Ese texto o foto se edita en otra página. Por ejemplo, los enlaces del menú y del pie están en «Menú» y el nombre de la marca en «Inicio». Elígela en el menú de la izquierda.", "error");
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [elements, baseValues]);
+  const setModule = (module: ModuleKey, next: Values) => setValues((current) => ({ ...current, [module]: next }));
+  const setField = (module: ModuleKey, field: string, value: string) => setValues((current) => ({ ...current, [module]: { ...current[module], [field]: value } }));
 
   const post = useCallback((message: Record<string, unknown>) => {
     frame.current?.contentWindow?.postMessage({ source: "site-design", ...message }, window.location.origin);
   }, []);
+
   useEffect(() => {
-    if (ready) post({ type: "mode", mode: tab === "appearance" ? "appearance" : "text" });
-  }, [tab, ready, post]);
+    const width = window.innerWidth;
+    if (width < 1080) setDevice(width < 650 ? "mobile" : "tablet");
+    else setInspector(true);
+    post({ type: "init" });
+  }, [post]);
+
+  const applyLayout = useCallback((next: Layout) => {
+    layoutRef.current = next;
+    setLayout(next);
+  }, []);
+
+  const commit = (next: Layout, tag?: string) => {
+    if (same(next, layoutRef.current)) return;
+    const now = Date.now();
+    const previous = coalesce.current;
+    const merge = tag && previous?.tag === tag && now - previous.at < 900;
+    coalesce.current = tag ? { tag, at: now } : null;
+    const base = layoutRef.current;
+    if (!merge) {
+      setPast((items) => [...items.slice(-99), base]);
+      setFuture([]);
+    }
+    applyLayout(next);
+  };
+
+  function moveHistory(direction: "undo" | "redo") {
+    const target = direction === "undo" ? past.at(-1) : future[0];
+    if (!target) return;
+    if (direction === "undo") {
+      setPast(past.slice(0, -1));
+      setFuture([layout, ...future]);
+    } else {
+      setPast([...past, layout]);
+      setFuture(future.slice(1));
+    }
+    coalesce.current = null;
+    applyLayout(target);
+  }
+
+  const closeNav = useCallback(() => {
+    setNav("closed");
+    setPinned(false);
+    navButton.current?.focus();
+  }, []);
+  const closeInspector = useCallback(() => {
+    setInspector(false);
+    inspectorButton.current?.focus();
+  }, []);
+
+  const closePanel = useCallback(() => {
+    if (panels && nav !== "closed") closeNav();
+    else if (panels && inspector) closeInspector();
+  }, [panels, nav, inspector, closeNav, closeInspector]);
+
+  const select = useCallback((target: CanvasSelection, reveal: boolean) => {
+    if (selectionId(selection) !== selectionId(target)) {
+      setSelection(target);
+      setPan(false);
+    }
+    setInspector(true);
+    if (!pinned) setNav("closed");
+    if (reveal) {
+      if (!ready) pendingReveal.current = target;
+      else post({ type: "reveal", key: target.key, path: selectionPath(target), section: target.module });
+    }
+  }, [selection, pinned, ready, post]);
+
   useEffect(() => {
-    if (ready) post({ type: "panmode", on: pan && tab === "appearance" });
-  }, [pan, tab, ready, post]);
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
+      const data = event.data;
+      if (data?.source !== "site-design") return;
+      if (data.type === "ready") {
+        setReady((version) => version + 1);
+        return;
+      }
+      if (data.type === "escape") return closePanel();
+      if (mode !== "edit" || restoring) return;
+      if (data.type === "select") {
+        const target = canvasSelection(locale, data.key, data.path);
+        if (target) {
+          select(target, false);
+          if (data.keyboard === true && panels) requestAnimationFrame(() => {
+            document.getElementById("st-inspector-title")?.focus({ preventScroll: true });
+          });
+        }
+        return;
+      }
+      if (data.type === "drag-cancel") {
+        if (dragBase.current) applyLayout(dragBase.current);
+        dragBase.current = null;
+        return;
+      }
+      const element = typeof data.key === "string" ? designByKey.get(data.key) : undefined;
+      if (!element || !["move", "focal"].includes(data.type) || !Number.isFinite(data.x) || !Number.isFinite(data.y)) return;
+      const focal = data.type === "focal";
+      if (focal && element.kind !== "image") return;
+      const [min, max] = focal ? limits.focalX : limits.x;
+      const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n)));
+      const base = dragBase.current ?? layoutRef.current;
+      dragBase.current = base;
+      const next = withRule(layoutRef.current, element.key, device, focal ? { focalX: clamp(data.x), focalY: clamp(data.y) } : { x: clamp(data.x), y: clamp(data.y) });
+      applyLayout(next);
+      if (data.final === true) {
+        dragBase.current = null;
+        coalesce.current = null;
+        if (!same(next, base)) {
+          setPast((items) => [...items.slice(-99), base]);
+          setFuture([]);
+        }
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [locale, device, mode, panels, restoring, select, applyLayout, closePanel]);
+
+  useEffect(() => {
+    if (!ready) return;
+    post({ type: "mode", mode });
+    if (mode !== "edit" && dragBase.current) {
+      applyLayout(dragBase.current);
+      dragBase.current = null;
+    }
+  }, [mode, ready, post, applyLayout]);
+  useEffect(() => {
+    if (ready) post({ type: "panmode", on: pan && mode === "edit", key: selection.key });
+  }, [pan, mode, selection.key, ready, post]);
   useEffect(() => {
     if (ready) post({ type: "layout", layout, device });
   }, [layout, device, ready, post]);
   useEffect(() => {
-    if (ready) post({ type: "select", key: selected });
-  }, [selected, ready, post]);
+    if (!ready) return;
+    post({ type: "select", key: selection.key, path: selectionPath(selection) });
+    const target = pendingReveal.current;
+    if (target) {
+      post({ type: "reveal", key: target.key, path: selectionPath(target), section: target.module });
+      pendingReveal.current = null;
+    }
+  }, [selection, ready, post]);
   useEffect(() => {
-    if (ready) post({ type: "content", module: entry.key, values });
-  }, [values, entry.key, ready, post]);
+    const node = frame.current;
+    if (!node || !ready || !panels || !inspector) return;
+    const narrow = window.matchMedia("(max-width: 760px)");
+    const observer = new ResizeObserver(() => {
+      if (narrow.matches) post({ type: "ensure-visible", key: selection.key, path: selectionPath(selection) });
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [selection, ready, panels, inspector, post]);
   useEffect(() => {
-    if (ready && props.media) post({ type: "content", module: "media", values: media });
-  }, [media, props.media, ready, post]);
+    if (!ready) return;
+    const previous = lastSent.current?.incarnation === ready ? lastSent.current.values : {};
+    for (const [module, next] of Object.entries(values)) {
+      if (module === "layout" || module === "palette" || previous[module] === next) continue;
+      post({ type: "content", module, values: next });
+    }
+    lastSent.current = { incarnation: ready, values };
+  }, [ready, values, post]);
   useEffect(() => {
-    if (ready) post({ type: "section", section: entry.appearance?.[0] });
-  }, [ready, entry.appearance, post]);
-
-  // Paleta: se aplica al instante a este panel y a la vista previa.
-  useEffect(() => {
-    if (entry.key !== "palette" || !isPalette(values)) return;
-    const css = paletteCSS(values);
-    const own = document.getElementById("palette-draft");
-    if (own) own.textContent = css;
-    if (ready) post({ type: "palette", css });
-  }, [values, entry.key, ready, post]);
+    if (ready && isPalette(values.palette)) post({ type: "palette", css: paletteCSS(values.palette) });
+  }, [values.palette, ready, post]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -270,8 +260,9 @@ export function PageEditor(props: {
       event.returnValue = "";
     };
     const leave = (event: MouseEvent) => {
-      const link = (event.target as Element).closest("a");
-      if (link && !link.closest("[data-st-safe]") && !confirm("Hay cambios sin guardar. ¿Salir de esta página?")) event.preventDefault();
+      if (event.target instanceof Element && event.target.closest("a[href]:not([href^='#'])") && !confirm("Hay cambios sin guardar. ¿Salir del estudio?")) {
+        event.preventDefault();
+      }
     };
     window.addEventListener("beforeunload", warn);
     document.addEventListener("click", leave, true);
@@ -281,291 +272,185 @@ export function PageEditor(props: {
     };
   }, [dirty]);
 
-  async function call(module: string, action: "save" | "publish" | "restore", rev: number, payload?: Values, historyId?: string) {
-    return changeEditorial({ locale: entry.global ? "es" : locale, module, revision: rev, action, values: payload, historyId });
+  function pendingFor(module: ModuleKey) {
+    const elements = sectionsOf(designElements, entryByKey.get(module)?.appearance ?? []);
+    const published = layoutFromValue(props.publishedLayout) ?? emptyLayout;
+    return {
+      layout: elements.some(({ key }) => !same(layout[key], published[key])),
+      media: elements.some(({ key }) => imageFields[key] && ["Image", "Alt", "AltEn", "AltFr", "Span"].some((suffix) => {
+        const field = imageFields[key] + suffix;
+        return values.media[field] !== props.publishedMedia[field];
+      })),
+    };
   }
 
-  async function save() {
-    const changes = [
-      ...(dirtyText ? [{ module: entry.key, revision, values }] : []),
-      ...(dirtyLayout ? [{ module: "layout", revision: layoutRevision, values: { layout: JSON.stringify(layout) } }] : []),
-      ...(dirtyMedia ? [{ module: "media", revision: mediaRevision, values: media }] : []),
-    ];
-    const next = { rev: revision, layRev: layoutRevision, mediaRev: mediaRevision };
-    if (!changes.length) return next;
-    const result = await changeEditorialBatch({ locale: entry.global ? "es" : locale, action: "save", changes });
-    if (!result.ok) { say(result.error, "error"); return null; }
-    if (dirtyText) {
-      next.rev = result.revisions[entry.key];
-      setRevision(next.rev);
-      setSavedValues(values);
+  function canPublish(module: ModuleKey) {
+    const pending = pendingFor(module);
+    return saved[module].revision > 0 || changed.includes(module) || pending.layout || pending.media;
+  }
+
+  async function save(): Promise<DraftRows | null> {
+    if (!changed.length) return saved;
+    const changes = changed.map((module) => ({
+      module, revision: saved[module].revision, values: module === "layout" ? { layout: layoutValue } : values[module],
+    }));
+    const result = await changeEditorialBatch({ locale, action: "save", changes });
+    if (!result.ok) {
+      say(result.error, true);
+      return null;
     }
-    if (dirtyLayout) {
-      next.layRev = result.revisions.layout;
-      setLayoutRevision(next.layRev);
-      setSavedLayout(layout);
-    }
-    if (dirtyMedia) {
-      next.mediaRev = result.revisions.media;
-      setMediaRevision(next.mediaRev);
-      setSavedMedia(media);
-    }
+    const next = { ...saved };
+    for (const item of changes) next[item.module] = { values: item.values, revision: result.revisions[item.module] };
+    setSaved(next);
     return next;
   }
 
-  async function publish() {
-    if (!confirm("¿Publicar los cambios de esta página en la web pública?")) return;
+  async function write(operation: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     try {
-      const saved = await save();
-      if (!saved) return;
-      const changes = [
-        ...(saved.rev > 0 ? [{ module: entry.key, revision: saved.rev }] : []),
-        ...(pendingDesign ? [{ module: "layout", revision: saved.layRev }] : []),
-        ...(pendingPhotos ? [{ module: "media", revision: saved.mediaRev }] : []),
-      ];
-      if (changes.length) {
-        const r = await changeEditorialBatch({ locale: entry.global ? "es" : locale, action: "publish", scope: hasAppearance ? entry.key : undefined, changes });
-        if (!r.ok) { say(r.error, "error"); return; }
-        setRevision(r.revisions[entry.key] ?? saved.rev);
-        setLayoutRevision(r.revisions.layout ?? saved.layRev);
-        setMediaRevision(r.revisions.media ?? saved.mediaRev);
-      }
-      say("Página publicada.");
+      await operation();
+    } catch {
+      say("No se pudo completar la operación. Puedes descargar el borrador.", true);
+      setRestoring(false);
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
+
+  function saveClick() {
+    void write(async () => {
+      if (!await save()) return;
+      say("Borrador guardado.");
       router.refresh();
-    } catch {
-      say("No se pudo conectar. Tus cambios siguen aquí.", "error");
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
-  async function saveClick() {
-    setBusy(true);
-    try {
-      if (await save()) {
-        say("Borrador guardado.");
+  function publish(module: ModuleKey) {
+    const entry = entryByKey.get(module)!;
+    if (!owner || !confirm(`¿Publicar «${entry.label}» en la web pública? Los cambios pendientes se guardarán como borrador antes de publicar.`)) return;
+    const pending = pendingFor(module);
+    void write(async () => {
+      const next = await save();
+      if (!next) return;
+      const changes = [
+        ...(next[module].revision > 0 ? [{ module, revision: next[module].revision }] : []),
+        ...(pending.layout ? [{ module: "layout", revision: next.layout.revision }] : []),
+        ...(pending.media ? [{ module: "media", revision: next.media.revision }] : []),
+      ];
+      const result = await changeEditorialBatch({ locale, action: "publish", scope: entry.appearance?.length ? module : undefined, changes });
+      if (!result.ok) {
+        say(result.error, true);
         router.refresh();
+        return;
       }
-    } catch {
-      say("No se pudo conectar. Puedes descargar tus cambios.", "error");
-    } finally {
-      setBusy(false);
-    }
+      setSaved(Object.fromEntries(Object.entries(next).map(([key, row]) => [key, { ...row, revision: result.revisions[key] ?? row.revision }])));
+      say(`«${entry.label}» publicado.`);
+      router.refresh();
+    });
   }
 
-  async function restore(module: string, rev: number, historyId: string) {
-    if (!confirm("¿Recuperar esta revisión como borrador?")) return;
-    setBusy(true);
-    try {
-      const r = await call(module, "restore", rev, undefined, historyId);
-      if (!r.ok) { say(r.error ?? "No se pudo recuperar.", "error"); return; }
-      location.reload();
-    } finally {
-      setBusy(false);
-    }
+  function restore(module: ModuleKey, id: string) {
+    if (!owner || dirty || !confirm("¿Recuperar esta revisión como borrador?")) return;
+    void write(async () => {
+      setRestoring(true);
+      const result = await changeEditorial({ locale, module, revision: saved[module].revision, action: "restore", historyId: id });
+      if (!result.ok) {
+        say(result.error ?? "No se pudo recuperar.", true);
+        setRestoring(false);
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("module", selection.module);
+      url.searchParams.set("tab", "history");
+      window.location.replace(url);
+    });
   }
 
   function download() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ locale, module: entry.key, revision, values, layout, ...(props.media ? { media, mediaRevision } : {}) }, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = entry.key + "-borrador.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    const modules = Object.fromEntries(Object.entries(values).map(([key, fields]) => [
+      key, { revision: saved[key].revision, values: key === "layout" ? { layout: layoutValue } : fields },
+    ]));
+    const blob = new Blob([JSON.stringify({ locale, modules }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `fotografia-${locale}-borrador.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const shown = Object.keys(values).filter((key) => fieldLabel(key).toLowerCase().includes(query.toLowerCase()));
-  const groups = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return (entry.appearance ?? []).map((section) => ({
-      section,
-      items: elements.filter((e) => e.section === section && (!needle || e.label.toLowerCase().includes(needle))),
-    })).filter((g) => g.items.length);
-  }, [elements, entry.appearance, query]);
-  const element = selected ? designByKey.get(selected) : undefined;
-  const selectedPhoto = element && imageFields[element.key];
-  const selectedText = element?.kind === "text" ? textField(element.key, values) : undefined;
-  const hint = tab === "appearance" ? "Pulsa un elemento para ajustarlo y arrástralo para moverlo" : "Pulsa un texto o una foto para editarlo";
-  const tabs: [Tab, string][] = [["text", entry.key === "media" ? "Imágenes" : entry.key === "palette" ? "Colores" : "Textos e imágenes"], ...(hasAppearance ? ([["appearance", "Apariencia"]] as [Tab, string][]) : []), ["history", "Historial"]];
-  const revisionText = `Revisión ${revision}${hasAppearance ? ` · Apariencia ${layoutRevision}` : ""}`;
-
   return (
-    <div className="st-content">
-      <div className="st-head">
-        <div>
-          <p className="st-eyebrow">Estudio / {entry.label}</p>
-          <h1 className="st-title">
-            {entry.label}
-            <span className="st-badge">{dirty ? "Cambios sin guardar" : "Borrador"}</span>
-          </h1>
-          <p className="st-lead">{entry.description}</p>
+    <main className="st-root st-workspace" data-panels={panels} onKeyDown={(event) => {
+      if (event.key === "Escape" && !event.defaultPrevented) closePanel();
+    }}>
+      <a className="st-skip" href="#st-canvas">Saltar al lienzo</a>
+      <header className="st-workspace-bar">
+        <h1>Estudio <span>Fotografía</span></h1>
+        {mode === "edit" && (
+          <div className="st-workspace-panels" aria-label="Paneles" role="group">
+            {panels && <>
+              <button ref={navButton} type="button" className="st-canvas-button" aria-expanded={nav !== "closed"} aria-controls="st-structure" onClick={() => nav === "open" ? closeNav() : setNav("open")}>Estructura</button>
+              <button ref={inspectorButton} type="button" className="st-canvas-button" aria-expanded={inspector} aria-controls="st-properties" onClick={() => setInspector(!inspector)}>Propiedades</button>
+            </>}
+            <button type="button" className="st-canvas-button" aria-pressed={quiet} onClick={() => setQuiet(!quiet)}>{quiet ? "Mostrar paneles" : "Ocultar paneles"}</button>
+          </div>
+        )}
+        <div className="st-workspace-mode" role="group" aria-label="Modo del lienzo">
+          <button type="button" className="st-canvas-button" aria-pressed={mode === "edit"} onClick={() => setMode("edit")}>Editar</button>
+          <button type="button" className="st-canvas-button" aria-pressed={mode === "preview"} onClick={() => setMode("preview")}>Previsualizar</button>
         </div>
-        <a className="st-btn ghost" data-st-safe href={`/${locale}/studio/present`}>
-          Presentar web ↗
-        </a>
-      </div>
-
-      <ol className="st-steps" aria-label="Cómo editar">
-        <li><b>1</b> Elige una parte</li>
-        <li><b>2</b> Cambia el texto, la foto o su apariencia</li>
-        <li><b>3</b> Guarda y publica</li>
-      </ol>
-
-      <div className="st-tabs">
-        <div className="st-tablist" role="tablist" aria-label="Herramientas de edición">
-          {tabs.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className="st-tab" onClick={() => setTab(id)}>
-              {label}
+        <div className="st-workspace-save">
+          <span className="st-workspace-state"><span className="st-dot" data-dirty={dirty} />{dirty ? "Cambios sin guardar" : "Borrador"}</span>
+          <button type="button" className="st-btn st-save-button" disabled={busy || !dirty} onClick={saveClick}>Guardar borrador</button>
+        </div>
+      </header>
+      <div className="st-workspace-body" data-inspecting={panels && inspector} inert={restoring}>
+        <LivePreview
+          ref={frame} locale={locale} device={device} onDevice={setDevice} ready={ready > 0}
+          onLoad={() => post({ type: "init" })}
+          hint={mode === "preview" ? "Vista previa interactiva" : "Selecciona un elemento del lienzo"}
+          tools={mode === "edit" && <>
+            <button type="button" className="st-canvas-button st-icon" disabled={!past.length} aria-label="Deshacer diseño" onClick={() => moveHistory("undo")}>↶</button>
+            <button type="button" className="st-canvas-button st-icon" disabled={!future.length} aria-label="Rehacer diseño" onClick={() => moveHistory("redo")}>↷</button>
+            <button type="button" className="st-canvas-button st-download" aria-label="Descargar borrador" title="Descargar borrador" onClick={download}>
+              <span className="st-download-icon" aria-hidden="true">↓</span>
+              <span className="st-download-label">Descargar borrador</span>
             </button>
-          ))}
-        </div>
-        <div className="st-tools">
-          {hasAppearance && (
-            <>
-              <button type="button" className="st-btn ghost small" onClick={undo} disabled={!past.length} aria-label="Deshacer diseño">↶ Deshacer</button>
-              <button type="button" className="st-btn ghost small" onClick={redo} disabled={!future.length} aria-label="Rehacer diseño">↷ Rehacer</button>
-            </>
-          )}
-          <span>{revisionText}</span>
-          <button type="button" className="st-btn ghost small" onClick={download}>Descargar borrador</button>
-        </div>
+          </>}
+        />
+        {panels && <div className="st-edge-trigger" aria-hidden="true" onPointerEnter={(event) => {
+          if (event.pointerType === "mouse" && nav === "closed") setNav("hover");
+        }} />}
+        <aside id="st-structure" className="st-drawer st-structure" hidden={!panels || nav === "closed"} aria-labelledby="st-structure-title"
+          onPointerLeave={() => { if (nav === "hover" && !pinned) setNav("closed"); }}
+          onFocusCapture={() => { if (nav === "hover") setNav("open"); }}>
+          <StudioNav locale={locale} owner={owner} selection={selection} pinned={pinned}
+            onPin={() => { setPinned(!pinned); setNav("open"); }} onClose={closeNav}
+            onSelect={(target) => {
+              select(target, true);
+              if (!pinned) inspectorButton.current?.focus();
+            }} team={props.team} />
+        </aside>
+        <aside id="st-properties" className="st-drawer st-properties" hidden={!panels || !inspector} aria-labelledby="st-inspector-title">
+          <StudioInspector
+            key={selectionId(selection)} selection={selection} initialTab={selection.module === props.initialModule && !selection.key && !selection.content ? props.initialTab : "content"}
+            values={values} revisions={Object.fromEntries(Object.entries(saved).map(([key, row]) => [key, row.revision]))} history={props.history}
+            owner={owner} busy={busy} dirty={dirty} layout={layout} device={device} pan={pan} assets={assets}
+            onClose={closeInspector} onPan={setPan} onChange={setField} onValues={setModule} onUpload={registerAsset}
+            onRule={(key, patch) => commit(withRule(layoutRef.current, key, device, patch), `${key}:${device}:${Object.keys(patch).join()}`)}
+            onReset={(key) => {
+              const next = { ...layoutRef.current };
+              delete next[key];
+              commit(next);
+            }}
+            onRestore={restore} onPublish={publish} canPublish={canPublish} onStatus={say}
+          />
+        </aside>
       </div>
-      <p role="status" className="st-status" data-tone={status.tone}>{status.text}</p>
-
-      {tab === "history" ? (
-        <div className="st-split" style={{ gridTemplateColumns: "1fr" }}>
-          <div className="st-panel st-panel-pad st-history">
-            {([["Textos e imágenes", entry.key, revision, props.history.text], ...(hasAppearance ? [["Apariencia", "layout", layoutRevision, props.history.layout], ["Fotografías", "media", mediaRevision, props.history.media]] : [])] as [string, string, number, History[]][]).map(([title, module, rev, rows]) => (
-              <section key={module}>
-                <h2 className="st-section-h" style={{ marginTop: 0 }}>{title}</h2>
-                {!rows.length && <p>Aún no hay revisiones.</p>}
-                {rows.map((item) => (
-                  <div className="row" key={item.id}>
-                    <span>Revisión {item.revision} · {actionLabel[item.action] ?? item.action} · {item.date}</span>
-                    {owner && <button className="st-btn ghost small" disabled={busy || dirty} onClick={() => void restore(module, rev, item.id)}>Recuperar como borrador</button>}
-                  </div>
-                ))}
-              </section>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="st-split">
-          <div className="st-panel st-form st-panel-pad">
-            {entry.key === "palette" ? (
-              <PaletteForm values={values} onChange={setValues} />
-            ) : tab === "text" ? (
-              <>
-                <p className="st-eyebrow">Dale tu voz</p>
-                <h2>¿Qué quieres cambiar?</h2>
-                <p style={{ color: "var(--st-muted)", fontSize: 14 }}>Haz el cambio aquí o pulsa un texto o una foto en la vista de la derecha. Los cambios se ven al instante.</p>
-                <label>
-                  <span>Buscar un texto o una foto</span>
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar…" />
-                </label>
-                {shown.map((key) => {
-                  if (entry.key === "design") {
-                    return <FontPicker key={key} label={fieldLabel(key)} value={values[key]} assets={assets} onUpload={registerAsset} onChange={(font) => setValues((current) => ({ ...current, [key]: font ?? "inherit" }))} />;
-                  }
-                  const select = entry.key === "launch" ? options[key] : key === "template" ? portfolioTemplates : key.endsWith("Span") && entry.key === "media" ? photoShapes : null;
-                  return (
-                    <label key={key} data-active={activeField === key}>
-                      <span>{fieldLabel(key)}</span>
-                      {select ? (
-                        <select ref={(el) => { fields.current[key] = el; }} value={values[key]} onChange={(e) => setValues((c) => ({ ...c, [key]: e.target.value }))} onFocus={() => setActiveField(key)}>
-                          {select.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                        </select>
-                      ) : (
-                        <textarea ref={(el) => { fields.current[key] = el; }} maxLength={4000} value={values[key]} onChange={(e) => setValues((c) => ({ ...c, [key]: e.target.value }))} onFocus={() => setActiveField(key)} />
-                      )}
-                    </label>
-                  );
-                })}
-                {!shown.length && <p>No hay campos con ese nombre.</p>}
-              </>
-            ) : (
-              <div className="st-appearance">
-                <div>
-                  <p className="st-eyebrow">Apariencia</p>
-                  <h2>Ajusta cada elemento</h2>
-                </div>
-                {entry.key === "portfolio" && (
-                  <label>
-                    <span>Plantilla del portafolio</span>
-                    <select value={values.template} onChange={(event) => setValues((current) => ({ ...current, template: event.target.value }))}>
-                      {portfolioTemplates.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-                    </select>
-                    <small>{portfolioTemplates.find(([id]) => id === values.template)?.[2]}</small>
-                  </label>
-                )}
-                <input type="search" aria-label="Buscar elemento" placeholder="Buscar elemento…" value={query} onChange={(e) => setQuery(e.target.value)} />
-                <div className="st-elements">
-                  {groups.map((g) => (
-                    <div key={g.section}>
-                      <h3>{sectionLabels[g.section]}</h3>
-                      {g.items.map((item) => (
-                        <button key={item.key} type="button" aria-pressed={selected === item.key} onClick={() => setSelected(item.key)} style={{ width: "100%", marginTop: 4 }}>
-                          {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                {element ? (
-                  <div id="st-inspector">
-                  <DesignInspector
-                    key={element.key + device}
-                    assets={assets}
-                    onUpload={registerAsset}
-                    element={element}
-                    layout={layout}
-                    device={device}
-                    pan={pan}
-                    onPan={setPan}
-                    onRule={(patch) => commit(withRule(layoutRef.current, element.key, device, patch), `${element.key}:${device}:${Object.keys(patch).join()}`)}
-                    onReset={() => {
-                      const next = { ...layout };
-                      delete next[element.key];
-                      commit(next);
-                    }}
-                  >
-                    {selectedText && <label>
-                      <span>{fieldLabel(selectedText)}</span>
-                      <textarea maxLength={4000} value={values[selectedText]} onChange={(event) => {
-                        const value = event.target.value;
-                        setValues((current) => ({ ...current, [selectedText]: value }));
-                      }} />
-                    </label>}
-                    {selectedPhoto && (
-                      <PhotoFields photo={selectedPhoto} values={media} assets={assets} onUpload={registerAsset}
-                        showShape={element.section === "portfolio"}
-                        onChange={(field, value) => setMedia((current) => ({ ...current, [field]: value }))} />
-                    )}
-                  </DesignInspector>
-                  </div>
-                ) : (
-                  <p style={{ color: "var(--st-muted)", fontSize: 14 }}>Selecciona un elemento en la vista previa o en la lista.</p>
-                )}
-              </div>
-            )}
-          </div>
-          <LivePreview ref={frame} locale={locale} device={device} onDevice={setDevice} ready={ready} hint={hint} />
-        </div>
-      )}
-
-      {entry.key === "media" && tab === "text" && <MediaLibrary assets={assets.filter(({ mime }) => mime.startsWith("image/"))} onStatus={(t) => say(t)} />}
-
-      <div className="st-bar" role="region" aria-label="Guardar y publicar">
-        <div>
-          <strong><span className="st-dot" data-dirty={dirty} />{dirty ? "Cambios sin guardar" : "Todo en su sitio"}</strong>
-          <small>{owner ? "Propietario · puedes editar y publicar" : "Diseñador · puedes editar y guardar borradores"}</small>
-        </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button type="button" className="st-btn ghost" disabled={busy || !dirty} onClick={() => void saveClick()}>Guardar borrador</button>
-          {owner && <button type="button" className="st-btn" disabled={busy || (!dirty && revision === 0 && !pendingDesign && !pendingPhotos)} onClick={() => void publish()}>Publicar</button>}
-        </div>
-      </div>
-    </div>
+      <div className="st-workspace-feedback" role="status" data-error={status.error}>{status.text}</div>
+    </main>
   );
 }

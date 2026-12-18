@@ -2,15 +2,10 @@
 import { useEffect, useRef } from "react";
 import { designByKey, designCSS, effective, parseLayout, type Device, type Layout } from "@/modules/editorial/design";
 
-const EDITOR_CSS = `
-html[data-st-mode] #editorial-page *{animation:none!important}
-html[data-st-mode=appearance] #editorial-page [data-design-key]{cursor:move;-webkit-user-select:none;user-select:none}
-html[data-st-mode=appearance] #editorial-page [data-design-key]:hover{outline:1px dashed rgba(75,113,71,.95);outline-offset:3px}
-html[data-st-pan] #editorial-page [data-design-key] img,html[data-st-pan] #editorial-page img[data-design-key]{cursor:grab;touch-action:none}
-html[data-st-mode=text] #editorial-page :is(h1,h2,h3,h4,p,li,figcaption,small,button,a,span,img,strong):hover{outline:1px dashed rgba(75,113,71,.95);outline-offset:2px;cursor:pointer}
-`;
+const editable = "[data-design-key], [data-content-key]";
 const sectionAnchors: Record<string, string> = {
   hero: "public-hero-title",
+  nav: "public-header",
   services: "servicios",
   portfolio: "portafolio",
   experience: "galeria-privada",
@@ -19,60 +14,132 @@ const sectionAnchors: Record<string, string> = {
   contact: "contacto",
   footer: "pie-de-pagina",
 };
-const esc = (value: string) => CSS.escape(value);
+const editorCSS = `
+html[data-st-mode=edit]{scroll-padding-block:var(--studio-header-height,0px) 4px}
+html[data-st-mode=edit] #editorial-page *{animation:none!important}
+html[data-st-mode=edit] #editorial-page :is(${editable}){cursor:pointer}
+html[data-st-mode=edit] #editorial-page :is(${editable}):is(:hover,:focus-visible){outline:1px dashed #315c49;outline-offset:3px}
+html[data-st-mode=edit] #editorial-page [data-st-selected=true]{outline:2px solid #337958!important;outline-offset:3px}
+html[data-st-mode=edit] #editorial-page [data-st-pan=true]{cursor:grab;touch-action:none}
+`;
 
-/**
- * Puente entre la vista previa y el estudio. Solo acepta mensajes de la ventana que
- * contiene el iframe y de nuestro propio origen. Nunca guarda ni publica nada.
- */
+type Drag = {
+  pointer: number;
+  key: string;
+  target: HTMLElement;
+  sx: number;
+  sy: number;
+  bx: number;
+  by: number;
+  moved: boolean;
+  focal?: { x: number; y: number };
+};
+
+/** El iframe solo intercambia datos con su ventana contenedora y del mismo origen. */
 export function DesignBridge({ layout, onContent }: { layout: Layout; onContent: (module: string, values: Record<string, string>) => void }) {
-  const current = useRef<Layout>(layout);
-  const selected = useRef<string | null>(null);
-  const device = useRef<Device>("desktop");
-  const mode = useRef<"text" | "appearance">("text");
-  const pan = useRef(false);
+  const current = useRef(layout);
 
   useEffect(() => {
+    const page = document.getElementById("editorial-page");
+    if (!page) return;
     const live = document.getElementById("site-design-live");
     const chrome = document.createElement("style");
-    const mark = document.createElement("style");
-    chrome.textContent = EDITOR_CSS;
-    document.head.append(chrome, mark);
-    document.documentElement.dataset.stMode = mode.current;
+    chrome.textContent = editorCSS;
+    document.head.append(chrome);
+    const header = page.querySelector<HTMLElement>("#public-header");
+    const headerObserver = new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--studio-header-height", `${header?.offsetHeight ?? 0}px`);
+    });
+    if (header) headerObserver.observe(header);
+    let device: Device = "desktop";
+    let mode = "edit";
+    let selected: HTMLElement[] = [];
+    let selection: { key?: string; path?: string } = {};
+    let panKey: string | undefined;
+    let drag: Drag | null = null;
+    let dragged = false;
+    let lastPicked: HTMLElement | undefined;
+    document.documentElement.dataset.stMode = mode;
 
-    const paint = () => {
-      mark.textContent =
-        selected.current && mode.current === "appearance"
-          ? `#editorial-page [data-design-key="${esc(selected.current)}"]{outline:2px solid #4b7147!important;outline-offset:3px}`
-          : "";
-    };
     const send = (message: Record<string, unknown>) =>
       window.parent.postMessage({ source: "site-design", ...message }, window.location.origin);
 
+    function find(key: unknown, path: unknown) {
+      if (typeof key === "string" && designByKey.has(key)) {
+        return Array.from(page!.querySelectorAll<HTMLElement>(`[data-design-key="${CSS.escape(key)}"]`));
+      }
+      if (typeof path === "string" && path.length <= 160) {
+        return Array.from(page!.querySelectorAll<HTMLElement>(`[data-content-key="${CSS.escape(path)}"]`));
+      }
+      return [];
+    }
+
+    function paint() {
+      for (const element of selected) delete element.dataset.stSelected;
+      selected = find(selection.key, selection.path);
+      if (mode === "edit") for (const element of selected) element.dataset.stSelected = "true";
+    }
+
+    function enhanceNodes() {
+      for (const element of page!.querySelectorAll<HTMLElement>(editable)) {
+        if (mode === "edit" && !element.closest("a,button,input,select,textarea,[tabindex],[aria-hidden=true]")) {
+          element.tabIndex = 0;
+          element.dataset.stTab = "true";
+        }
+      }
+      for (const element of page!.querySelectorAll<HTMLElement>("[data-st-pan]")) delete element.dataset.stPan;
+      if (mode === "edit" && panKey) for (const element of find(panKey, undefined)) element.dataset.stPan = "true";
+      paint();
+    }
+
+    function clearKeyboardStops() {
+      for (const element of page!.querySelectorAll("[data-st-tab]")) {
+        element.removeAttribute("tabindex");
+        element.removeAttribute("data-st-tab");
+      }
+    }
+
+    function cancelDrag() {
+      if (drag?.moved) send({ type: "drag-cancel" });
+      drag = null;
+      dragged = false;
+    }
+
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
-      const data = event.data as { source?: string; type?: string; layout?: unknown; key?: unknown; device?: unknown; mode?: unknown; section?: unknown; module?: unknown; values?: unknown; css?: unknown };
+      const data = event.data;
       if (data?.source !== "site-design") return;
-      if (data.type === "mode" && (data.mode === "text" || data.mode === "appearance")) {
-        mode.current = data.mode;
-        document.documentElement.dataset.stMode = data.mode;
-        paint();
+      if (data.type === "init") send({ type: "ready" });
+      if (data.type === "mode" && (data.mode === "edit" || data.mode === "preview")) {
+        const returningToEdit = mode === "preview" && data.mode === "edit";
+        mode = data.mode;
+        document.documentElement.dataset.stMode = mode;
+        if (mode === "preview") {
+          clearKeyboardStops();
+          cancelDrag();
+        } else if (returningToEdit) {
+          page.querySelector<HTMLDialogElement>("dialog[open]")?.close();
+          document.getElementById("portafolio")?.dispatchEvent(new Event("studio:show-all"));
+        }
+        enhanceNodes();
       }
       if (data.type === "panmode") {
-        pan.current = (data as { on?: unknown }).on === true;
-        if (pan.current) document.documentElement.dataset.stPan = "1";
-        else delete document.documentElement.dataset.stPan;
+        panKey = data.on && typeof data.key === "string" ? data.key : undefined;
+        enhanceNodes();
       }
-      if (data.type === "layout" && data.layout && typeof data.layout === "object") {
-        if (data.device === "desktop" || data.device === "tablet" || data.device === "mobile") device.current = data.device;
+      if (data.type === "layout") {
+        if (data.device === "desktop" || data.device === "tablet" || data.device === "mobile") {
+          if (device !== data.device) cancelDrag();
+          device = data.device;
+        }
         const next = parseLayout(data.layout);
         if (!next) return;
         current.current = next;
-        if (live) live.textContent = designCSS(current.current);
+        if (live) live.textContent = designCSS(next);
       }
       if (data.type === "palette" && typeof data.css === "string" && data.css.length < 200000 && /^[\w\s:;#.,()-]*$/.test(data.css.replace(/[{}]/g, ""))) {
-        const el = document.getElementById("palette-draft");
-        if (el) el.textContent = data.css;
+        const element = document.getElementById("palette-draft");
+        if (element) element.textContent = data.css;
       }
       if (data.type === "content" && typeof data.module === "string" && data.values && typeof data.values === "object" && !Array.isArray(data.values)) {
         const entries = Object.entries(data.values);
@@ -80,105 +147,128 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
           onContent(data.module, data.values as Record<string, string>);
         }
       }
-      if (data.type === "section" && typeof data.section === "string" && Object.hasOwn(sectionAnchors, data.section)) {
-        document.getElementById(sectionAnchors[data.section])?.closest("section,footer")?.scrollIntoView();
-      }
       if (data.type === "select") {
-        selected.current = typeof data.key === "string" && designByKey.has(data.key) ? data.key : null;
+        selection = { key: data.key, path: data.path };
         paint();
-        if (selected.current)
-          document.querySelector(`#editorial-page [data-design-key="${esc(selected.current)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      if (data.type === "reveal") {
+        const target = find(data.key, data.path).find((element) => element.getClientRects().length > 0);
+        const section = typeof data.section === "string" && Object.hasOwn(sectionAnchors, data.section)
+          ? document.getElementById(sectionAnchors[data.section])?.closest("section,footer,header") : null;
+        if (target) target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        else section?.scrollIntoView({ block: "start" });
+      }
+      if (data.type === "ensure-visible" && mode === "edit") {
+        const targets = find(data.key, data.path).filter((element) => element.getClientRects().length > 0);
+        const target = lastPicked && targets.includes(lastPicked) ? lastPicked : targets[0];
+        if (target && !header?.contains(target)) target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
       }
     };
 
-    let drag: { key: string; sx: number; sy: number; bx: number; by: number; moved: boolean; img?: HTMLImageElement; kx?: number; ky?: number } | null = null;
+    function pick(element: HTMLElement, keyboard = false) {
+      lastPicked = element;
+      send({ type: "select", key: element.dataset.designKey, path: element.dataset.contentKey, keyboard });
+    }
+
     const onDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
-      const target = event.target as HTMLElement;
-      if (!target.closest("#editorial-page") || target.closest(".public-portfolio-filters")) return;
-      const el = target.closest<HTMLElement>("#editorial-page [data-design-key]");
-      const id = el?.dataset.designKey;
-      if (mode.current === "text") {
-        event.preventDefault();
-        const img = target.closest("img");
-        const text = img ? "" : (target.closest<HTMLElement>("h1,h2,h3,h4,p,li,figcaption,small,button,a,span,strong")?.textContent ?? "").trim();
-        send({ type: "pick", key: id, text: text.slice(0, 400), src: img?.getAttribute("src") ?? "" });
-        return;
-      }
-      if (!el || !id || !designByKey.has(id)) return;
-      event.preventDefault();
-      selected.current = id;
-      paint();
-      send({ type: "select", key: id });
-      const rule = effective(current.current, id, device.current);
-      const picture = el.matches("img") ? (el as HTMLImageElement) : el.querySelector("img");
-      if (pan.current && designByKey.get(id)?.kind === "image" && picture?.naturalWidth) {
-        // Mover la foto dentro del marco: cambia el punto de enfoque, no el marco.
+      if (mode !== "edit" || event.button !== 0 || !event.isPrimary || !(event.target instanceof HTMLElement)) return;
+      dragged = false;
+      const field = event.target.closest<HTMLElement>(editable);
+      if (!field) return;
+      const key = field.dataset.designKey;
+      if (!key || !designByKey.has(key)) return;
+      const pan = panKey === key || event.altKey;
+      if (event.pointerType === "touch" && !pan) return;
+      const rule = effective(current.current, key, device);
+      const picture = field instanceof HTMLImageElement ? field : field.querySelector("img");
+      const base = { pointer: event.pointerId, key, target: field, sx: event.clientX, sy: event.clientY, moved: false };
+      if (pan && designByKey.get(key)?.kind === "image" && picture?.naturalWidth) {
         const box = picture.getBoundingClientRect();
         const fit = getComputedStyle(picture).objectFit;
         const scale = fit === "contain" ? Math.min(box.width / picture.naturalWidth, box.height / picture.naturalHeight) : Math.max(box.width / picture.naturalWidth, box.height / picture.naturalHeight);
-        // Píxeles de recorrido de la foto por cada 100 % de enfoque (con signo).
-        const rx = box.width - picture.naturalWidth * scale;
-        const ry = box.height - picture.naturalHeight * scale;
-        drag = {
-          key: id, sx: event.clientX, sy: event.clientY, bx: rule.focalX ?? 50, by: rule.focalY ?? 50, moved: false, img: picture,
-          kx: Math.abs(rx) > 1 ? 100 / rx : 0, ky: Math.abs(ry) > 1 ? 100 / ry : 0,
-        };
-        return;
+        const x = box.width - picture.naturalWidth * scale;
+        const y = box.height - picture.naturalHeight * scale;
+        drag = { ...base, bx: rule.focalX ?? 50, by: rule.focalY ?? 50, focal: { x: Math.abs(x) > 1 ? 100 / x : 0, y: Math.abs(y) > 1 ? 100 / y : 0 } };
+      } else {
+        drag = { ...base, bx: rule.x ?? 0, by: rule.y ?? 0 };
       }
-      drag = { key: id, sx: event.clientX, sy: event.clientY, bx: rule.x ?? 0, by: rule.y ?? 0, moved: false };
     };
-    const report = (event: PointerEvent, final: boolean) => {
-      if (!drag) return;
+
+    function report(event: PointerEvent, final: boolean) {
+      if (!drag || event.pointerId !== drag.pointer) return;
       const dx = event.clientX - drag.sx;
       const dy = event.clientY - drag.sy;
-      if (!drag.moved && !final && Math.hypot(dx, dy) < 4) return;
-      if (!drag.moved && final) return;
+      if (!drag.moved && (final || Math.hypot(dx, dy) < 4)) return;
+      if (!drag.moved) pick(drag.target);
       drag.moved = true;
-      if (drag.img) {
-        send({ type: "focal", key: drag.key, x: drag.bx + dx * (drag.kx ?? 0), y: drag.by + dy * (drag.ky ?? 0), final });
-        return;
-      }
-      send({ type: "move", key: drag.key, x: drag.bx + Math.round(dx), y: drag.by + Math.round(dy), final });
-    };
+      dragged = true;
+      send({
+        type: drag.focal ? "focal" : "move", key: drag.key,
+        x: drag.bx + dx * (drag.focal?.x ?? 1), y: drag.by + dy * (drag.focal?.y ?? 1), final,
+      });
+    }
+
     const onMove = (event: PointerEvent) => report(event, false);
     const onUp = (event: PointerEvent) => {
       report(event, true);
-      drag = null;
+      if (drag?.pointer === event.pointerId) drag = null;
     };
-    const block = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest("#editorial-page") || target.closest(".public-portfolio-filters")) return;
+    const onClick = (event: MouseEvent) => {
+      if (mode !== "edit" || !(event.target instanceof Element) || !page.contains(event.target) || event.target.closest(".public-menu-toggle")) return;
+      const target = event.target.closest<HTMLElement>(editable) ??
+        event.target.closest("a,button")?.querySelector<HTMLElement>(editable);
       event.preventDefault();
       event.stopPropagation();
-      if (event.detail === 0) {
-        const key = target.closest<HTMLElement>("[data-design-key]")?.dataset.designKey;
-        if (key) send({ type: "select", key });
+      if (target && !dragged) pick(target, event.detail === 0);
+      dragged = false;
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || mode !== "edit") return;
+      if (event.key === "Escape") send({ type: "escape" });
+      if ((event.key === "Enter" || event.key === " ") && event.target instanceof HTMLElement && event.target.dataset.stTab) {
+        event.preventDefault();
+        pick(event.target, true);
       }
     };
-    const cancelDrag = () => {
-      if (drag?.moved) send({ type: drag.img ? "focal" : "move", key: drag.key, x: drag.bx, y: drag.by, final: true });
-      drag = null;
-    };
 
+    const observer = new MutationObserver((records) => {
+      if (records.some(({ addedNodes, removedNodes }) => [...addedNodes, ...removedNodes].some((node) => node instanceof Element))) {
+        enhanceNodes();
+      }
+    });
+    observer.observe(page, { childList: true, subtree: true });
+    enhanceNodes();
     window.addEventListener("message", onMessage);
+    window.addEventListener("blur", cancelDrag);
     document.addEventListener("pointerdown", onDown, true);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", cancelDrag);
-    document.addEventListener("click", block, true);
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", cancelDrag);
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("dragstart", preventNativeDrag);
     send({ type: "ready" });
+
+    function preventNativeDrag(event: DragEvent) {
+      if (mode === "edit" && event.target instanceof Element && page!.contains(event.target)) event.preventDefault();
+    }
+
     return () => {
+      observer.disconnect();
+      headerObserver.disconnect();
       window.removeEventListener("message", onMessage);
+      window.removeEventListener("blur", cancelDrag);
       document.removeEventListener("pointerdown", onDown, true);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", cancelDrag);
-      document.removeEventListener("click", block, true);
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", cancelDrag);
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("dragstart", preventNativeDrag);
       delete document.documentElement.dataset.stMode;
-      delete document.documentElement.dataset.stPan;
+      document.documentElement.style.removeProperty("--studio-header-height");
+      clearKeyboardStops();
       chrome.remove();
-      mark.remove();
     };
   }, [onContent]);
   return null;

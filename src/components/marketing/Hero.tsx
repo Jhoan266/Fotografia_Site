@@ -8,7 +8,7 @@ export function Hero() {
  const wa=`https://wa.me/${channels.whatsapp}?text=${encodeURIComponent(channels.whatsappMessage)}`;
  return <section className="public-hero" aria-labelledby="public-hero-title">
   <div className="public-hero-copy">
-   <p className="public-eyebrow" data-design-key="hero.eyebrow"><span />{t("brand")} · {t("location")}</p>
+   <p className="public-eyebrow" data-design-key="hero.eyebrow"><span /><span>{t("brand")} · <span data-content-key="hero.location">{t("location")}</span></span></p>
    <h1 id="public-hero-title" data-design-key="hero.title">{t("tagline")}</h1>
    <p className="public-hero-description" data-design-key="hero.description">{t("subtitle")}</p>
    <div className="public-actions">
@@ -25,7 +25,7 @@ export function Hero() {
    <figure className="public-hero-main" data-design-key="hero.image">
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={media.heroImage} alt={media.heroAlt} fetchPriority="high"/>
-    <figcaption><span>{t("specialty")}</span><span>{t("brand")}</span></figcaption>
+    <figcaption><span data-content-key="hero.specialty">{t("specialty")}</span><span data-content-key="hero.brand">{t("brand")}</span></figcaption>
    </figure>
    <figure className="public-hero-side public-hero-last" data-design-key="hero.imageRight">
     {/* eslint-disable-next-line @next/next/no-img-element */}

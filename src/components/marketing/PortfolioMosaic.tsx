@@ -10,8 +10,14 @@ export function PortfolioMosaic(){
  const template=portfolioTemplates.find(([id])=>id===t("template"))?.[0]??"masonry";
  const editableGallery=useMemo(()=>gallery.map(item=>({...item,src:media[item.id+"Image"]??item.src,alt:media[item.id+"Alt"]??item.alt,span:photoShapes.find(([id])=>id===media[item.id+"Span"])?.[0]??item.span})),[media]);
  const [filter,setFilter]=useState<"all"|GalleryItem["category"]>("all"),[active,setActive]=useState<GalleryItem|null>(null);
+ const section=useRef<HTMLElement>(null);
  const dialog=useRef<HTMLDialogElement>(null),closeButton=useRef<HTMLButtonElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
  const open=Boolean(active),items=useMemo(()=>filter==="all"?editableGallery:editableGallery.filter(g=>g.category===filter),[filter,editableGallery]);
+ useEffect(()=>{
+  const node=section.current,showAll=()=>setFilter("all");
+  node?.addEventListener("studio:show-all",showAll);
+  return()=>node?.removeEventListener("studio:show-all",showAll);
+ },[]);
  useEffect(()=>{
   if(!open)return;
   const previous=document.body.style.overflow;document.body.style.overflow="hidden";
@@ -20,10 +26,10 @@ export function PortfolioMosaic(){
  },[open]);
  function close(){dialog.current?.close();setActive(null);trigger.current?.focus();}
  function move(direction:number){if(!active)return;const i=items.findIndex(item=>item.id===active.id);setActive(items[(i+direction+items.length)%items.length]);}
- const filters=[{id:"all" as const,label:t("all")},{id:"bodas" as const,label:t("weddings")},{id:"sesiones" as const,label:t("sessions")},{id:"book" as const,label:t("book")}];
- return <section id="portafolio" className="public-section public-portfolio">
+ const filters=[{id:"all" as const,field:"all",label:t("all")},{id:"bodas" as const,field:"weddings",label:t("weddings")},{id:"sesiones" as const,field:"sessions",label:t("sessions")},{id:"book" as const,field:"book",label:t("book")}];
+ return <section ref={section} id="portafolio" className="public-section public-portfolio">
   <div className="public-portfolio-heading"><div className="public-section-heading"><p className="public-eyebrow" data-design-key="portfolio.label">{t("label")}</p><h2 data-design-key="portfolio.title">{t("title")}</h2></div>
-   <div className="public-portfolio-filters" role="group" aria-label={t("label")}>{filters.map(f=><button key={f.id} type="button" aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}</div>
+   <div className="public-portfolio-filters" role="group" aria-label={t("label")}>{filters.map(f=><button key={f.id} data-content-key={`portfolio.${f.field}`} type="button" aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}</div>
   </div>
   <div className="public-portfolio-grid" data-template={template} style={{"--portfolio-columns":Math.min(3,items.length)} as CSSProperties}>{items.map(item=><button key={item.id} data-design-key={`portfolio.${item.id}`} type="button" className={`public-portfolio-photo ${item.span==="tall"?"mosaic-tall":""} ${item.span==="wide"?"mosaic-wide":""}`} onClick={e=>{trigger.current=e.currentTarget;setActive(item);}} aria-label={item.alt}>
    {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,48 +1,89 @@
 "use client";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { designByKey } from "@/modules/editorial/design";
+import { entryByKey, studioEntries } from "@/modules/editorial/pages";
+import { fieldLabel, locales, type ModuleKey } from "@/modules/editorial/schema";
+import { moduleElements, selectionId, type CanvasSelection } from "@/modules/editorial/canvas";
 
-type Entry = { key: string; label: string; group: "pages" | "settings" };
+export function StudioNav({ locale, owner, selection, pinned, onPin, onClose, onSelect, team }: {
+  locale: string;
+  owner: boolean;
+  selection: CanvasSelection;
+  pinned: boolean;
+  onPin: () => void;
+  onClose: () => void;
+  onSelect: (selection: CanvasSelection) => void;
+  team: ReactNode;
+}) {
+  const tree = useRef<HTMLElement>(null);
+  const current = selectionId(selection);
 
-export function StudioNav({ locale, entries, back, backLabel }: { locale: string; entries: Entry[]; back: string; backLabel: string }) {
-  const params = useSearchParams();
-  const current = params.get("module") ?? "";
-  const [query, setQuery] = useState("");
-  const needle = query.trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const visible = entries.filter((e) => !needle || e.label.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(needle));
-  const link = (href: string, label: string, active: boolean) => (
-    <Link key={href} href={href} aria-current={active ? "page" : undefined}>
-      {label}
-    </Link>
-  );
+  useEffect(() => {
+    const row = tree.current?.querySelector('[aria-current="true"]');
+    for (let parent = row?.parentElement; parent && parent !== tree.current; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+  }, [current]);
+
+  function row(target: CanvasSelection, label: string) {
+    return (
+      <button
+        key={selectionId(target)}
+        type="button"
+        aria-current={current === selectionId(target) ? "true" : undefined}
+        onClick={() => onSelect(target)}
+      >
+        {label}
+      </button>
+    );
+  }
+
+  function branch(module: ModuleKey) {
+    const entry = entryByKey.get(module)!;
+    return (
+      <details className="st-tree-branch" key={module}>
+        <summary>{entry.label}</summary>
+        <div>
+          {row({ module }, `Ajustes de ${entry.label}`)}
+          {moduleElements(locale, module).map((target) => row(
+            target, designByKey.get(target.key ?? "")?.label ?? fieldLabel(target.content!.field),
+          ))}
+        </div>
+      </details>
+    );
+  }
+
   return (
     <>
-      <input type="search" aria-label="Buscar una página o ajuste" placeholder="Buscar página o ajuste…" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <nav className="st-nav" aria-label="Páginas de tu web">
-        {link(`/${locale}/studio`, "Vista general", !current)}
-        {(["pages", "settings"] as const).map((group) => {
-          const items = visible.filter((e) => e.group === group);
-          return items.length ? (
-            <div key={group}>
-              <h2>{group === "pages" ? "Páginas de la web" : "Marca y ajustes"}</h2>
-              {items.map((e) => link(`/${locale}/studio?module=${e.key}`, e.label, current === e.key))}
-            </div>
-          ) : null;
-        })}
-        {!visible.length && <p style={{ padding: "8px 12px", fontSize: 13 }}>Sin resultados.</p>}
-      </nav>
-      <div className="st-langs" role="group" aria-label="Idioma">
-        {["es", "en", "fr"].map((l) => (
-          <Link key={l} href={`/${l}/studio${current ? `?module=${current}` : ""}`} aria-current={l === locale}>
-            {l.toUpperCase()}
-          </Link>
-        ))}
+      <div className="st-drawer-head">
+        <h2 id="st-structure-title">Estructura</h2>
+        <button type="button" className="st-canvas-button" aria-pressed={pinned} onClick={onPin}>{pinned ? "Desfijar" : "Fijar"}</button>
+        <button type="button" className="st-canvas-button st-icon" aria-label="Cerrar estructura" onClick={onClose}>×</button>
       </div>
-      <div className="st-side-foot">
+      <div className="st-tree-scroll">
+        <nav ref={tree} className="st-tree" aria-label="Estructura de la web">
+          <h3>Páginas</h3>
+          <details open>
+            <summary>Portada</summary>
+            <div className="st-tree-page">
+              {branch("nav")}
+              {studioEntries.filter(({ group }) => group === "pages").map(({ key }) => branch(key))}
+              {branch("footer")}
+            </div>
+          </details>
+          <h3>Ajustes globales</h3>
+          {studioEntries.filter(({ group, key }) => group === "settings" && key !== "nav" && key !== "footer").map(({ key, label }) => key === "media" || key === "channels" ? branch(key) : row({ module: key }, label))}
+        </nav>
+        {team}
+      </div>
+      <div className="st-workspace-links">
+        <div aria-label="Idioma del contenido" role="group">
+          {locales.map((language) => <Link key={language} href={`/${language}/studio?module=${selection.module}`} aria-current={language === locale ? "true" : undefined}>{language.toUpperCase()}</Link>)}
+        </div>
         <Link href={`/${locale}/studio/present`}>Presentar web</Link>
-        <Link href={`/${locale}`}>Ver web publicada</Link>
-        <Link href={back}>{backLabel}</Link>
+        <Link href={`/${locale}`}>Web publicada</Link>
+        <Link href={`/${locale}/${owner ? "admin" : "app"}`}>Volver al panel</Link>
       </div>
     </>
   );

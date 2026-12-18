@@ -1,13 +1,13 @@
 "use client";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import { deviceWidth, devices, type Device } from "@/modules/editorial/design";
 
 const labels: Record<Device, string> = { desktop: "Ordenador", tablet: "Tablet", mobile: "Móvil" };
 
 export const LivePreview = forwardRef<
   HTMLIFrameElement,
-  { locale: string; device: Device; onDevice: (d: Device) => void; ready: boolean; hint: string }
->(function LivePreview({ locale, device, onDevice, ready, hint }, frame) {
+  { locale: string; device: Device; onDevice: (d: Device) => void; ready: boolean; hint: string; onLoad: () => void; tools: ReactNode }
+>(function LivePreview({ locale, device, onDevice, ready, hint, onLoad, tools }, frame) {
   const [fit, setFit] = useState(true);
   const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 900, height: 640 });
@@ -20,37 +20,35 @@ export const LivePreview = forwardRef<
     measure();
     return () => observer.disconnect();
   }, []);
-  const scale = fit ? Math.min(1, Math.max(1, size.width - 2) / deviceWidth[device]) : 1;
-  const height = Math.max(420, size.height) / scale;
+  const scale = fit ? Math.min(1, Math.max(1, size.width) / deviceWidth[device]) : 1;
+  const height = Math.max(1, size.height) / scale;
   return (
-    <div className="st-panel st-preview">
-      <div className="st-preview-bar">
-        <div role="group" aria-label="Dispositivo" style={{ display: "flex", gap: 6 }}>
+    <section className="st-live" id="st-canvas" tabIndex={-1} aria-label="Lienzo de la portada">
+      <div className="st-live-tools">
+        <div className="st-device-group" role="group" aria-label="Dispositivo">
           {devices.map((d) => (
-            <button key={d} type="button" className="st-btn ghost small" aria-pressed={device === d} onClick={() => onDevice(d)}>
-              {labels[d]}
-            </button>
+            <button key={d} type="button" className="st-canvas-button" aria-pressed={device === d} onClick={() => onDevice(d)}>{labels[d]}</button>
           ))}
         </div>
-        <button type="button" className="st-btn ghost small" onClick={() => setFit((v) => !v)}>
-          {Math.round(scale * 100)} % · {fit ? "Ver al 100 %" : "Encajar vista"}
-        </button>
+        <div className="st-device-group" role="group" aria-label="Herramientas del lienzo">
+          <button type="button" className="st-canvas-button" aria-pressed={!fit} aria-label={fit ? "Ver al cien por cien" : "Encajar vista"} onClick={() => setFit((v) => !v)}>{Math.round(scale * 100)} %</button>
+          {tools}
+        </div>
       </div>
-      <div ref={stage} className="st-stage" data-fit={fit}>
+      <div ref={stage} className="st-live-stage" aria-busy={!ready}>
         {!ready && <p className="st-loading">Cargando vista previa…</p>}
-        <div style={{ width: deviceWidth[device] * scale, height: height * scale, margin: "0 auto" }}>
+        <div className="st-paper" style={{ width: deviceWidth[device] * scale, height: height * scale }}>
           <iframe
             ref={frame}
             title="Vista previa de la página"
             src={`/${locale}/studio/present?frame=1&design=1`}
             sandbox="allow-same-origin allow-scripts"
+            onLoad={onLoad}
             style={{ width: deviceWidth[device], height, transform: `scale(${scale})`, transformOrigin: "top left" }}
           />
         </div>
       </div>
-      <p className="st-hint">
-        {hint} · Vista en directo · {deviceWidth[device]} px
-      </p>
-    </div>
+      <div className="st-live-info"><span>{hint}</span><span>{deviceWidth[device]} px</span></div>
+    </section>
   );
 });
