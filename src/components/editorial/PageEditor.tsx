@@ -22,6 +22,8 @@ import { FontPicker, type Asset } from "./AssetPicker";
 import { PhotoFields } from "./PhotoFields";
 import { PaletteForm } from "./PaletteForm";
 import { isPalette, paletteCSS } from "@/modules/palette/palette";
+import { entryByKey } from "@/modules/editorial/pages";
+import { findTextTarget, moduleOfElement, textFieldOf, type Lookup, type Region } from "@/modules/editorial/navigation";
 
 type History = { id: string; revision: number; action: string; date: string };
 type Tab = "text" | "appearance" | "history";
@@ -32,24 +34,7 @@ const options: Record<string, [string, string][]> = {
   contactEnabled: [["true", "Habilitado"], ["false", "Deshabilitado"]],
 };
 
-function textField(key: string, values: Values) {
-  const aliases: Record<string, string> = {
-    "hero.eyebrow": "brand",
-    "hero.title": "tagline",
-    "hero.description": "subtitle",
-    "footer.note": "placeholder",
-    "hero.cta": "ctaWhatsapp",
-    "hero.ctaPortfolio": "ctaPortfolio",
-    "experience.label": "privateLabel",
-    "experience.title": "privateTitle",
-    "experience.body": "privateBody",
-    "services.item1": "items.weddings.title",
-    "services.item2": "items.sessions.title",
-    "services.item3": "items.book.title",
-  };
-  const path = aliases[key] ?? key.slice(key.indexOf(".") + 1);
-  return Object.hasOwn(values, path) ? path : undefined;
-}
+const textField = textFieldOf;
 
 function withRule(layout: Layout, key: string, device: Device, patch: Partial<Record<keyof Rule, unknown>>): Layout {
   const rule: Record<string, unknown> = { ...layout[key]?.[device] };
@@ -80,6 +65,9 @@ export function PageEditor(props: {
   publishedLayout?: string;
   assets: Asset[];
   initialTab: Tab;
+  lookup: Lookup;
+  initialField?: string;
+  initialSelect?: string;
 }) {
   const router = useRouter();
   const { locale, entry, owner } = props;
@@ -119,6 +107,10 @@ export function PageEditor(props: {
   valuesRef.current = values;
   const coalesce = useRef<{ tag: string; at: number } | null>(null);
   const dragBase = useRef<Layout | null>(null);
+  const lookupRef = useRef(props.lookup);
+  lookupRef.current = props.lookup;
+  const navigating = useRef(false);
+  const goToRef = useRef<(module: string, extra: { field?: string; select?: string }) => void>(() => {});
 
   const dirtyText = !same(values, savedValues);
   const dirtyLayout = !same(layout, savedLayout);
@@ -170,7 +162,7 @@ export function PageEditor(props: {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
-      const data = event.data as { source?: string; type?: string; key?: unknown; x?: unknown; y?: unknown; final?: unknown; text?: unknown; src?: unknown };
+      const data = event.data as { source?: string; type?: string; key?: unknown; x?: unknown; y?: unknown; final?: unknown; text?: unknown; src?: unknown; region?: unknown };
       if (data?.source !== "site-design") return;
       if (data.type === "ready") setReady(true);
       const item = typeof data.key === "string" ? elements.find(({ key }) => key === data.key) : undefined;
@@ -181,7 +173,11 @@ export function PageEditor(props: {
         window.requestAnimationFrame(() => document.getElementById("st-inspector")?.scrollIntoView({ block: "nearest" }));
         return;
       }
-      if (data.type === "select" && !item) say("Ese elemento se ajusta desde otra página.", "error");
+      if (data.type === "select" && !item) {
+        const other = typeof data.key === "string" ? moduleOfElement(data.key) : undefined;
+        if (other && other !== entry.key) goToRef.current(other, { select: data.key as string });
+        else say("Ese elemento no se puede ajustar desde aquí.", "error");
+      }
       if (data.type === "move" && item && typeof data.x === "number" && Number.isFinite(data.x) && typeof data.y === "number" && Number.isFinite(data.y)) {
         const clamp = (n: number) => Math.max(-1600, Math.min(1600, Math.round(n)));
         if (!dragBase.current) dragBase.current = layoutRef.current;
@@ -208,10 +204,27 @@ export function PageEditor(props: {
       }
       if (data.type === "pick") {
         const current = valuesRef.current;
-        const needle = typeof data.src === "string" && data.src ? data.src : typeof data.text === "string" ? data.text.trim() : "";
+        const isImage = typeof data.src === "string" && data.src !== "";
+        const needle = isImage ? (data.src as string) : typeof data.text === "string" ? data.text.trim() : "";
         if (!needle && !item) return;
+        const key = typeof data.key === "string" ? data.key : undefined;
+        const other = key && !item ? moduleOfElement(key) : undefined;
+        if (key && other && other !== entry.key) {
+          // Elemento con diseño propio que pertenece a otra página: se abre sola, con su campo o su ajuste.
+          const field = designByKey.get(key)?.kind === "image" ? undefined : textField(key, lookupRef.current[other] ?? {});
+          goToRef.current(other, field ? { field } : { select: key });
+          return;
+        }
+        // Texto sin diseño propio (menú, pie, etc.): se busca entre todas las páginas, empezando por la zona pulsada.
+        const region: Region = data.region === "nav" || data.region === "footer" ? data.region : undefined;
+        const found = !item && !isImage ? findTextTarget({ ...lookupRef.current, [entry.key]: current }, needle, entry.key, region) : undefined;
+        if (found && found.module !== entry.key) {
+          goToRef.current(found.module, { field: found.field });
+          return;
+        }
         const hit =
           (item ? textField(item.key, current) : undefined) ??
+          found?.field ??
           Object.keys(current).find((k) => baseValues[k] === needle || current[k] === needle) ??
           Object.keys(current).find((k) => baseValues[k] && needle.includes(baseValues[k]) && baseValues[k].length > 3);
         if (hit) {
@@ -222,12 +235,12 @@ export function PageEditor(props: {
             el?.scrollIntoView({ block: "center", behavior: "smooth" });
             el?.focus({ preventScroll: true });
           }, 50);
-        } else say("Ese texto o foto se edita en otra página. Por ejemplo, los enlaces del menú y del pie están en «Menú» y el nombre de la marca en «Inicio». Elígela en el menú de la izquierda.", "error");
+        } else say("No encuentro el campo de ese texto o foto. Búscalo en el menú de la izquierda.", "error");
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [elements, baseValues]);
+  }, [elements, baseValues, entry.key]);
 
   const post = useCallback((message: Record<string, unknown>) => {
     frame.current?.contentWindow?.postMessage({ source: "site-design", ...message }, window.location.origin);
@@ -312,6 +325,54 @@ export function PageEditor(props: {
     }
     return next;
   }
+
+  /** Abre otra página del estudio sin perder nada: antes guarda el borrador si hay cambios. */
+  async function goTo(module: string, extra: { field?: string; select?: string }) {
+    if (navigating.current || busy) return;
+    navigating.current = true;
+    try {
+      const label = entryByKey.get(module)?.label ?? module;
+      if (dirty) {
+        say(`Guardando tu borrador y abriendo «${label}»…`);
+        setBusy(true);
+        const saved = await save();
+        setBusy(false);
+        if (!saved) return;
+      } else say(`Abriendo «${label}»…`);
+      const query = new URLSearchParams({ module });
+      if (extra.field) {
+        query.set("field", extra.field);
+        query.set("tab", "text");
+      }
+      if (extra.select) {
+        query.set("select", extra.select);
+        query.set("tab", "appearance");
+      }
+      router.push(`/${locale}/studio?${query}`);
+    } finally {
+      navigating.current = false;
+    }
+  }
+  goToRef.current = goTo;
+
+  // Al llegar desde otra página, se abre directamente el campo o el elemento pulsado.
+  useEffect(() => {
+    if (props.initialSelect && elements.some(({ key }) => key === props.initialSelect)) {
+      setSelected(props.initialSelect);
+      setTab("appearance");
+    }
+    const field = props.initialField;
+    if (field && Object.hasOwn(props.values, field)) {
+      setActiveField(field);
+      window.setTimeout(() => {
+        const el = fields.current[field];
+        el?.scrollIntoView({ block: "center", behavior: "smooth" });
+        el?.focus({ preventScroll: true });
+      }, 150);
+    }
+    // Solo al abrir la página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function publish() {
     if (!confirm("¿Publicar los cambios de esta página en la web pública?")) return;

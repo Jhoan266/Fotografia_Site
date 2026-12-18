@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireEditor } from "@/modules/editorial/access";
 import { dataLocale, globalLocale, globalModules, isModule } from "@/modules/editorial/schema";
 import { entryByKey, studioEntries } from "@/modules/editorial/pages";
+import { textModules } from "@/modules/editorial/navigation";
 import { readEditorialModule } from "@/modules/editorial/queries";
 import { prisma } from "@/lib/prisma";
 import { PageEditor } from "@/components/editorial/PageEditor";
@@ -23,12 +24,12 @@ export default async function Studio({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ module?: string; tab?: string }>;
+  searchParams: Promise<{ module?: string; tab?: string; field?: string; select?: string }>;
 }) {
   const { locale } = await params;
   const user = await requireEditor();
   if (!user) notFound();
-  const { module: moduleKey, tab } = await searchParams;
+  const { module: moduleKey, tab, field: initialField, select: initialSelect } = await searchParams;
   const owner = user.role === "ADMIN";
 
   if (!moduleKey) {
@@ -99,6 +100,7 @@ export default async function Studio({
   if (!entry) notFound();
   const hasAppearance = Boolean(entry.appearance?.length);
   const textLocale = dataLocale(locale, moduleKey);
+  const lookupRows = await Promise.all(textModules.map(async (key) => [key, (await readEditorialModule(locale, key, true)).values] as const));
   const [row, layoutRow, mediaRow, liveLayout, liveMedia, textHistory, layoutHistory, mediaHistory, assets] = await Promise.all([
     readEditorialModule(textLocale, moduleKey, true),
     hasAppearance ? readEditorialModule(locale, "layout", true) : null,
@@ -133,6 +135,9 @@ export default async function Studio({
         publishedLayout={liveLayout?.values.layout}
         assets={assets}
         initialTab={tab === "appearance" || tab === "history" ? tab : "text"}
+        lookup={Object.fromEntries(lookupRows)}
+        initialField={typeof initialField === "string" ? initialField.slice(0, 200) : undefined}
+        initialSelect={typeof initialSelect === "string" ? initialSelect.slice(0, 200) : undefined}
       />
     </>
   );
