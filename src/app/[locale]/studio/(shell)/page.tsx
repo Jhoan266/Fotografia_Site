@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { requireEditor } from "@/modules/editorial/access";
+import { canPublishEditorial, requireEditor } from "@/modules/editorial/access";
 import { dataLocale, globalLocale, globalModules, isModule } from "@/modules/editorial/schema";
 import { entryByKey, studioEntries } from "@/modules/editorial/pages";
 import { textModules } from "@/modules/editorial/navigation";
@@ -30,7 +30,7 @@ export default async function Studio({
   const user = await requireEditor();
   if (!user) notFound();
   const { module: moduleKey, tab, field: initialField, select: initialSelect } = await searchParams;
-  const owner = user.role === "ADMIN";
+  const owner = canPublishEditorial(user);
 
   if (!moduleKey) {
     const rows = await prisma.editorialModule.findMany({
@@ -78,7 +78,7 @@ export default async function Studio({
               </div>
             </section>
           ))}
-          {owner && (
+          {user.role === "ADMIN" && (
             <details className="st-panel st-panel-pad" style={{ marginTop: 32 }}>
               <summary>Acceso de diseñadores</summary>
               <p style={{ color: "var(--st-muted)", fontSize: 14 }}>Usa una cuenta individual existente. El permiso permite editar borradores y medios.</p>

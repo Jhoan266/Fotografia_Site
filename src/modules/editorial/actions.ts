@@ -2,7 +2,7 @@
 
 import { rateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
-import { requireEditor } from "./access";
+import { canPublishEditorial, requireEditor } from "./access";
 import { dataLocale, defaults, isModule, locales, normalizeValues, validateValues, type ModuleKey, type Values } from "./schema";
 import { designElements, imageFields, layoutFromValue, sectionsOf } from "./design";
 import { entryByKey } from "./pages";
@@ -54,8 +54,8 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
     input.changes.some((item) => !item || !isModule(item.module) || !Number.isSafeInteger(item.revision) || item.revision < 0) ||
     (input.scope !== undefined && !entryByKey.get(input.scope)?.appearance?.length)
   ) return { ok: false, error: "Solicitud inválida." };
-  if (input.action !== "save" && user.role !== "ADMIN") {
-    return { ok: false, error: "Solo el propietario puede publicar o recuperar versiones." };
+  if (input.action !== "save" && !canPublishEditorial(user)) {
+    return { ok: false, error: "Solo el propietario o un publicador autorizado puede publicar o recuperar versiones." };
   }
   if (!(await rateLimit("editorial-write:" + user.id, 60, 60_000)).ok) {
     return { ok: false, error: "Espera un minuto antes de volver a guardar." };
