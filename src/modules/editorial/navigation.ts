@@ -3,7 +3,7 @@ import { studioEntries } from "./pages";
 import type { Values } from "./schema";
 
 /** Módulos con textos editables que se ven en la portada. */
-export const textModules = ["hero", "services", "portfolio", "experience", "about", "process", "contact", "nav", "footer"] as const;
+export const textModules = ["hero", "services", "portfolio", "experience", "about", "process", "contact", "nav", "footer", "channels"] as const;
 export type Lookup = Record<string, Values>;
 export type Region = "nav" | "footer" | undefined;
 
@@ -24,6 +24,13 @@ const aliases: Record<string, string> = {
   "experience.title": "privateTitle",
   "experience.body": "privateBody",
   "footer.note": "placeholder",
+  "services.body1": "items.weddings.body",
+  "services.body2": "items.sessions.body",
+  "services.body3": "items.book.body",
+  "experience.bullet1": "private",
+  "experience.bullet2": "proofing",
+  "experience.bullet3": "delivery",
+  "experience.note": "private",
   "hero.cta": "ctaWhatsapp",
   "hero.ctaPortfolio": "ctaPortfolio",
 };

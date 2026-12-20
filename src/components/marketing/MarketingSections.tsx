@@ -12,7 +12,7 @@ export function ServicesSection(){
    <div className="public-service-image" data-design-key={`services.image${i+1}`}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={photoValue(media,`service${i+1}`,"Image")} alt={photoValue(media,`service${i+1}`,"Alt")} loading="lazy"/><span className="public-service-index">0{i+1}</span>
-   </div><div className="public-service-copy"><h3 data-design-key={`services.item${i+1}`}>{t(`items.${key}.title`)}</h3><span aria-hidden>↗</span><p>{t(`items.${key}.body`)}</p></div>
+   </div><div className="public-service-copy"><h3 data-design-key={`services.item${i+1}`}>{t(`items.${key}.title`)}</h3><span aria-hidden>↗</span><p data-design-key={`services.body${i+1}`}>{t(`items.${key}.body`)}</p></div>
   </a>)}</div>
  </section>;
 }
@@ -20,20 +20,20 @@ export function GalleryExperience(){
  const t=useTranslations("experience"),nav=useTranslations("nav"),locale=useLocale(),{media}=useEditorial();
  return <section id="galeria-privada" className="public-experience"><div className="public-section public-experience-inner">
   <div className="public-experience-copy"><p className="public-eyebrow" data-design-key="experience.label">{t("privateLabel")}</p><h2 data-design-key="experience.title">{t("privateTitle")}</h2><p data-design-key="experience.body">{t("privateBody")}</p>
-   <ul>{["private","proofing","delivery"].map((key,i)=><li key={key}><span aria-hidden>0{i+1}</span>{t(key)}</li>)}</ul>
+   <ul>{["private","proofing","delivery"].map((key,i)=><li key={key} data-design-key={`experience.bullet${i+1}`}><span aria-hidden>0{i+1}</span>{t(key)}</li>)}</ul>
    <Link className="public-button" data-design-key="experience.cta" href={`/${locale}/login`}>{nav("clientArea")}<span aria-hidden>↗</span></Link>
   </div>
   <div className="public-gallery-illustration" aria-hidden="true">
    <div className="public-gallery-browser"><span/><span/><span/><small>{t("privateLabel")}</small><span>⌁</span></div>
-   <div className="public-gallery-illustration-cover">
+   <div className="public-gallery-illustration-cover" data-design-key="experience.cover">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media.g1Image||media.heroImage} alt="" loading="lazy"/><div><span>{t("privateLabel")}</span><strong>{t("yourStory")}</strong></div>
+    <img src={photoValue(media,"experienceCover","Image")||media.heroImage} alt="" loading="lazy"/><div><span>{t("privateLabel")}</span><strong data-design-key="experience.yourStory">{t("yourStory")}</strong></div>
    </div>
-   <div className="public-gallery-illustration-grid">{["g3","g5","g4"].map((id,i)=><div key={id}>
+   <div className="public-gallery-illustration-grid">{["experience1","experience2","experience3"].map((photo,i)=><div key={photo} data-design-key={`experience.photo${i+1}`}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={media[id+"Image"]||media.heroImage} alt="" loading="lazy"/><span>{i===1?"♥":"♡"}</span>
+    <img src={photoValue(media,photo,"Image")||media.heroImage} alt="" loading="lazy"/><span>{i===1?"♥":"♡"}</span>
    </div>)}</div>
-   <div className="public-gallery-note"><span>✓</span>{t("private")}</div>
+   <div className="public-gallery-note" data-design-key="experience.note"><span>✓</span>{t("private")}</div>
   </div>
  </div></section>;
 }

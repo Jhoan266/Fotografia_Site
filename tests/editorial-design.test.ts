@@ -79,7 +79,7 @@ test("every design element is present in the public markup", () => {
     .map((file) => readFileSync(`src/components/marketing/${file}.tsx`, "utf8"))
     .join("\n");
   for (const { key } of designElements) {
-    const indexed = key.match(/^(services\.(?:image|item))\d$/);
+    const indexed = key.match(/^((?:services\.(?:image|item|body))|(?:experience\.(?:bullet|photo)))\d$/);
     const step = key.match(/^process\.steps\.\d\.(title|body)$/);
     const expected = indexed ? `data-design-key={\`${indexed[1]}\${i+1}\`}`
       : step ? `data-design-key={\`process.steps.\${step}.${step[1]}\`}`
