@@ -9,6 +9,7 @@ export type Region = "nav" | "footer" | undefined;
 
 /** Página del estudio desde la que se ajusta un elemento seleccionable de la portada. */
 export function moduleOfElement(key: string): string | undefined {
+  if (key === "header.icon") return "nav";
   const element = designByKey.get(key);
   return element ? studioEntries.find((entry) => entry.appearance?.includes(element.section))?.key : undefined;
 }

@@ -79,8 +79,8 @@ test("every design element is present in the public markup", () => {
     .map((file) => readFileSync(`src/components/marketing/${file}.tsx`, "utf8"))
     .join("\n");
   for (const { key } of designElements) {
-    const indexed = key.match(/^((?:services\.(?:image|item|body))|(?:experience\.(?:bullet|photo)))\d$/);
-    const step = key.match(/^process\.steps\.\d\.(title|body)$/);
+    const indexed = key.match(/^((?:services\.(?:image|item|body|number))|(?:experience\.(?:bullet|photo|number|heart)))\d$/);
+    const step = key.match(/^process\.steps\.\d\.(title|body|number)$/);
     const expected = indexed ? `data-design-key={\`${indexed[1]}\${i+1}\`}`
       : step ? `data-design-key={\`process.steps.\${step}.${step[1]}\`}`
       : /^portfolio\.g\d+$/.test(key) ? 'data-design-key={`portfolio.${item.id}`}'
@@ -148,7 +148,7 @@ test("el logo es opcional, se puede elegir en el diseño y los medios antiguos s
 test("la galería privada tiene textos editables en los tres idiomas", () => {
   for (const locale of ["es", "en", "fr"]) {
     const values = defaults(locale, "experience");
-    assert.equal(Object.keys(values).length, 7);
+    assert.equal(Object.keys(values).length, 17);
     assert.ok(Object.values(values).every((value) => typeof value === "string" && value.trim()));
     assert.equal(validateValues(locale, "experience", values), true);
   }
@@ -214,4 +214,18 @@ test("el pie de página se puede seleccionar, mover y dar estilo como el resto d
   assert.ok(parseLayout({ "footer.rights": { desktop: { fontSize: 12, color: "#445566", align: "center" } }, "footer.logo": { desktop: { height: 60 } } }));
   const source = readFileSync(new URL("../src/components/marketing/MarketingSections.tsx", import.meta.url), "utf8");
   for (const key of ["footer.rights", "footer.note", "footer.logo"]) assert.ok(source.includes(`data-design-key="${key}"`), key);
+});
+
+test("los símbolos y números son texto editable, se pueden vaciar y los documentos antiguos se completan", () => {
+  const old = defaults("es", "services");
+  for (const key of ["icon", "number1", "number2", "number3"]) delete old[key];
+  old.label = "Mi etiqueta";
+  const fixed = normalizeValues("services", old) as Record<string, string>;
+  assert.equal(fixed.label, "Mi etiqueta");
+  assert.equal(fixed.icon, "↗");
+  assert.equal(validateValues("es", "services", fixed), true);
+  assert.equal(validateValues("es", "services", { ...fixed, icon: "" }), true);
+  assert.equal(validateValues("es", "services", { ...fixed, label: "" }), false);
+  const steps = defaults("fr", "process");
+  assert.equal(steps["steps.4.number"], "04");
 });
