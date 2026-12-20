@@ -9,7 +9,7 @@ export type Device = "desktop" | "tablet" | "mobile";
 export const devices: readonly Device[] = ["desktop", "tablet", "mobile"];
 export const deviceWidth: Record<Device, number> = { desktop: 1440, tablet: 820, mobile: 390 };
 export type ElementKind = "text" | "image" | "button";
-export type Section = "hero" | "services" | "portfolio" | "experience" | "about" | "process" | "contact";
+export type Section = "hero" | "services" | "portfolio" | "experience" | "about" | "process" | "contact" | "footer";
 
 export type Rule = Partial<
   Record<"fontSize" | "lineHeight" | "width" | "height" | "x" | "y" | "focalX" | "focalY", number>
@@ -54,17 +54,25 @@ export const designElements: DesignElement[] = [
   text("services", "services.title", "Título de Servicios"),
   image("services", "services.image1", "Servicio 1 · fotografía"),
   text("services", "services.item1", "Servicio 1 · título"),
+  text("services", "services.body1", "Servicio 1 · descripción"),
   image("services", "services.image2", "Servicio 2 · fotografía"),
   text("services", "services.item2", "Servicio 2 · título"),
+  text("services", "services.body2", "Servicio 2 · descripción"),
   image("services", "services.image3", "Servicio 3 · fotografía"),
   text("services", "services.item3", "Servicio 3 · título"),
+  text("services", "services.body3", "Servicio 3 · descripción"),
   text("portfolio", "portfolio.label", "Etiqueta de Portafolio"),
   text("portfolio", "portfolio.title", "Título de Portafolio"),
   ...gallery.map((item, index) => image("portfolio", `portfolio.${item.id}`, `Foto ${index + 1} del Portafolio`)),
   text("experience", "experience.label", "Etiqueta de Galería privada"),
   text("experience", "experience.title", "Título de Galería privada"),
   text("experience", "experience.body", "Texto de Galería privada"),
+  text("experience", "experience.yourStory", "Título de la vista previa"),
+  ...["1", "2", "3"].map((n) => text("experience", `experience.bullet${n}`, `Punto ${n} de la lista`)),
   button("experience", "experience.cta", "Botón de acceso de clientes"),
+  image("experience", "experience.cover", "Vista previa · foto grande"),
+  ...["1", "2", "3"].map((n) => image("experience", `experience.photo${n}`, `Vista previa · foto ${n}`)),
+  text("experience", "experience.note", "Etiqueta flotante de la vista previa"),
   image("about", "about.image", "Fotografía de Sobre mí"),
   text("about", "about.label", "Etiqueta de Sobre mí"),
   text("about", "about.title", "Título de Sobre mí"),
@@ -76,6 +84,27 @@ export const designElements: DesignElement[] = [
   text("contact", "contact.body", "Texto de Contacto"),
   image("contact", "contact.image", "Fotografía de Contacto"),
   button("contact", "contact.cta", "Botón de WhatsApp de Contacto"),
+  image("footer", "footer.logo", "Logo del pie"),
+  text("footer", "footer.rights", "Derechos de autor"),
+  text("footer", "footer.note", "Texto adicional del pie"),
+  text("hero", "hero.ctaWhatsappIcon", "Símbolo del botón de WhatsApp"),
+  text("hero", "hero.ctaPortfolioIcon", "Símbolo de Ver portafolio"),
+  text("hero", "hero.leftNumber", "Número de la foto izquierda"),
+  text("hero", "hero.rightNumber", "Número de la foto derecha"),
+  text("hero", "header.icon", "Flecha de Área de clientes (menú)"),
+  text("services", "services.icon", "Flecha de los servicios"),
+  ...["1", "2", "3"].map((n) => text("services", `services.number${n}`, `Servicio ${n} · número`)),
+  text("portfolio", "portfolio.icon", "Flecha de las fotos del portafolio"),
+  text("experience", "experience.browserDots", "Puntos de la ventana"),
+  text("experience", "experience.browserIcon", "Icono de la ventana"),
+  ...["1", "2", "3"].map((n) => text("experience", `experience.heart${n}`, `Corazón de la foto ${n}`)),
+  text("experience", "experience.noteIcon", "Símbolo de la etiqueta flotante"),
+  ...["1", "2", "3"].map((n) => text("experience", `experience.number${n}`, `Punto ${n} · número`)),
+  text("experience", "experience.ctaIcon", "Flecha del botón de acceso"),
+  text("about", "about.monogram", "Iniciales sobre la foto"),
+  text("contact", "contact.ctaIcon", "Flecha del botón de WhatsApp de Contacto"),
+  text("footer", "footer.icon", "Flecha de Área de clientes (pie)"),
+  ...["1", "2", "3", "4"].map((n) => text("process", `process.steps.${n}.number`, `Paso ${n} · número`)),
   ...["1", "2", "3", "4"].flatMap((step) => [
     text("process", `process.steps.${step}.title`, `Paso ${step} · título`),
     text("process", `process.steps.${step}.body`, `Paso ${step} · descripción`),
@@ -88,10 +117,15 @@ export const independentPhotos = {
   service2: "g3",
   service3: "g5",
   contact: "g4",
+  experienceCover: "g1",
+  experience1: "g3",
+  experience2: "g5",
+  experience3: "g4",
 } as const;
 
 export const imageFields: Readonly<Record<string, string>> = {
   "header.logo": "logo",
+  "footer.logo": "logo",
   "hero.imageLeft": "heroLeft",
   "hero.image": "hero",
   "hero.imageRight": "heroRight",
@@ -100,6 +134,10 @@ export const imageFields: Readonly<Record<string, string>> = {
   "services.image3": "service3",
   "about.image": "about",
   "contact.image": "contact",
+  "experience.cover": "experienceCover",
+  "experience.photo1": "experience1",
+  "experience.photo2": "experience2",
+  "experience.photo3": "experience3",
   ...Object.fromEntries(gallery.map(({ id }) => [`portfolio.${id}`, id])),
 };
 
@@ -146,6 +184,7 @@ export const sectionLabels: Record<Section, string> = {
   about: "Sobre mí",
   process: "Proceso",
   contact: "Contacto",
+  footer: "Pie de página",
 };
 
 export const maxLayoutLength = 32000;

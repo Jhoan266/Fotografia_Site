@@ -60,7 +60,31 @@ function flatten(value: unknown, prefix = ""): Values {
   );
 }
 
+/**
+ * Símbolos y números decorativos (flechas, corazones, numeración…). Son texto editable como cualquier otro
+ * y pueden quedar vacíos para ocultarlos. Los documentos guardados antes de existir se completan solos.
+ */
+export const glyphDefaults: Partial<Record<ModuleKey, Values>> = {
+  hero: { ctaWhatsappIcon: "↗", ctaPortfolioIcon: "↓", leftNumber: "01", rightNumber: "02" },
+  nav: { icon: "↗" },
+  services: { icon: "↗", number1: "01", number2: "02", number3: "03" },
+  portfolio: { icon: "↗" },
+  experience: {
+    browserDots: "●●●", browserIcon: "⌁", heart1: "♡", heart2: "♥", heart3: "♡", noteIcon: "✓",
+    number1: "01", number2: "02", number3: "03", ctaIcon: "↗",
+  },
+  process: { "steps.1.number": "01", "steps.2.number": "02", "steps.3.number": "03", "steps.4.number": "04" },
+  contact: { ctaIcon: "↗" },
+  about: { monogram: "VS" },
+  footer: { icon: "↗" },
+};
+const isGlyph = (module: ModuleKey, key: string) => Object.hasOwn(glyphDefaults[module] ?? {}, key);
+
 export function defaults(locale: string, module: ModuleKey): Values {
+  return { ...baseDefaults(locale, module), ...glyphDefaults[module] };
+}
+
+function baseDefaults(locale: string, module: ModuleKey): Values {
   if (module === "launch")
     return {
       publicMode: "live",
@@ -104,6 +128,13 @@ export function defaults(locale: string, module: ModuleKey): Values {
 
 /** Completa con valores originales los campos añadidos después de guardar un documento. */
 export function normalizeValues(module: ModuleKey, input: unknown, previous?: unknown): unknown {
+  const result = normalizeBase(module, input, previous);
+  const glyphs = glyphDefaults[module];
+  if (!glyphs || !result || typeof result !== "object" || Array.isArray(result)) return result;
+  return { ...glyphs, ...(result as Values) };
+}
+
+function normalizeBase(module: ModuleKey, input: unknown, previous?: unknown): unknown {
   if (!input || typeof input !== "object" || Array.isArray(input)) return input;
   const values = input as Values;
   const existing = previous && typeof previous === "object" && !Array.isArray(previous) ? previous as Values : {};
@@ -145,6 +176,7 @@ export function validateValues(
     const value = values[key];
     if (module === "media" && Object.hasOwn(inheritedPhotoDefaults, key) && value === "") return true;
     if (module === "footer" && key === "placeholder" && typeof value === "string" && value.length <= 4000) return true;
+    if (isGlyph(module, key) && typeof value === "string" && value.length <= 40) return true;
     if (
       typeof value !== "string" ||
       !value.trim() ||
@@ -228,6 +260,23 @@ const fieldNames: Record<string, string> = {
   description: "Descripción para buscadores",
   email: "Correo de contacto",
   whatsappMessage: "Mensaje inicial de WhatsApp",
+  ctaWhatsappIcon: "Símbolo del botón de WhatsApp",
+  ctaPortfolioIcon: "Símbolo de Ver portafolio",
+  leftNumber: "Número de la foto izquierda",
+  rightNumber: "Número de la foto derecha",
+  icon: "Símbolo (flecha)",
+  number1: "Número 1",
+  number2: "Número 2",
+  number3: "Número 3",
+  number: "Número",
+  browserDots: "Puntos de la ventana",
+  browserIcon: "Icono de la ventana",
+  heart1: "Corazón de la foto 1",
+  heart2: "Corazón de la foto 2",
+  heart3: "Corazón de la foto 3",
+  noteIcon: "Símbolo de la etiqueta flotante",
+  ctaIcon: "Símbolo del botón",
+  monogram: "Iniciales sobre la foto",
   privateLabel: "Etiqueta de la sección",
   privateTitle: "Título de la sección",
   privateBody: "Descripción de la sección",

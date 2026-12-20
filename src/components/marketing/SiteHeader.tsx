@@ -17,10 +17,10 @@ export function SiteHeader({locale}:{locale:string}){
    ):<><span>{hero("brand")}</span><small>{hero("specialty")}</small></>}</Link>
    <nav className="public-desktop-nav" aria-label={ui("navigation")}>{links.map(([href,label])=><a key={href} href={href}>{label}</a>)}</nav>
    <div className="public-header-actions"><LocaleSwitcher current={locale} appearance="light"/>
-    <Link href={`/${locale}/login`} className="public-client-link">{t("clientArea")}<span aria-hidden>↗</span></Link>
+    <Link href={`/${locale}/login`} className="public-client-link">{t("clientArea")}<span aria-hidden data-design-key="header.icon">{t("icon")}</span></Link>
     <button type="button" className="public-menu-toggle" aria-controls="public-mobile-menu" aria-expanded={open} aria-label={open?ui("closeMenu"):ui("menu")} onClick={()=>setOpen(!open)}><span aria-hidden>{open?"×":"☰"}</span></button>
    </div>
   </div>
-  {open&&<nav id="public-mobile-menu" className="public-mobile-nav" aria-label={ui("navigation")}>{links.map(([href,label])=><a key={href} href={href} onClick={()=>setOpen(false)}>{label}<span aria-hidden>↗</span></a>)}<Link href={`/${locale}/login`}>{t("clientArea")}<span aria-hidden>↗</span></Link></nav>}
+  {open&&<nav id="public-mobile-menu" className="public-mobile-nav" aria-label={ui("navigation")}>{links.map(([href,label])=><a key={href} href={href} onClick={()=>setOpen(false)}>{label}<span aria-hidden data-design-key="header.icon">{t("icon")}</span></a>)}<Link href={`/${locale}/login`}>{t("clientArea")}<span aria-hidden data-design-key="header.icon">{t("icon")}</span></Link></nav>}
  </header>;
 }

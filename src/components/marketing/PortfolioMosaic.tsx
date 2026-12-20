@@ -27,7 +27,7 @@ export function PortfolioMosaic(){
   </div>
   <div className="public-portfolio-grid" data-template={template} style={{"--portfolio-columns":Math.min(3,items.length)} as CSSProperties}>{items.map(item=><button key={item.id} data-design-key={`portfolio.${item.id}`} type="button" className={`public-portfolio-photo ${item.span==="tall"?"mosaic-tall":""} ${item.span==="wide"?"mosaic-wide":""}`} onClick={e=>{trigger.current=e.currentTarget;setActive(item);}} aria-label={item.alt}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
-   <img src={item.src} alt={item.alt} loading="lazy"/><span><b>{item.alt}</b><b aria-hidden>↗</b></span>
+   <img src={item.src} alt={item.alt} loading="lazy"/><span><b>{item.alt}</b><b aria-hidden data-design-key="portfolio.icon">{t("icon")}</b></span>
   </button>)}</div>
   <dialog ref={dialog} className="public-lightbox" aria-label={active?.alt??t("title")} onCancel={close} onClose={()=>{setActive(null);trigger.current?.focus();}}
    onClick={e=>{if(e.target===e.currentTarget)close();}} onKeyDown={e=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>

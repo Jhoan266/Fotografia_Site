@@ -87,7 +87,7 @@
 .public-experience li span { font-size:9px; color:var(--c-7c927e,#7c927e); border:1px solid var(--c-cdd7c8,#cdd7c8); border-radius:50%; width:24px; height:24px; display:grid; place-items:center; }
 .public-gallery-illustration { padding:0 13px 15px; position:relative; border:1px solid var(--c-d8dfd3,#d8dfd3); border-radius:7px; background:var(--c-fcfcf7,#fcfcf7); box-shadow:0 24px 60px var(--c-31443413,#31443413); transform:rotate(2deg); }
 .public-gallery-browser { display:flex; align-items:center; gap:5px; height:38px; padding:0 5px; }
-.public-gallery-browser > span:not(:last-child) { width:5px; height:5px; border-radius:50%; background:var(--c-cbd3c6,#cbd3c6); }
+.public-gallery-browser > span:first-child { font-size:6px; letter-spacing:3px; color:var(--c-cbd3c6,#cbd3c6); white-space:nowrap; }
 .public-gallery-browser small { font-size:7px; letter-spacing:1.5px; text-transform:uppercase; color:var(--c-788575,#788575); margin:auto; }
 .public-gallery-browser > span:last-child { font-size:18px; color:var(--c-9eaa96,#9eaa96); }
 .public-gallery-illustration-cover { position:relative; height:260px; overflow:hidden; }

@@ -2,18 +2,28 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
+/** Keys from ADMIN_TOTP_SECRETS (JSON) plus ADMIN_TOTP_EXTRA ("email:KEY,email:KEY", no JSON needed). */
+export function adminTotpSecrets(json = process.env.ADMIN_TOTP_SECRETS, extra = process.env.ADMIN_TOTP_EXTRA): Record<string, unknown> {
+  let base: unknown = {};
+  try {
+    base = JSON.parse(json || "{}");
+  } catch {
+    base = {};
+  }
+  const secrets: Record<string, unknown> = base && typeof base === "object" ? { ...(base as object) } : {};
+  for (const item of (extra ?? "").split(",")) {
+    const [email, key] = item.split(":").map((part) => part.trim());
+    if (email && key) secrets[email.toLowerCase()] = key.toUpperCase();
+  }
+  return secrets;
+}
+
 export function adminTotpStep(email: string, code: string, now = Date.now()): number | null {
   if (!/^[0-9]{6}$/.test(code)) return null;
 
-  let secrets: unknown;
-  try {
-    secrets = JSON.parse(process.env.ADMIN_TOTP_SECRETS ?? "{}");
-  } catch {
-    return null;
-  }
-
-  if (!secrets || typeof secrets !== "object" || !Object.hasOwn(secrets, email)) return null;
-  const secret = (secrets as Record<string, unknown>)[email];
+  const secrets = adminTotpSecrets();
+  if (!Object.hasOwn(secrets, email)) return null;
+  const secret = secrets[email];
   if (typeof secret !== "string" || !/^[A-Z2-7]{32}$/.test(secret)) return null;
 
   const key = Buffer.alloc(20);

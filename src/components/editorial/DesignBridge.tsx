@@ -17,6 +17,7 @@ const sectionAnchors: Record<string, string> = {
   about: "sobre-mi",
   process: "proceso",
   contact: "contacto",
+  footer: "pie-de-pagina",
 };
 const esc = (value: string) => CSS.escape(value);
 
@@ -80,7 +81,7 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
         }
       }
       if (data.type === "section" && typeof data.section === "string" && Object.hasOwn(sectionAnchors, data.section)) {
-        document.getElementById(sectionAnchors[data.section])?.closest("section")?.scrollIntoView();
+        document.getElementById(sectionAnchors[data.section])?.closest("section,footer")?.scrollIntoView();
       }
       if (data.type === "select") {
         selected.current = typeof data.key === "string" && designByKey.has(data.key) ? data.key : null;
@@ -101,7 +102,8 @@ export function DesignBridge({ layout, onContent }: { layout: Layout; onContent:
         event.preventDefault();
         const img = target.closest("img");
         const text = img ? "" : (target.closest<HTMLElement>("h1,h2,h3,h4,p,li,figcaption,small,button,a,span,strong")?.textContent ?? "").trim();
-        send({ type: "pick", key: id, text: text.slice(0, 400), src: img?.getAttribute("src") ?? "" });
+        const region = target.closest("nav, header") ? "nav" : target.closest("footer") ? "footer" : "";
+        send({ type: "pick", key: id, text: text.slice(0, 400), src: img?.getAttribute("src") ?? "", region });
         return;
       }
       if (!el || !id || !designByKey.has(id)) return;

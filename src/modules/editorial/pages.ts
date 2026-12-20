@@ -23,7 +23,7 @@ export const studioEntries: StudioEntry[] = [
   { key: "palette", label: "Paleta de colores", group: "settings", global: true, description: "Colores de toda la web y de los paneles." },
   { key: "media", label: "Imágenes", group: "settings", description: "Fotografías de la web y biblioteca de cargas." },
   { key: "nav", label: "Menú", group: "settings", description: "Nombres de los enlaces del menú." },
-  { key: "footer", label: "Pie de página", group: "settings", description: "Textos del cierre de la web." },
+  { key: "footer", label: "Pie de página", group: "settings", description: "Derechos, nota y logo del cierre de la web.", appearance: ["footer"] },
   { key: "channels", label: "Canales de contacto", group: "settings", description: "Correo y WhatsApp." },
   { key: "meta", label: "Buscadores", group: "settings", description: "Título y descripción para Google." },
   { key: "design", label: "Tipografía", group: "settings", description: "Fuentes generales de la web." },

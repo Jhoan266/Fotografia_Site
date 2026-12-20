@@ -2,10 +2,12 @@
 
 import { rateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
-import { requireEditor } from "./access";
+import { canPublishEditorial, requireEditor } from "./access";
 import { dataLocale, defaults, isModule, locales, normalizeValues, validateValues, type ModuleKey, type Values } from "./schema";
 import { designElements, imageFields, layoutFromValue, sectionsOf } from "./design";
 import { entryByKey } from "./pages";
+import { autoTranslate, type TranslationStatus } from "./autotranslate";
+import { translatableModules } from "./translate";
 
 type Change = {
   module: string;
@@ -14,7 +16,7 @@ type Change = {
   historyId?: string;
 };
 type Request = { locale: string; action: string; scope?: string; changes: Change[] };
-type Result = { ok: true; revisions: Record<string, number> } | { ok: false; error: string };
+type Result = { ok: true; revisions: Record<string, number>; translation?: TranslationStatus } | { ok: false; error: string };
 class RevisionConflict extends Error {}
 
 function scopedPublish(module: ModuleKey, draft: Values, published: Values, page: string): Values {
@@ -54,8 +56,8 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
     input.changes.some((item) => !item || !isModule(item.module) || !Number.isSafeInteger(item.revision) || item.revision < 0) ||
     (input.scope !== undefined && !entryByKey.get(input.scope)?.appearance?.length)
   ) return { ok: false, error: "Solicitud inválida." };
-  if (input.action !== "save" && user.role !== "ADMIN") {
-    return { ok: false, error: "Solo el propietario puede publicar o recuperar versiones." };
+  if (input.action !== "save" && !canPublishEditorial(user)) {
+    return { ok: false, error: "Solo el propietario o un publicador autorizado puede publicar o recuperar versiones." };
   }
   if (!(await rateLimit("editorial-write:" + user.id, 60, 60_000)).ok) {
     return { ok: false, error: "Espera un minuto antes de volver a guardar." };
@@ -80,6 +82,7 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
     changes.push({ ...item, module: moduleKey, id, loc, values });
   }
 
+  const spanishPublished: { module: ModuleKey; before: Values; after: Values }[] = [];
   try {
     const revisions = await prisma.$transaction(async (tx) => {
       const result: Record<string, number> = {};
@@ -97,6 +100,14 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
           content = scopedPublish(item.module, content, validateValues(item.loc, item.module, old) ? old : defaults(item.loc, item.module), input.scope);
           if (!validateValues(item.loc, item.module, content)) throw new RevisionConflict();
         }
+        if (input.action === "publish" && input.locale === "es" && translatableModules.includes(item.module)) {
+          const previous = normalizeValues(item.module, row.published);
+          spanishPublished.push({
+            module: item.module,
+            before: validateValues(item.loc, item.module, previous) ? previous : defaults(item.loc, item.module),
+            after: content as Values,
+          });
+        }
         const update = await tx.editorialModule.updateMany({
           where: { id: item.id, revision: item.revision },
           data: { revision: { increment: 1 }, ...(input.action === "publish" ? { published: content } : { draft: content }) },
@@ -110,7 +121,16 @@ export async function changeEditorialBatch(input: Request): Promise<Result> {
       }
       return result;
     });
-    return { ok: true, revisions };
+    // Español → inglés y francés. Fuera de la transacción: nunca bloquea ni deshace la publicación.
+    let translation: TranslationStatus | undefined;
+    if (spanishPublished.length) {
+      try {
+        translation = await autoTranslate(spanishPublished, user.id);
+      } catch {
+        translation = "failed";
+      }
+    }
+    return { ok: true, revisions, translation };
   } catch (error) {
     if (!(error instanceof RevisionConflict)) throw error;
     return { ok: false, error: "Otra persona actualizó este módulo. Tus cambios siguen aquí. Descárgalos antes de recargar." };

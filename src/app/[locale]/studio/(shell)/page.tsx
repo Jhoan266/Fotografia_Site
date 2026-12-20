@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { requireEditor } from "@/modules/editorial/access";
+import { canPublishEditorial, requireEditor } from "@/modules/editorial/access";
 import { dataLocale, globalLocale, globalModules, isModule } from "@/modules/editorial/schema";
 import { entryByKey, studioEntries } from "@/modules/editorial/pages";
+import { textModules } from "@/modules/editorial/navigation";
 import { readEditorialModule } from "@/modules/editorial/queries";
 import { prisma } from "@/lib/prisma";
 import { PageEditor } from "@/components/editorial/PageEditor";
@@ -23,13 +24,13 @@ export default async function Studio({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ module?: string; tab?: string }>;
+  searchParams: Promise<{ module?: string; tab?: string; field?: string; select?: string }>;
 }) {
   const { locale } = await params;
   const user = await requireEditor();
   if (!user) notFound();
-  const { module: moduleKey, tab } = await searchParams;
-  const owner = user.role === "ADMIN";
+  const { module: moduleKey, tab, field: initialField, select: initialSelect } = await searchParams;
+  const owner = canPublishEditorial(user);
 
   if (!moduleKey) {
     const rows = await prisma.editorialModule.findMany({
@@ -46,7 +47,7 @@ export default async function Studio({
     return (
       <>
         <div className="st-banner">
-          <span>Estudio de contenido · los textos son por idioma; fotos, logo, diseño y tipografía son comunes</span>
+          <span>Estudio de contenido · escribe en español: al publicar se traduce solo al inglés y al francés; fotos, logo, diseño y símbolos son comunes</span>
         </div>
         <div className="st-content">
           <p className="st-eyebrow">Estudio</p>
@@ -77,7 +78,7 @@ export default async function Studio({
               </div>
             </section>
           ))}
-          {owner && (
+          {user.role === "ADMIN" && (
             <details className="st-panel st-panel-pad" style={{ marginTop: 32 }}>
               <summary>Acceso de diseñadores</summary>
               <p style={{ color: "var(--st-muted)", fontSize: 14 }}>Usa una cuenta individual existente. El permiso permite editar borradores y medios.</p>
@@ -99,6 +100,7 @@ export default async function Studio({
   if (!entry) notFound();
   const hasAppearance = Boolean(entry.appearance?.length);
   const textLocale = dataLocale(locale, moduleKey);
+  const lookupRows = await Promise.all(textModules.map(async (key) => [key, (await readEditorialModule(locale, key, true)).values] as const));
   const [row, layoutRow, mediaRow, liveLayout, liveMedia, textHistory, layoutHistory, mediaHistory, assets] = await Promise.all([
     readEditorialModule(textLocale, moduleKey, true),
     hasAppearance ? readEditorialModule(locale, "layout", true) : null,
@@ -133,6 +135,9 @@ export default async function Studio({
         publishedLayout={liveLayout?.values.layout}
         assets={assets}
         initialTab={tab === "appearance" || tab === "history" ? tab : "text"}
+        lookup={Object.fromEntries(lookupRows)}
+        initialField={typeof initialField === "string" ? initialField.slice(0, 200) : undefined}
+        initialSelect={typeof initialSelect === "string" ? initialSelect.slice(0, 200) : undefined}
       />
     </>
   );

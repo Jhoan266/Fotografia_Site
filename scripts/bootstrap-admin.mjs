@@ -17,11 +17,16 @@ if (email || password) {
     );
   }
 
-  let keys;
+  let keys = {};
   try {
-    keys = JSON.parse(process.env.ADMIN_TOTP_SECRETS || "{}");
+    keys = JSON.parse(process.env.ADMIN_TOTP_SECRETS || "{}") ?? {};
   } catch {
-    throw new Error("ADMIN_TOTP_SECRETS must be valid JSON.");
+    // A broken JSON value is ignored when ADMIN_TOTP_EXTRA provides the key.
+    if (!process.env.ADMIN_TOTP_EXTRA) throw new Error("ADMIN_TOTP_SECRETS must be valid JSON.");
+  }
+  for (const item of (process.env.ADMIN_TOTP_EXTRA ?? "").split(",")) {
+    const [extraEmail, extraKey] = item.split(":").map((part) => part.trim());
+    if (extraEmail && extraKey) keys[extraEmail.toLowerCase()] = extraKey.toUpperCase();
   }
   const key = keys?.[email];
   if (typeof key !== "string" || !/^[A-Z2-7]{32}$/.test(key)) {
