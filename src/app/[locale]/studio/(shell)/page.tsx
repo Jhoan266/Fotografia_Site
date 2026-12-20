@@ -47,7 +47,7 @@ export default async function Studio({
     return (
       <>
         <div className="st-banner">
-          <span>Estudio de contenido · los textos son por idioma; fotos, logo, diseño y tipografía son comunes</span>
+          <span>Estudio de contenido · escribe en español: al publicar se traduce solo al inglés y al francés; fotos, logo, diseño y símbolos son comunes</span>
         </div>
         <div className="st-content">
           <p className="st-eyebrow">Estudio</p>

@@ -380,6 +380,7 @@ export function PageEditor(props: {
     try {
       const saved = await save();
       if (!saved) return;
+      let published = "Página publicada.";
       const changes = [
         ...(saved.rev > 0 ? [{ module: entry.key, revision: saved.rev }] : []),
         ...(pendingDesign ? [{ module: "layout", revision: saved.layRev }] : []),
@@ -391,8 +392,11 @@ export function PageEditor(props: {
         setRevision(r.revisions[entry.key] ?? saved.rev);
         setLayoutRevision(r.revisions.layout ?? saved.layRev);
         setMediaRevision(r.revisions.media ?? saved.mediaRev);
+        if (r.translation === "ok") published = "Página publicada y traducida al inglés y al francés.";
+        else if (r.translation === "nokey") published = "Página publicada. Falta la clave del traductor (DEEPL_API_KEY): el inglés y el francés no se tradujeron.";
+        else if (r.translation === "failed") published = "Página publicada, pero no se pudo traducir al inglés y al francés. Quedan como estaban.";
       }
-      say("Página publicada.");
+      say(published);
       router.refresh();
     } catch {
       say("No se pudo conectar. Tus cambios siguen aquí.", "error");
